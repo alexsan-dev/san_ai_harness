@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -1323,6 +1324,15 @@ export function packageGlobalPlugin(targetDir, { dryRun = false, force = false }
   return report;
 }
 
+function sha256File(filePath) {
+  try {
+    if (!fs.existsSync(filePath)) return null;
+    return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Diagnostic de santé officiel (doctor) : contrôle les 6 piliers v3.0
  */
@@ -1331,9 +1341,13 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
   const projectRoot = resolveProjectRoot(options.targetDir);
   const agentsDir = path.join(projectRoot, '.agents');
   const expectedSkills = getAvailableSkills();
+  const expectedVersion = getFrameworkVersion();
 
   const report = {
     projectRoot,
+    cliVersion: expectedVersion,
+    installedVersion: null,
+    opencodeDetected: false,
     allPassed: false,
     pillars: {
       governance: { title: '1. Gouvernance souveraine (<root>/AGENTS.md)', passed: false, checks: [] },
@@ -1345,7 +1359,7 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
     }
   };
 
-  // Pilier 1 : Gouvernance souveraine (<root>/AGENTS.md)
+  // Pilier 1 : Gouvernance souveraine (<root>/AGENTS.md, .agents/models.json, cohérence OpenCode optionnelle)
   const agentsMdPath = path.join(projectRoot, 'AGENTS.md');
   if (!fs.existsSync(agentsMdPath)) {
     report.pillars.governance.checks.push({ ok: false, msg: 'Fichier AGENTS.md absent à la racine du projet' });
@@ -1370,6 +1384,118 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
       report.pillars.governance.checks.push({ ok: false, msg: `Erreur lecture AGENTS.md : ${e.message}` });
     }
   }
+
+  const modelsJsonPath = path.join(agentsDir, 'models.json');
+  if (!fs.existsSync(modelsJsonPath)) {
+    report.pillars.governance.checks.push({
+      ok: false,
+      msg: '.agents/models.json absent — exécutez "san-harness update"'
+    });
+  } else {
+    try {
+      const modelsParsed = JSON.parse(fs.readFileSync(modelsJsonPath, 'utf8'));
+      if (!modelsParsed || typeof modelsParsed !== 'object' || Array.isArray(modelsParsed)) {
+        report.pillars.governance.checks.push({
+          ok: false,
+          msg: '.agents/models.json invalide (objet JSON requis) — exécutez "san-harness update"'
+        });
+      } else {
+        const installedVersion = typeof modelsParsed.version === 'string' && modelsParsed.version.trim()
+          ? modelsParsed.version.trim()
+          : null;
+        report.installedVersion = installedVersion;
+
+        if (installedVersion !== expectedVersion) {
+          report.pillars.governance.checks.push({
+            ok: false,
+            msg: `.agents/models.json version désalignée (dépôt: ${installedVersion || 'absente'}, CLI: ${expectedVersion}) — exécutez "san-harness update"`
+          });
+        } else {
+          report.pillars.governance.checks.push({
+            ok: true,
+            msg: `.agents/models.json version conforme (v${expectedVersion})`
+          });
+        }
+
+        const hasOrchestratorLocks =
+          modelsParsed?.agy?.orchestrator === 'inherit-user-model' &&
+          modelsParsed?.opencode?.orchestrator === 'inherit-user-model' &&
+          Number(modelsParsed?.compaction?.targetTokens) >= 10000;
+        if (!hasOrchestratorLocks) {
+          report.pillars.governance.checks.push({
+            ok: false,
+            msg: '.agents/models.json invalide (orchestrator inherit-user-model & compaction >= 10000 requis) — exécutez "san-harness update"'
+          });
+        } else {
+          report.pillars.governance.checks.push({
+            ok: true,
+            msg: '.agents/models.json routage libre (inherit-user-model) & compaction configurés'
+          });
+        }
+      }
+    } catch (e) {
+      report.pillars.governance.checks.push({
+        ok: false,
+        msg: `.agents/models.json JSON invalide (${e.message}) — exécutez "san-harness update"`
+      });
+    }
+  }
+
+  const opencodeJsonPath = path.join(projectRoot, 'opencode.json');
+  const opencodePluginDir = path.join(agentsDir, 'opencode');
+  if (fs.existsSync(opencodeJsonPath) || fs.existsSync(opencodePluginDir)) {
+    report.opencodeDetected = true;
+    if (!fs.existsSync(opencodeJsonPath)) {
+      report.pillars.governance.checks.push({
+        ok: false,
+        msg: 'Dossier .agents/opencode/ présent sans opencode.json à la racine — exécutez "san-harness update --opencode"'
+      });
+    } else {
+      try {
+        const oc = JSON.parse(fs.readFileSync(opencodeJsonPath, 'utf8'));
+        const hasPluginRef = Array.isArray(oc?.plugins) && oc.plugins.some((p) =>
+          typeof p === 'string' ? p === './.agents/opencode' : p?.package === './.agents/opencode'
+        );
+        const ocValid =
+          oc?.default_agent === 'san-orchestrator' &&
+          hasPluginRef &&
+          oc?.compaction?.auto === true;
+        if (!ocValid) {
+          report.pillars.governance.checks.push({
+            ok: false,
+            msg: 'opencode.json désynchronisé (default_agent san-orchestrator, plugin ./.agents/opencode ou compaction.auto manquant) — exécutez "san-harness update --opencode"'
+          });
+        } else {
+          report.pillars.governance.checks.push({
+            ok: true,
+            msg: 'opencode.json conforme (san-orchestrator, plugin & compaction auto)'
+          });
+        }
+      } catch (e) {
+        report.pillars.governance.checks.push({
+          ok: false,
+          msg: `opencode.json JSON invalide : ${e.message}`
+        });
+      }
+    }
+
+    const deployedPluginPath = path.join(opencodePluginDir, 'san-harness-plugin.mjs');
+    const sourcePluginPath = path.join(OPENCODE_SRC_DIR, 'san-harness-plugin.mjs');
+    const deployedPluginHash = sha256File(deployedPluginPath);
+    const sourcePluginHash = sha256File(sourcePluginPath);
+    if (!deployedPluginHash || (sourcePluginHash && deployedPluginHash !== sourcePluginHash)) {
+      report.pillars.governance.checks.push({
+        ok: false,
+        msg: `.agents/opencode/san-harness-plugin.mjs désynchronisé avec la CLI v${expectedVersion} — exécutez "san-harness update --opencode"`
+      });
+    } else {
+      report.pillars.governance.checks.push({
+        ok: true,
+        msg: `.agents/opencode/san-harness-plugin.mjs synchronisé (SHA-256 CLI v${expectedVersion})`
+      });
+    }
+  }
+
   report.pillars.governance.passed = report.pillars.governance.checks.length > 0 && report.pillars.governance.checks.every(c => c.ok);
 
   // Pilier 2 : Règles normatives (.agents/rules/*.md)
@@ -1447,7 +1573,7 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
   }
   report.pillars.agents.passed = report.pillars.agents.checks.length >= expectedAgents.length && report.pillars.agents.checks.every(c => c.ok);
 
-  // Pilier 4 : Garde-fous mécaniques (.agents/hooks.json & scripts) + Purge .agents/cache
+  // Pilier 4 : Garde-fous mécaniques (.agents/hooks.json & scripts) + Purge .agents/cache + Intégrité SHA-256
   const hooksJsonPath = path.join(agentsDir, 'hooks.json');
   const hooksScriptsDir = path.join(agentsDir, 'hooks', 'scripts');
   if (!fs.existsSync(hooksJsonPath)) {
@@ -1456,6 +1582,16 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
     try {
       JSON.parse(fs.readFileSync(hooksJsonPath, 'utf8'));
       report.pillars.hooks.checks.push({ ok: true, msg: '.agents/hooks.json présent et syntaxiquement valide' });
+      const hooksHash = sha256File(hooksJsonPath);
+      const srcHooksHash = sha256File(path.join(HOOKS_SRC_DIR, 'hooks.json'));
+      if (srcHooksHash && hooksHash !== srcHooksHash) {
+        report.pillars.hooks.checks.push({
+          ok: false,
+          msg: `Hook .agents/hooks.json désynchronisé avec la CLI v${expectedVersion} — exécutez "san-harness update"`
+        });
+      } else {
+        report.pillars.hooks.checks.push({ ok: true, msg: '.agents/hooks.json synchronisé (SHA-256 CLI)' });
+      }
     } catch (e) {
       report.pillars.hooks.checks.push({ ok: false, msg: `.agents/hooks.json JSON invalide : ${e.message}` });
     }
@@ -1476,6 +1612,17 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
         report.pillars.hooks.checks.push({ ok: false, msg: `Script ${s} non exécutable (chmod +x requis)` });
       } else {
         report.pillars.hooks.checks.push({ ok: true, msg: `Script ${s} présent et exécutable` });
+      }
+
+      const deployedScriptHash = sha256File(sPath);
+      const srcScriptHash = sha256File(path.join(HOOKS_SRC_DIR, 'scripts', s));
+      if (srcScriptHash && deployedScriptHash !== srcScriptHash) {
+        report.pillars.hooks.checks.push({
+          ok: false,
+          msg: `Hook hooks/scripts/${s} désynchronisé avec la CLI v${expectedVersion} — exécutez "san-harness update"`
+        });
+      } else {
+        report.pillars.hooks.checks.push({ ok: true, msg: `Hook ${s} synchronisé (SHA-256 CLI)` });
       }
     }
   }
@@ -1626,8 +1773,10 @@ export function printDoctorReport(report) {
   console.log(`${colors.cyan}============================================================${colors.reset}`);
   console.log(`${colors.bold}${colors.brightCyan}  DIAGNOSTIC DE SANTÉ SAN AI HARNESS v${version} (DOCTOR)${colors.reset}`);
   console.log(`${colors.cyan}============================================================${colors.reset}`);
-  console.log(`  ${colors.bold}Cible${colors.reset}   : ${report.projectRoot}`);
-  console.log(`  ${colors.bold}Verdict${colors.reset} : ${report.allPassed ? `${colors.green}${colors.bold}CONFORME (6/6 PILIERS AU VERT)${colors.reset}` : `${colors.red}${colors.bold}NON CONFORME (DÉFAUTS DÉTECTÉS)${colors.reset}`}`);
+  console.log(`  ${colors.bold}Cible${colors.reset}    : ${report.projectRoot}`);
+  console.log(`  ${colors.bold}Version${colors.reset}  : CLI v${version} | Dépôt ${report.installedVersion ? `v${report.installedVersion}` : 'non versionné'}`);
+  console.log(`  ${colors.bold}OpenCode${colors.reset} : ${report.opencodeDetected ? 'Actif (opencode.json + plugin)' : 'Non configuré (optionnel)'}`);
+  console.log(`  ${colors.bold}Verdict${colors.reset}  : ${report.allPassed ? `${colors.green}${colors.bold}CONFORME (6/6 PILIERS AU VERT)${colors.reset}` : `${colors.red}${colors.bold}NON CONFORME (DÉFAUTS DÉTECTÉS)${colors.reset}`}`);
   console.log('');
 
   for (const [, pillar] of Object.entries(report.pillars)) {

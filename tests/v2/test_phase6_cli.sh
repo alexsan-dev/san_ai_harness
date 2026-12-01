@@ -244,6 +244,26 @@ set -e
 assert_true "doctor échoue (code 1) lorsque .agents/cache/ obsolète est présent" \
   '[ "${DOC_CODE_E}" -eq 1 ] && echo "${DOC_BROKEN_E}" | grep -q "NON CONFORME"'
 
+# Cas F : .agents/models.json en version désalignée -> doctor doit échouer
+rm -rf "${TMP_BROKEN}/.agents/cache"
+python3 -c "import json; p='${TMP_BROKEN}/.agents/models.json'; d=json.load(open(p)); d['version']='2.2.0'; json.dump(d, open(p,'w'), indent=2)"
+set +e
+DOC_BROKEN_F=$(node "${CLI_INDEX}" doctor --dir="${TMP_BROKEN}")
+DOC_CODE_F=$?
+set -e
+assert_true "doctor échoue (code 1) lorsque .agents/models.json est en version désalignée" \
+  '[ "${DOC_CODE_F}" -eq 1 ] && echo "${DOC_BROKEN_F}" | grep -q "désalignée"'
+
+# Cas G : hook modifié à version égale -> doctor détecte la désynchronisation SHA-256
+cp "${TMP_LOCAL}/.agents/models.json" "${TMP_BROKEN}/.agents/models.json"
+printf '\n// drift\n' >> "${TMP_BROKEN}/.agents/hooks/scripts/pre_tool_guard.mjs"
+set +e
+DOC_BROKEN_G=$(node "${CLI_INDEX}" doctor --dir="${TMP_BROKEN}")
+DOC_CODE_G=$?
+set -e
+assert_true "doctor échoue (code 1) lorsqu un script hook diverge (SHA-256)" \
+  '[ "${DOC_CODE_G}" -eq 1 ] && echo "${DOC_BROKEN_G}" | grep -q "désynchronisé"'
+
 rm -rf "${TMP_BROKEN}"
 
 # ------------------------------------------------------------------------------
@@ -504,6 +524,23 @@ for ro in (\"san-researcher\", \"san-architect\", \"san-qa-auditor\"):
 
 assert_true "Plugin OpenCode Swarm Board déployé dans .agents/opencode/" \
   '[ -f "${TMP_MODELS}/.agents/opencode/san-harness-plugin.mjs" ] && [ -f "${TMP_MODELS}/.agents/opencode/package.json" ]'
+
+set +e
+DOC_OC_OK=$(node "${CLI_INDEX}" doctor --dir="${TMP_MODELS}")
+DOC_OC_CODE=$?
+set -e
+assert_true "doctor passe (code 0) sur projet OpenCode synchronisé et signale OpenCode actif" \
+  '[ "${DOC_OC_CODE}" -eq 0 ] && echo "${DOC_OC_OK}" | grep -q "CONFORME (6/6 PILIERS AU VERT)" && echo "${DOC_OC_OK}" | grep -q "Actif (opencode.json + plugin)"'
+
+printf '\n// plugin drift\n' >> "${TMP_MODELS}/.agents/opencode/san-harness-plugin.mjs"
+set +e
+DOC_OC_DRIFT=$(node "${CLI_INDEX}" doctor --dir="${TMP_MODELS}")
+DOC_OC_DRIFT_CODE=$?
+set -e
+assert_true "doctor échoue (code 1) si .agents/opencode/san-harness-plugin.mjs diverge (SHA-256)" \
+  '[ "${DOC_OC_DRIFT_CODE}" -eq 1 ] && echo "${DOC_OC_DRIFT}" | grep -q "san-harness-plugin.mjs désynchronisé"'
+
+node "${CLI_INDEX}" update --opencode --dir="${TMP_MODELS}" > /dev/null
 
 MODELS_VIEW_OUT=$(node "${CLI_INDEX}" models --dir="${TMP_MODELS}")
 assert_true "san-harness models (lecture) affiche les modèles actifs et compaction" \

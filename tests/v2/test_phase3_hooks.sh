@@ -88,8 +88,8 @@ HOOKS_JSON="${HOOKS_DIR}/hooks.json"
 assert_true "hooks.json est un JSON valide" \
   'python3 -m json.tool "${HOOKS_JSON}" > /dev/null 2>&1'
 
-assert_true "hooks.json contient SessionStart, PreInvocation et PreToolUse (matcher write_file|edit_file)" \
-  'grep -q "\"SessionStart\"" "${HOOKS_JSON}" && grep -q "\"PreInvocation\"" "${HOOKS_JSON}" && grep -q "\"PreToolUse\"" "${HOOKS_JSON}" && grep -q "\"matcher\": \"write_file|edit_file\"" "${HOOKS_JSON}"'
+assert_true "hooks.json contient SessionStart, PreInvocation et PreToolUse (matcher write_file|edit_file|run_command)" \
+  'grep -q "\"SessionStart\"" "${HOOKS_JSON}" && grep -q "\"PreInvocation\"" "${HOOKS_JSON}" && grep -q "\"PreToolUse\"" "${HOOKS_JSON}" && grep -q "\"matcher\": \"write_file|edit_file|run_command\"" "${HOOKS_JSON}"'
 
 assert_true "hooks.json ne contient plus PostToolUse ni Stop" \
   '! grep -q "\"PostToolUse\"" "${HOOKS_JSON}" && ! grep -q "\"Stop\"" "${HOOKS_JSON}"'
@@ -221,6 +221,56 @@ assert_true "Règle 2 : bloque (deny) faux texte dans design/*.html" \
 CLEAN_CODE_DECISION=$(echo '{"toolCall":{"name":"write_file","args":{"Path":"src/components/UserProfile.tsx","Content":"export function UserProfile({ name }: { name: string }) { return <span>{name}</span>; }"}}}' | node "${SCRIPTS_DIR}/pre_tool_guard.mjs" | python3 -c "import sys,json; print(json.load(sys.stdin).get('decision',''))")
 assert_true "Cas Nominal : renvoie strictement 'ask' sur du code propre (jamais 'allow')" \
   '[ "${CLEAN_CODE_DECISION}" = "ask" ]'
+
+# Règle 3 : Anti-Testing Theater sur run_command
+PASSWITHNOTESTS_DECISION=$(echo '{"toolCall":{"name":"run_command","args":{"CommandLine":"npx jest --passWithNoTests"}}}' | node "${SCRIPTS_DIR}/pre_tool_guard.mjs" | python3 -c "import sys,json; print(json.load(sys.stdin).get('decision',''))")
+assert_true "Règle 3a : bloque (deny) npx jest --passWithNoTests" \
+  '[ "${PASSWITHNOTESTS_DECISION}" = "deny" ]'
+
+NOVERIFY_DECISION=$(echo '{"toolCall":{"name":"run_command","args":{"CommandLine":"git commit -m \"wip\" --no-verify"}}}' | node "${SCRIPTS_DIR}/pre_tool_guard.mjs" | python3 -c "import sys,json; print(json.load(sys.stdin).get('decision',''))")
+assert_true "Règle 3b : bloque (deny) git commit --no-verify" \
+  '[ "${NOVERIFY_DECISION}" = "deny" ]'
+
+OR_TRUE_DECISION=$(echo '{"toolCall":{"name":"run_command","args":{"CommandLine":"npm test || true"}}}' | node "${SCRIPTS_DIR}/pre_tool_guard.mjs" | python3 -c "import sys,json; print(json.load(sys.stdin).get('decision',''))")
+assert_true "Règle 3c : bloque (deny) npm test || true" \
+  '[ "${OR_TRUE_DECISION}" = "deny" ]'
+
+PYTEST_EXIT0_DECISION=$(echo '{"toolCall":{"name":"run_command","args":{"CommandLine":"pytest || exit 0"}}}' | node "${SCRIPTS_DIR}/pre_tool_guard.mjs" | python3 -c "import sys,json; print(json.load(sys.stdin).get('decision',''))")
+assert_true "Règle 3c : bloque (deny) pytest || exit 0" \
+  '[ "${PYTEST_EXIT0_DECISION}" = "deny" ]'
+
+GREP_SAFE_DECISION=$(echo '{"toolCall":{"name":"run_command","args":{"CommandLine":"grep --passWithNoTests src/"}}}' | node "${SCRIPTS_DIR}/pre_tool_guard.mjs" | python3 -c "import sys,json; print(json.load(sys.stdin).get('decision',''))")
+assert_true "Règle 3 (contrôle) : autorise ('ask') grep --passWithNoTests src/" \
+  '[ "${GREP_SAFE_DECISION}" = "ask" ]'
+
+NPM_TEST_SAFE=$(echo '{"toolCall":{"name":"run_command","args":{"CommandLine":"npm test"}}}' | node "${SCRIPTS_DIR}/pre_tool_guard.mjs" | python3 -c "import sys,json; print(json.load(sys.stdin).get('decision',''))")
+assert_true "Règle 3 (contrôle) : autorise ('ask') npm test propre" \
+  '[ "${NPM_TEST_SAFE}" = "ask" ]'
+
+# Règle 4 : Anti-Testing Theater dans les fichiers de tests
+TAUTOLOGY_JS_DECISION=$(echo '{"toolCall":{"name":"write_file","args":{"Path":"src/auth.test.ts","Content":"expect(true).toBe(true);"}}}' | node "${SCRIPTS_DIR}/pre_tool_guard.mjs" | python3 -c "import sys,json; print(json.load(sys.stdin).get('decision',''))")
+assert_true "Règle 4a : bloque (deny) expect(true).toBe(true) dans un fichier test JS/TS" \
+  '[ "${TAUTOLOGY_JS_DECISION}" = "deny" ]'
+
+TAUTOLOGY_PY_DECISION=$(echo '{"toolCall":{"name":"write_file","args":{"Path":"tests/test_billing.py","Content":"def test_ok():\n    assert True\n"}}}' | node "${SCRIPTS_DIR}/pre_tool_guard.mjs" | python3 -c "import sys,json; print(json.load(sys.stdin).get('decision',''))")
+assert_true "Règle 4a : bloque (deny) assert True dans tests/test_billing.py" \
+  '[ "${TAUTOLOGY_PY_DECISION}" = "deny" ]'
+
+SKIP_JS_DECISION=$(echo '{"toolCall":{"name":"edit_file","args":{"Path":"src/payments.spec.ts","Replacement":"it.skip(\"handles refund\", () => {});"}}}' | node "${SCRIPTS_DIR}/pre_tool_guard.mjs" | python3 -c "import sys,json; print(json.load(sys.stdin).get('decision',''))")
+assert_true "Règle 4b : bloque (deny) it.skip dans src/payments.spec.ts" \
+  '[ "${SKIP_JS_DECISION}" = "deny" ]'
+
+SKIP_PY_NOREASON=$(echo '{"toolCall":{"name":"write_file","args":{"Path":"tests/test_api.py","Content":"@pytest.mark.skip\ndef test_api():\n    assert status == 200\n"}}}' | node "${SCRIPTS_DIR}/pre_tool_guard.mjs" | python3 -c "import sys,json; print(json.load(sys.stdin).get('decision',''))")
+assert_true "Règle 4b : bloque (deny) @pytest.mark.skip sans raison" \
+  '[ "${SKIP_PY_NOREASON}" = "deny" ]'
+
+REAL_TEST_DECISION=$(echo '{"toolCall":{"name":"write_file","args":{"Path":"src/math.test.ts","Content":"expect(sum(2, 3)).toBe(5);"}}}' | node "${SCRIPTS_DIR}/pre_tool_guard.mjs" | python3 -c "import sys,json; print(json.load(sys.stdin).get('decision',''))")
+assert_true "Règle 4 (contrôle) : autorise ('ask') expect(sum(2, 3)).toBe(5)" \
+  '[ "${REAL_TEST_DECISION}" = "ask" ]'
+
+SKIP_PY_REASON=$(echo '{"toolCall":{"name":"write_file","args":{"Path":"tests/test_api.py","Content":"@pytest.mark.skip(reason=\"requires live DB\")\ndef test_api():\n    assert res.status_code == 200\n"}}}' | node "${SCRIPTS_DIR}/pre_tool_guard.mjs" | python3 -c "import sys,json; print(json.load(sys.stdin).get('decision',''))")
+assert_true "Règle 4 (contrôle) : autorise ('ask') @pytest.mark.skip avec reason=" \
+  '[ "${SKIP_PY_REASON}" = "ask" ]'
 
 # ------------------------------------------------------------------------------
 # 6. Validation officielle Antigravity Plugin Engine (agy plugin validate)

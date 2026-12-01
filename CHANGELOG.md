@@ -11,6 +11,25 @@ et ce projet adhère à [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+### Added
+- **Garde-fous mécaniques anti-contournement de tests (`src/hooks/hooks.json` & `src/hooks/scripts/pre_tool_guard.mjs`) :**
+  - Extension du matcher `PreToolUse` à `write_file|edit_file|run_command`.
+  - Blocage mécanique (`decision: "deny"`) des raccourcis CLI (`--passWithNoTests`, `|| true` / `|| exit 0` sur runners de tests, `git commit/push --no-verify`), des assertions tautologiques (`expect(true).toBe(true)`, `assert True`, `assertEquals(1, 1)`) et des `.skip` / `@pytest.mark.skip` sans raison dans les fichiers de tests.
+- **Source unique pour les scripts partagés (`src/shared/scripts/` & `scripts/sync-shared.mjs`) :**
+  - Centralisation des 4 scripts partagés (`export_png.mjs`, `archive_roadmap.sh`, `svg_to_png.mjs`, `verify_tracking_and_seo.sh`) et ajout des commandes `npm run sync`, `npm run sync:check` (branchée dans `npm test`) et `prepack`.
+- **Diagnostic `san-harness doctor` enrichi (`src/cli/installer.js`) :**
+  - Vérification de l'alignement de version dans `.agents/models.json`, du routage `inherit-user-model`, des hash SHA-256 de `.agents/hooks.json` et des 3 scripts de hooks, ainsi que de la synchronisation d'`opencode.json` et `.agents/opencode/san-harness-plugin.mjs`.
+- **Démo terminal animée (`logos/demo_terminal.svg`) & Suite de Benchmarks (`benchmarks/`, `npm run bench`) :**
+  - Benchmark déterministe Tier 1 sur 15 scénarios réels + protocole comparatif A/B Tier 2 reproductible (`benchmarks/ab_task/`).
+
+### Changed
+- **Refonte `README.md`, `README.en.md` et placeholders CLI (`src/cli/index.js`) :**
+  - Quickstart 3 lignes en tête de README, tableau honnête des garde-fous mécaniques vs structurels, zéro lien `file://`, ton direct et placeholders modèles (`<provider>/<worker-model>`).
+- **Métadonnées GitHub :** Description et topics alignés sur `v3.0.0` (17 skills, 8 workers, 3 hooks, OpenCode v2.3).
+
+### Removed
+- Suppression des dossiers dupliqués `skills/` et `sub-skills/` à la racine ; tous les liens pointent désormais vers `src/skills/<name>/SKILL.md`.
+
 ### Planned
 - Publication officielle sur le registre npm (`npm publish --access public`).
 - Déploiements étendus sur les dépôts de production.

@@ -11,6 +11,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Mechanical Anti-Shortcut Test Guardrails (`src/hooks/hooks.json` & `src/hooks/scripts/pre_tool_guard.mjs`):**
+  - Expanded `PreToolUse` matcher to `write_file|edit_file|run_command`.
+  - Mechanically denies (`decision: "deny"`) test bypasses (`--passWithNoTests`, `|| true` / `|| exit 0` on test runners, `git commit/push --no-verify`), tautological assertions (`expect(true).toBe(true)`, `assert True`, `assertEquals(1, 1)`), and silent `.skip` / unreasoned `@pytest.mark.skip` in test files.
+- **Single Source of Truth for Shared Scripts (`src/shared/scripts/` & `scripts/sync-shared.mjs`):**
+  - Centralized the 4 shared scripts (`export_png.mjs`, `archive_roadmap.sh`, `svg_to_png.mjs`, `verify_tracking_and_seo.sh`) with `npm run sync`, `npm run sync:check` (wired into `npm test`), and `prepack`.
+- **Upgraded `san-harness doctor` (`src/cli/installer.js`):**
+  - Validates `.agents/models.json` CLI version alignment, `inherit-user-model` orchestrator locks, SHA-256 checksums for `.agents/hooks.json` and hook scripts, plus optional OpenCode wiring and `.agents/opencode/san-harness-plugin.mjs` SHA-256 sync.
+- **Animated Terminal Demo (`logos/demo_terminal.svg`) & Benchmark Suite (`benchmarks/`, `npm run bench`):**
+  - Added Tier 1 deterministic 15-scenario guardrail benchmark and Tier 2 reproducible A/B live task harness (`benchmarks/ab_task/`).
+
+### Changed
+- **Overhauled `README.md`, `README.en.md`, and CLI Placeholders (`src/cli/index.js`):**
+  - Added a 3-line Quickstart at the top, visual terminal demo, clear mechanical vs structural guardrails matrix, fixed relative GitHub links (zero `file://`), plain engineering language, and durable model placeholders (`<provider>/<worker-model>`).
+- **GitHub Metadata:** Updated repository description and topics to match the `v3.0.0` architecture (17 skills, 8 workers, 3 hooks, OpenCode v2.3).
+
+### Removed
+- Removed duplicated root `skills/` and `sub-skills/` directories; links now target `src/skills/<name>/SKILL.md` directly.
+
 ### Planned
 - Official publication on the public npm registry (`npm publish --access public`).
 - Extended production deployments.

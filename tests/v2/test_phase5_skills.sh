@@ -7,8 +7,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 SRC_SKILLS_DIR="${ROOT_DIR}/src/skills"
-SKILLS_DIR="${ROOT_DIR}/skills"
-SUB_SKILLS_DIR="${ROOT_DIR}/sub-skills"
+SHARED_SCRIPTS_DIR="${ROOT_DIR}/src/shared/scripts"
 
 PASSED_TESTS=0
 FAILED_TESTS=0
@@ -109,12 +108,6 @@ info "3. Traque absolue des mentions interdites (koteka, vunette)"
 for forbidden in "koteka" "vunette"; do
   assert_true "Zéro occurrence de '${forbidden}' dans src/skills/" \
     '! grep -r -i "'"${forbidden}"'" "'"${SRC_SKILLS_DIR}"'" 2>/dev/null'
-  
-  assert_true "Zéro occurrence de '${forbidden}' dans skills/" \
-    '! grep -r -i "'"${forbidden}"'" "'"${SKILLS_DIR}"'" 2>/dev/null'
-
-  assert_true "Zéro occurrence de '${forbidden}' dans sub-skills/" \
-    '! grep -r -i "'"${forbidden}"'" "'"${SUB_SKILLS_DIR}"'" 2>/dev/null'
 done
 
 # ------------------------------------------------------------------------------
@@ -238,38 +231,20 @@ assert_true "san_planner/SKILL.md documente Contract-First, Fitness Functions et
   'grep -q "Contract-First" "${SRC_SKILLS_DIR}/san_planner/SKILL.md" && grep -q "Fitness Functions" "${SRC_SKILLS_DIR}/san_planner/SKILL.md" && grep -q "ask_question" "${SRC_SKILLS_DIR}/san_planner/SKILL.md"'
 
 # Contrôle de la suppression complète de san_cartographer & san_transcriber
-assert_true "san_cartographer et san_transcriber sont supprimés de src/skills/, skills/ et sub-skills/" \
-  '[ ! -d "${SRC_SKILLS_DIR}/san_cartographer" ] && [ ! -d "${SRC_SKILLS_DIR}/san_transcriber" ] && [ ! -f "${SKILLS_DIR}/san_transcriber.md" ] && [ ! -f "${SUB_SKILLS_DIR}/san_cartographer.md" ] && [ ! -f "${SUB_SKILLS_DIR}/san_transcriber.md" ]'
+assert_true "san_cartographer et san_transcriber sont supprimés de src/skills/" \
+  '[ ! -d "${SRC_SKILLS_DIR}/san_cartographer" ] && [ ! -d "${SRC_SKILLS_DIR}/san_transcriber" ]'
 
-# Vérification des 17 wrappers skills/*.md et sub-skills/*.md (v3.0.0 strict)
-info "7. Contrôle des 17 wrappers skills/*.md et sub-skills/*.md (version: \"3.0.0\", orchestrateur libre)"
+# 7. Zéro duplication racine (skills/ et sub-skills/ supprimés) & synchronisation canonique src/shared/scripts/
+info "7. Contrôle zéro duplication (skills/ & sub-skills/ absents) et scripts canoniques (sync-shared.mjs --check)"
 
-for skill in "${ALL_SKILLS[@]}"; do
-  assert_true "Wrapper présent pour ${skill} dans skills/ ou sub-skills/" \
-    '[ -f "${SKILLS_DIR}/${skill}.md" ] || [ -f "${SUB_SKILLS_DIR}/${skill}.md" ]'
-done
+assert_true "Dossiers dupliqués skills/ et sub-skills/ formellement supprimés de la racine" \
+  '[ ! -d "${ROOT_DIR}/skills" ] && [ ! -d "${ROOT_DIR}/sub-skills" ]'
 
-WRAPPER_VERSION_ERRORS=0
-WRAPPER_LEGACY_ERRORS=0
-WRAPPER_COUNT=0
-while IFS= read -r wrapper_file; do
-  [ -z "${wrapper_file}" ] && continue
-  WRAPPER_COUNT=$((WRAPPER_COUNT + 1))
-  if ! grep -qE '^version:[[:space:]]*"3\.0\.0"[[:space:]]*$' "${wrapper_file}"; then
-    red "Wrapper sans version: \"3.0.0\" -> ${wrapper_file}"
-    WRAPPER_VERSION_ERRORS=$((WRAPPER_VERSION_ERRORS + 1))
-  fi
-  if grep -qE 'version:[[:space:]]*"2\.[0-9]\.0"|argon-latest-max|orchestrator:[[:space:]]*"(gemini-4-argon|opencode-go/hy4)' "${wrapper_file}"; then
-    red "Mention obsolète (version 2.x ou modèle orchestrateur codé en dur) dans ${wrapper_file}"
-    WRAPPER_LEGACY_ERRORS=$((WRAPPER_LEGACY_ERRORS + 1))
-  fi
-done < <(find "${SKILLS_DIR}" "${SUB_SKILLS_DIR}" -maxdepth 1 -type f -name "*.md" | sort)
+assert_true "scripts/sync-shared.mjs --check valide les 4 scripts partagés (exit 0)" \
+  'node "${ROOT_DIR}/scripts/sync-shared.mjs" --check'
 
-assert_true "Tous les ${WRAPPER_COUNT} wrappers skills/*.md et sub-skills/*.md sont en version: \"3.0.0\"" \
-  '[ "${WRAPPER_COUNT}" -eq 17 ] && [ "${WRAPPER_VERSION_ERRORS}" -eq 0 ]'
-
-assert_true "Zéro version 2.x ou orchestrateur codé en dur dans skills/*.md et sub-skills/*.md" \
-  '[ "${WRAPPER_LEGACY_ERRORS}" -eq 0 ]'
+assert_true "Les 4 scripts canoniques de src/shared/scripts/ passent leur vérification syntaxique" \
+  'node --check "${SHARED_SCRIPTS_DIR}/export_png.mjs" && node --check "${SHARED_SCRIPTS_DIR}/svg_to_png.mjs" && bash -n "${SHARED_SCRIPTS_DIR}/archive_roadmap.sh" && bash -n "${SHARED_SCRIPTS_DIR}/verify_tracking_and_seo.sh"'
 
 # ------------------------------------------------------------------------------
 # Bilan Récapitulatif
