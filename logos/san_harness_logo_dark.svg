@@ -1,16 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="220" viewBox="0 0 900 220" fill="none" role="img" aria-labelledby="title desc">
   <title id="title">san_ai_harness — Logo Dark Theme</title>
-  <desc id="desc">Monogramme Swiss Precision S-H de san_ai_harness pour thème sombre GitHub : rails parallèles Dual-Harness et verrou central Signal Orange.</desc>
+  <desc id="desc">Logo horizontal SAN Series pour san_ai_harness (thème sombre) : châssis Swiss Precision et verrou central Signal Orange.</desc>
 
-  <!-- Swiss Precision S-H Harness Monogram (160x160 on 8px grid) -->
+  <!-- SAN Series Swiss Precision Chassis (160x160 on 8px grid) -->
   <g transform="translate(28 30)">
-    <!-- Primary Ink S-Backbone -->
     <path d="M24 16H108V40H40V92H16V24L24 16Z" fill="#FAFAFA"/>
     <path d="M120 68H144V136L136 144H52V120H120V68Z" fill="#FAFAFA"/>
-    <!-- Architectural Steel H-Rail Caps -->
     <path d="M120 16H136L144 24V56H120V16Z" fill="#52525B"/>
     <path d="M16 104H40V144H24L16 136V104Z" fill="#52525B"/>
-    <!-- Central Harness Lock Bar & Pin -->
     <path d="M52 68H108L112 72V88L108 92H52L48 88V72L52 68Z" fill="#F97316"/>
     <rect x="76" y="76" width="8" height="8" fill="#0D1117"/>
   </g>
