@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test:
+    name: Linux (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Ensure PyYAML is installed
+        run: python3 -c "import yaml" 2>/dev/null || (sudo apt-get update && sudo apt-get install -y python3-yaml)
+
+      - name: Check shared scripts sync
+        run: npm run sync:check
+
+      - name: Run deterministic guardrail benchmark
+        run: npm run bench
+
+      - name: Run full test suite
+        run: npm test
+
+      - name: Verify clean npm tarball (no warnings, no pyc)
+        run: |
+          npm pack --dry-run 2>&1 | tee /tmp/pack.log
+          ! grep -q "npm warn" /tmp/pack.log
+          ! grep -qE "^npm notice .*(__pycache__|\.pyc)" /tmp/pack.log

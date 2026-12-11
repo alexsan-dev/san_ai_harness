@@ -66,9 +66,10 @@ export function showHelp() {
   const skillCount = getAvailableSkills().length || 17;
   const minorLabel = frameworkVersion.split('.').slice(0, 2).join('.') || '3.0';
   console.log(`${colors.bold}SAN AI HARNESS — DUAL-HARNESS GOOGLE ANTIGRAVITY & OPENCODE V2.3 (san_*)${colors.reset}`);
-  console.log(`${colors.gray}Alexsan.pro · Adaptive Orchestration & Compaction 120k · v${frameworkVersion}${colors.reset}\n`);
+  console.log(`${colors.gray}Alexsan.pro · Adaptive Orchestration & Compaction 120k · v${frameworkVersion}${colors.reset}`);
+  console.log(`${colors.gray}Plateformes : Linux & macOS (support natif Windows bientôt disponible — WSL2 recommandé)${colors.reset}\n`);
   console.log(`${colors.bold}UTILISATION :${colors.reset}`);
-  console.log(`  npx @alexsan/san-ai-harness <commande> [options]`);
+  console.log(`  npx @alexsan-dev/san-ai-harness <commande> [options]`);
   console.log(`  san-harness <commande> [options]`);
   console.log(`  san-framework <commande> [options]  ${colors.gray}(alias rétrocompatible)${colors.reset}\n`);
   console.log(`${colors.bold}COMMANDES OFFICIELLES :${colors.reset}`);
@@ -289,7 +290,7 @@ async function main() {
 
   // 1. Commande Version
   if (values.version || command === 'version' || command === '-v' || command === '--version') {
-    console.log(`@alexsan/san-ai-harness v${frameworkVersion}`);
+    console.log(`@alexsan-dev/san-ai-harness v${frameworkVersion}`);
     process.exit(0);
   }
 

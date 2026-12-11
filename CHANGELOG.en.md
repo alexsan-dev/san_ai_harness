@@ -21,8 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Validates `.agents/models.json` CLI version alignment, `inherit-user-model` orchestrator locks, SHA-256 checksums for `.agents/hooks.json` and hook scripts, plus optional OpenCode wiring and `.agents/opencode/san-harness-plugin.mjs` SHA-256 sync.
 - **Animated Terminal Demo (`logos/demo_terminal.svg`) & Benchmark Suite (`benchmarks/`, `npm run bench`):**
   - Added Tier 1 deterministic 15-scenario guardrail benchmark and Tier 2 reproducible A/B live task harness (`benchmarks/ab_task/`).
+- **Open-Source Readiness & GitHub Actions CI:**
+  - Added `.github/workflows/ci.yml` (Node 20 & 22), `.npmignore`, `CONTRIBUTING.md`, `SECURITY.md`, GitHub issue templates, and `clean:pyc`.
 
 ### Changed
+- **npm Scope `@alexsan-dev/san-ai-harness`, `package.json` Hygiene & Universal Linux Support:**
+  - Updated npm package name to `@alexsan-dev/san-ai-harness`, normalized `bin` (removed `./` prefix) and `repository`, removed hardcoded personal home-directory paths, and made `tests/v2/` suites CI-safe when `agy` is absent.
 - **Overhauled `README.md`, `README.en.md`, and CLI Placeholders (`src/cli/index.js`):**
   - Added a 3-line Quickstart at the top, visual terminal demo, clear mechanical vs structural guardrails matrix, fixed relative GitHub links (zero `file://`), plain engineering language, and durable model placeholders (`<provider>/<worker-model>`).
 - **GitHub Metadata:** Updated repository description and topics to match the `v3.0.0` architecture (17 skills, 8 workers, 3 hooks, OpenCode v2.3).

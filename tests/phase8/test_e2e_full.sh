@@ -554,10 +554,10 @@ for module_dir in "${FRAMEWORK_ROOT}/src/skills"/san_*; do
     INVALID_FRONTMATTER=$((INVALID_FRONTMATTER + 1))
   fi
 
-  # C. Traque impitoyable des mentions privées interdites
-  forbidden_matches=$(grep -in -E "koteka|vunette" "${skill_file}" || true)
+  # C. Traque stricte de chemins personnels codés en dur
+  forbidden_matches=$(grep -nE "/home/[a-zA-Z0-9._-]+/PROJECTS|/Users/[a-zA-Z0-9._-]+/" "${skill_file}" || true)
   if [[ -n "${forbidden_matches}" ]]; then
-    echo -e "${RED}[!] Mention privée interdite détectée dans ${module_name}/SKILL.md :${NC}" >&2
+    echo -e "${RED}[!] Chemin personnel codé en dur détecté dans ${module_name}/SKILL.md :${NC}" >&2
     echo "${forbidden_matches}" >&2
     FORBIDDEN_FOUND=$((FORBIDDEN_FOUND + 1))
   fi
@@ -574,9 +574,9 @@ fi
 pass "Conformité cartésienne du frontmatter YAML (name, description non vide, délimiteurs) validée sur tous les 17 modules."
 
 if [[ "${FORBIDDEN_FOUND}" -gt 0 ]]; then
-  fail "${FORBIDDEN_FOUND} module(s) contiennent des mentions privées interdites ('koteka', 'vunette') !"
+  fail "${FORBIDDEN_FOUND} module(s) contiennent des chemins personnels codés en dur !"
 fi
-pass "Zéro mention privée interdite ('koteka', 'vunette') dans l'ensemble des 17 modules (universalité souveraine)."
+pass "Zéro chemin personnel codé en dur dans l'ensemble des 17 modules (universalité souveraine)."
 
 # ==============================================================================
 # BILAN FINAL & RAPPORT D'EXÉCUTION

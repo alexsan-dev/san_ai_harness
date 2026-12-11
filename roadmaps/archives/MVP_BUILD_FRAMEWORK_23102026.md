@@ -39,7 +39,7 @@
   - [x] [`sub-skills/san_design_tokens.md`](../sub-skills/san_design_tokens.md)
   - [x] [`sub-skills/san_exporter.md`](../sub-skills/san_exporter.md)
 - [x] Structurer [`README.md`](../README.md) et [`README.en.md`](../README.en.md) en index maîtres cartographiques avec diagrammes Mermaid.
-- [x] Purger toute référence à des projets privés (`koteka`, `vunette`) pour garantir une stricte universalité.
+- [x] Purger toute référence à des projets privés (anciens projets privés) pour garantir une stricte universalité.
 
 ---
 

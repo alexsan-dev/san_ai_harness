@@ -101,14 +101,12 @@ for skill in "${ALL_SKILLS[@]}"; do
 done
 
 # ------------------------------------------------------------------------------
-# 3. Zéro occurrence des mots interdits (koteka, vunette)
+# 3. Zéro chemin personnel codé en dur dans src/skills/ et src/shared/scripts/
 # ------------------------------------------------------------------------------
-info "3. Traque absolue des mentions interdites (koteka, vunette)"
+info "3. Traque des chemins personnels codés en dur (/home/*/PROJECTS, /Users/*)"
 
-for forbidden in "koteka" "vunette"; do
-  assert_true "Zéro occurrence de '${forbidden}' dans src/skills/" \
-    '! grep -r -i "'"${forbidden}"'" "'"${SRC_SKILLS_DIR}"'" 2>/dev/null'
-done
+assert_true "Zéro chemin personnel codé en dur dans src/skills/ et src/shared/scripts/" \
+  '! grep -rnIE --exclude-dir="__pycache__" "/home/[a-zA-Z0-9._-]+/PROJECTS|/Users/[a-zA-Z0-9._-]+/" "${SRC_SKILLS_DIR}" "${SHARED_SCRIPTS_DIR}" 2>/dev/null'
 
 # ------------------------------------------------------------------------------
 # 4. Vérification de l'intégrité de tous les liens relatifs (Zéro lien mort)

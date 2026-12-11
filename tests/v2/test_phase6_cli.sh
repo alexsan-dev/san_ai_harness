@@ -549,8 +549,8 @@ assert_true "san-harness models (lecture) affiche les modèles actifs et compact
 OPENCODE_BIN=""
 if command -v opencode >/dev/null 2>&1; then
   OPENCODE_BIN="$(command -v opencode)"
-elif [ -x "/home/alexsan-dev/.opencode/bin/opencode" ]; then
-  OPENCODE_BIN="/home/alexsan-dev/.opencode/bin/opencode"
+elif [ -x "${HOME}/.opencode/bin/opencode" ]; then
+  OPENCODE_BIN="${HOME}/.opencode/bin/opencode"
 fi
 
 if [ -n "${OPENCODE_BIN}" ]; then

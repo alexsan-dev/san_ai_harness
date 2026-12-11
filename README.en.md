@@ -7,6 +7,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/alexsan-dev/san_ai_harness/actions/workflows/ci.yml"><img src="https://github.com/alexsan-dev/san_ai_harness/actions/workflows/ci.yml/badge.svg?style=for-the-badge" alt="CI"/></a>
   <img src="https://img.shields.io/badge/version-3.0.0-06B6D4?style=for-the-badge" alt="Version 3.0.0"/>
   <img src="https://img.shields.io/badge/Dual--Harness-Antigravity%20%2B%20OpenCode%20v2.3-0F172A?style=for-the-badge" alt="Dual-Harness"/>
   <img src="https://img.shields.io/badge/Skills-17%20Runbooks-10B981?style=for-the-badge" alt="17 Skills"/>
@@ -25,10 +26,18 @@ A lightweight execution harness that turns **Google Antigravity** and **OpenCode
 
 ## 3-Line Quickstart
 
+> **Platforms:** Native Linux & macOS (**native Windows support coming soon** — WSL2 recommended on Windows).
+
 ```bash
-npx @alexsan/san-ai-harness init --local --all --opencode
-npx @alexsan/san-ai-harness models --opencode=<provider>/<worker-model> --agy=<agy-worker-model>
-npx @alexsan/san-ai-harness doctor
+npx @alexsan-dev/san-ai-harness init --local --all --opencode
+npx @alexsan-dev/san-ai-harness models --opencode=<provider>/<worker-model> --agy=<agy-worker-model>
+npx @alexsan-dev/san-ai-harness doctor
+```
+
+*Or run directly from GitHub:*
+
+```bash
+npx github:alexsan-dev/san_ai_harness init --local --all --opencode
 ```
 
 <p align="center">
@@ -108,18 +117,48 @@ flowchart TD
 
 ---
 
-## Verify That a Repository Matches Your CLI Version
+## Install, Audit & Update
+
+### 1. Install (Per-Repo or Global)
 
 ```bash
-san-harness --version    # CLI version installed locally
-san-harness doctor       # Checks 6 health pillars, .agents/models.json version, and SHA-256 hashes of hooks/plugin
-san-harness update       # Re-syncs skills, agents, hooks, models.json, and opencode.json without overwriting custom rules
+# Option A: via npx (no global install needed)
+npx @alexsan-dev/san-ai-harness init --local --all --opencode
+
+# Option B: install the `san-harness` CLI globally
+npm install -g @alexsan-dev/san-ai-harness
+san-harness init --local --all --opencode
+
+# Useful modes
+san-harness init --local --light --opencode   # light inheritance (.agents/skills.json without copying 17 folders)
+san-harness init --global --all               # global Antigravity plugin (~/.gemini/antigravity-cli/plugins/)
 ```
 
-`san-harness doctor` verifies:
-1. Version parity between `.agents/models.json` and the running CLI.
-2. Exact SHA-256 sync for `.agents/hooks.json` and all 3 hook scripts in `.agents/hooks/scripts/`.
-3. Whenever `opencode.json` or `.agents/opencode/` exists, valid `san-orchestrator` wiring and exact SHA-256 sync of `.agents/opencode/san-harness-plugin.mjs`.
+### 2. Audit an Existing Repository
+
+```bash
+san-harness --version                              # local CLI version
+san-harness doctor                                 # exits 0 when compliant, 1 when drift/missing pieces exist
+npx @alexsan-dev/san-ai-harness@latest update --dry-run  # preview changes without touching disk
+```
+
+`san-harness doctor` validates 6 health pillars, including:
+1. Exact version parity between `.agents/models.json` and the CLI.
+2. **SHA-256** checksums for `.agents/hooks.json` and all 3 scripts under `.agents/hooks/scripts/`.
+3. Whenever `opencode.json` or `.agents/opencode/` is present, `san-orchestrator` wiring and `.agents/opencode/san-harness-plugin.mjs` SHA-256 sync.
+4. Zero legacy `.agents/cache/` bloat and verified Git isolation (`.gitignore` / `.git/info/exclude`).
+
+### 3. Update Safely (Non-Destructive)
+
+```bash
+# With npx (always pulls the latest registry release)
+npx @alexsan-dev/san-ai-harness@latest update --opencode
+
+# Or with a global install
+npm update -g @alexsan-dev/san-ai-harness && san-harness update --opencode
+```
+
+> `update` refreshes the 17 skills, 8 agents, 3 hooks, and OpenCode plugin while **preserving your custom rules** (`.agents/rules/*.md`), custom root `AGENTS.md`, and model choices in `.agents/models.json`.
 
 ---
 
@@ -185,7 +224,11 @@ san-harness doctor
 
 ```txt
 san_ai_harness/
-├── package.json                  # @alexsan/san-ai-harness manifest (san-harness / san-framework / agy-framework bins)
+├── package.json                  # @alexsan-dev/san-ai-harness manifest (san-harness / san-framework / agy-framework bins)
+├── .npmignore                    # Strict tarball exclusion for tests, benchmarks, roadmaps & __pycache__/
+├── .github/workflows/ci.yml      # GitHub Actions CI (Node 20 & 22: sync, bench, tests, npm pack check)
+├── CONTRIBUTING.md               # Contribution guide, Linux/macOS setup & WSL2 notes
+├── SECURITY.md                   # Security policy & responsible disclosure
 ├── logos/                        # Dark/Light SVG logos & animated terminal demo (logos/demo_terminal.svg)
 ├── benchmarks/                   # Tier 1 deterministic benchmark & Tier 2 live A/B evaluation suite
 ├── scripts/
@@ -203,6 +246,8 @@ san_ai_harness/
 
 ---
 
-## License
+## Contributing, Security & License
 
-Released under the [MIT License](LICENSE) — Copyright (c) 2026 Alexsan.pro.
+* See [`CONTRIBUTING.md`](CONTRIBUTING.md) for development prerequisites (Linux/macOS, native Windows coming soon via WSL2) and PR checks.
+* See [`SECURITY.md`](SECURITY.md) for responsible vulnerability disclosure.
+* Released under the [MIT License](LICENSE) — Copyright (c) 2026 Alexsan.pro.

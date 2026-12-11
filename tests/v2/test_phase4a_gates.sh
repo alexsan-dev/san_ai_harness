@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # TEST AUTOMATISÉ : LOT 4A - DURCISSEMENT DES QUALITY GATES FAIL-CLOSED
-# Framework : SAN AI Harness (@alexsan/san-ai-harness)
+# Framework : SAN AI Harness (@alexsan-dev/san-ai-harness)
 # ==============================================================================
 set -euo pipefail
 

@@ -14,7 +14,7 @@ export const WHATS_NEW = {
     summary:
       'Renommage san_ai_harness (CLI san-harness), orchestration libre (/model), plugin natif OpenCode v2.3 avec Swarm Board, suppression complète du cache/map et compaction 120k.',
     highlights: [
-      'Identité & CLI : renommage vers `san_ai_harness` (`@alexsan/san-ai-harness`), binaire `san-harness` (alias `san-framework` / `agy-framework`) et logo SVG adaptatif Dark/Light.',
+      'Identité & CLI : renommage vers `san_ai_harness` (`@alexsan-dev/san-ai-harness`), binaire `san-harness` (alias `san-framework` / `agy-framework`) et logo SVG adaptatif Dark/Light.',
       'Orchestration dé-couplée : l’orchestrateur suit le `/model` choisi par l’utilisateur (`inherit-user-model`) et les workers sont pilotés exclusivement via `.agents/models.json`.',
       'Doctrine assouplie : cycle natif `Plan → Execute` autorisé sur tâches simples/mono-couche ; `swarm` / `san_swarm` réservé au parallélisme multi-couches, Studio Duel UI et audit `san-qa-auditor`.',
       'Plugin natif OpenCode v2.3 (`./.agents/opencode`) : outil `san_swarm` parallèle avec vue tableau Markdown Swarm Board, `/san-board` et agent primaire `san-orchestrator`.',

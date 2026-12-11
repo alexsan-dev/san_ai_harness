@@ -209,7 +209,7 @@
 - [x] **5.4. Synchroniser la documentation d'atelier (`skills/*.md` & `sub-skills/*.md`) :**
   - [x] Mettre à jour ou aligner les en-têtes d'architecture dans `skills/` et `sub-skills/` pour refléter la v2.0.
 - [x] **5.5. Test automatisé Phase 5 (`tests/v2/test_phase5_skills.sh`) :**
-  - [x] Vérifier que les **17 `src/skills/*/SKILL.md` font chacun $\le 130$ lignes**, ont des descriptions orientées déclenchement d'intention, des liens relatifs 100 % valides, et zéro mention privée interdite (`koteka`, `vunette`).
+  - [x] Vérifier que les **17 `src/skills/*/SKILL.md` font chacun $\le 130$ lignes**, ont des descriptions orientées déclenchement d'intention, des liens relatifs 100 % valides, et zéro mention privée interdite (anciens projets privés).
 
 ---
 

@@ -83,7 +83,7 @@
   <g class="s1">
     <text x="26" y="66" class="mono">
       <tspan class="prompt">$ </tspan>
-      <tspan class="cmd">npx @alexsan/san-ai-harness init --local --all --opencode</tspan>
+      <tspan class="cmd">npx @alexsan-dev/san-ai-harness init --local --all --opencode</tspan>
     </text>
     <text x="26" y="88" class="mono">
       <tspan class="ok">✔ </tspan>
@@ -95,7 +95,7 @@
   <g class="s2">
     <text x="26" y="120" class="mono">
       <tspan class="prompt">$ </tspan>
-      <tspan class="cmd">npx @alexsan/san-ai-harness doctor</tspan>
+      <tspan class="cmd">npx @alexsan-dev/san-ai-harness doctor</tspan>
     </text>
     <text x="26" y="142" class="mono">
       <tspan class="ok">✔ </tspan>

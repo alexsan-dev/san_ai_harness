@@ -432,8 +432,6 @@ async function loadPlaywright() {
 
     addBase(path.join(homeDir, '.gemini', 'antigravity-cli', 'plugins', 'san-ai-harness', 'node_modules'));
     addBase(path.join(homeDir, '.gemini', 'antigravity-cli', 'plugins', 'san-framework', 'node_modules'));
-    addBase('/home/alexsan-dev/PROJECTS/san_ai_harness/node_modules');
-    addBase('/home/alexsan-dev/PROJECTS/san_agy_framework/node_modules');
     addBase(path.join(homeDir, '.npm-global', 'lib'));
     addBase('/usr/local/lib');
 

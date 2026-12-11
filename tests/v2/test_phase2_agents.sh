@@ -290,11 +290,12 @@ assert_true "san-growth-legal.md impose la conformité Apple 5.1.1 (suppression 
 echo ""
 info "8. Validation officielle Antigravity Plugin Engine (agy plugin validate --strict --json)"
 
-TMP_PLUGIN_DIR=$(mktemp -d /tmp/san-v2-agents-validation.XXXXXX)
-trap 'rm -rf "${TMP_PLUGIN_DIR}"' EXIT
+if command -v agy >/dev/null 2>&1; then
+  TMP_PLUGIN_DIR=$(mktemp -d /tmp/san-v2-agents-validation.XXXXXX)
+  trap 'rm -rf "${TMP_PLUGIN_DIR}"' EXIT
 
-# Construire un bundle plugin valide avec les 8 agents
-cat << 'EOF' > "${TMP_PLUGIN_DIR}/plugin.json"
+  # Construire un bundle plugin valide avec les 8 agents
+  cat << 'EOF' > "${TMP_PLUGIN_DIR}/plugin.json"
 {
   "name": "san-ai-harness",
   "version": "3.0.0",
@@ -302,19 +303,19 @@ cat << 'EOF' > "${TMP_PLUGIN_DIR}/plugin.json"
 }
 EOF
 
-mkdir -p "${TMP_PLUGIN_DIR}/agents"
-cp "${AGENTS_DIR}"/*.md "${TMP_PLUGIN_DIR}/agents/"
+  mkdir -p "${TMP_PLUGIN_DIR}/agents"
+  cp "${AGENTS_DIR}"/*.md "${TMP_PLUGIN_DIR}/agents/"
 
-# Exécuter agy plugin validate de façon fail-safe sous set -e
-VALIDATION_EXIT=0
-VALIDATION_OUTPUT=$(agy plugin validate "${TMP_PLUGIN_DIR}" --strict --json 2>/dev/null) || VALIDATION_EXIT=$?
-VALIDATION_EXIT=${VALIDATION_EXIT:-0}
+  # Exécuter agy plugin validate de façon fail-safe sous set -e
+  VALIDATION_EXIT=0
+  VALIDATION_OUTPUT=$(agy plugin validate "${TMP_PLUGIN_DIR}" --strict --json 2>/dev/null) || VALIDATION_EXIT=$?
+  VALIDATION_EXIT=${VALIDATION_EXIT:-0}
 
-assert_true "agy plugin validate s'exécute avec succès (exit code 0)" \
-  '[ "${VALIDATION_EXIT}" -eq 0 ]'
+  assert_true "agy plugin validate s'exécute avec succès (exit code 0)" \
+    '[ "${VALIDATION_EXIT}" -eq 0 ]'
 
-# Parser la sortie JSON via stdin de façon sécurisée (sans crash sous set -e)
-AGENTS_DETECTED=$(echo "${VALIDATION_OUTPUT}" | python3 -c "
+  # Parser la sortie JSON via stdin de façon sécurisée (sans crash sous set -e)
+  AGENTS_DETECTED=$(echo "${VALIDATION_OUTPUT}" | python3 -c "
 import sys, json
 try:
     data = json.load(sys.stdin)
@@ -323,10 +324,10 @@ except Exception:
     print(-1)
 ")
 
-assert_true "Le validateur Antigravity a détecté exactement 8 sous-agents" \
-  '[ "${AGENTS_DETECTED}" -eq 8 ]'
+  assert_true "Le validateur Antigravity a détecté exactement 8 sous-agents" \
+    '[ "${AGENTS_DETECTED}" -eq 8 ]'
 
-FINDINGS_ERRORS=$(echo "${VALIDATION_OUTPUT}" | python3 -c "
+  FINDINGS_ERRORS=$(echo "${VALIDATION_OUTPUT}" | python3 -c "
 import sys, json
 try:
     data = json.load(sys.stdin)
@@ -337,8 +338,11 @@ except Exception:
     print(-1)
 ")
 
-assert_true "Le validateur Antigravity ne remonte 0 erreur et 0 warning sur les agents" \
-  '[ "${FINDINGS_ERRORS}" -eq 0 ]'
+  assert_true "Le validateur Antigravity ne remonte 0 erreur et 0 warning sur les agents" \
+    '[ "${FINDINGS_ERRORS}" -eq 0 ]'
+else
+  info "agy absent du PATH (CI) — validation agy ignorée"
+fi
 
 # ------------------------------------------------------------------------------
 # Synthèse Finale

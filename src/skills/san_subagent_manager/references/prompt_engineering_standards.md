@@ -22,7 +22,7 @@ Tout prompt système calibré pour un sous-agent doit impérativement comporter 
 
 ### Règle 1 : Chemins Fichiers Absolus Déterministes
 - **À Proscrire :** *"Regarde dans le dossier components et modifie le bouton."*
-- **Obligatoire :** `file:////home/alexsan-dev/PROJECTS/app/src/components/ui/PrimaryButton.tsx`
+- **Obligatoire :** `file:///path/to/your-project/src/components/ui/PrimaryButton.tsx`
 
 ### Règle 2 : Dépendances Fixées sur Manifestes Locaux
 - Le prompt doit formellement interdire l'importation de packages qui ne figurent pas dans `package.json` ou `composer.json`. L'agent ne doit jamais inventer une fonction utilitaire issue d'une librairie tierce non installée.

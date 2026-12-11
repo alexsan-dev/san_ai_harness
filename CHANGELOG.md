@@ -21,8 +21,12 @@ et ce projet adhère à [Semantic Versioning](https://semver.org/lang/fr/).
   - Vérification de l'alignement de version dans `.agents/models.json`, du routage `inherit-user-model`, des hash SHA-256 de `.agents/hooks.json` et des 3 scripts de hooks, ainsi que de la synchronisation d'`opencode.json` et `.agents/opencode/san-harness-plugin.mjs`.
 - **Démo terminal animée (`logos/demo_terminal.svg`) & Suite de Benchmarks (`benchmarks/`, `npm run bench`) :**
   - Benchmark déterministe Tier 1 sur 15 scénarios réels + protocole comparatif A/B Tier 2 reproductible (`benchmarks/ab_task/`).
+- **Préparation Open-Source & CI GitHub Actions :**
+  - Ajout de `.github/workflows/ci.yml` (Node 20 & 22), `.npmignore`, `CONTRIBUTING.md`, `SECURITY.md`, templates d'issues et script `clean:pyc`.
 
 ### Changed
+- **Scope npm `@alexsan-dev/san-ai-harness`, hygiène `package.json` & compatibilité Linux universelle :**
+  - Alignement du nom npm sur `@alexsan-dev/san-ai-harness`, normalisation de `bin` (sans `./`) et `repository`, suppression des chemins personnels codés en dur et compatibilité CI des suites `tests/v2/` sans binaire `agy`.
 - **Refonte `README.md`, `README.en.md` et placeholders CLI (`src/cli/index.js`) :**
   - Quickstart 3 lignes en tête de README, tableau honnête des garde-fous mécaniques vs structurels, zéro lien `file://`, ton direct et placeholders modèles (`<provider>/<worker-model>`).
 - **Métadonnées GitHub :** Description et topics alignés sur `v3.0.0` (17 skills, 8 workers, 3 hooks, OpenCode v2.3).
