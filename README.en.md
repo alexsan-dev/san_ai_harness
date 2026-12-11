@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/alexsan-dev/san_ai_harness/actions/workflows/ci.yml"><img src="https://github.com/alexsan-dev/san_ai_harness/actions/workflows/ci.yml/badge.svg?style=for-the-badge" alt="CI"/></a>
-  <img src="https://img.shields.io/badge/version-3.0.0-06B6D4?style=for-the-badge" alt="Version 3.0.0"/>
+  <a href="https://www.npmjs.com/package/@alexsan-dev/san-ai-harness"><img src="https://img.shields.io/npm/v/%40alexsan-dev%2Fsan-ai-harness?style=for-the-badge&color=06B6D4&label=npm" alt="npm version"/></a>
   <img src="https://img.shields.io/badge/Dual--Harness-Antigravity%20%2B%20OpenCode%20v2.3-0F172A?style=for-the-badge" alt="Dual-Harness"/>
   <img src="https://img.shields.io/badge/Skills-17%20Runbooks-10B981?style=for-the-badge" alt="17 Skills"/>
   <img src="https://img.shields.io/badge/Workers-8%20Native%20Agents-6366F1?style=for-the-badge" alt="8 Workers"/>

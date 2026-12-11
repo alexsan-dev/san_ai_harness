@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Planned
+- Extended production repository deployments.
+
+---
+
+## [3.0.1] - 2026-12-11
+
 ### Added
 - **Mechanical Anti-Shortcut Test Guardrails (`src/hooks/hooks.json` & `src/hooks/scripts/pre_tool_guard.mjs`):**
   - Expanded `PreToolUse` matcher to `write_file|edit_file|run_command`.
@@ -31,13 +38,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Overhauled `README.md`, `README.en.md`, and CLI Placeholders (`src/cli/index.js`):**
   - Added a 3-line Quickstart at the top, visual terminal demo, clear mechanical vs structural guardrails matrix, fixed relative GitHub links (zero `file://`), plain engineering language, and durable model placeholders (`<provider>/<worker-model>`).
 - **GitHub Metadata:** Updated repository description and topics to match the `v3.0.0` architecture (17 skills, 8 workers, 3 hooks, OpenCode v2.3).
+- **Dynamic npm Badge (`README.md` & `README.en.md`):** Replaced the static version badge with the live `@alexsan-dev/san-ai-harness` npm badge on `shields.io`.
 
 ### Removed
 - Removed duplicated root `skills/` and `sub-skills/` directories; links now target `src/skills/<name>/SKILL.md` directly.
-
-### Planned
-- Official publication on the public npm registry (`npm publish --access public`).
-- Extended production deployments.
 
 ---
 

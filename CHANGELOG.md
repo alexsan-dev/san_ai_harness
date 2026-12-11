@@ -11,6 +11,13 @@ et ce projet adhère à [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+### Planned
+- Déploiements étendus sur les dépôts de production.
+
+---
+
+## [3.0.1] - 2026-12-11
+
 ### Added
 - **Garde-fous mécaniques anti-contournement de tests (`src/hooks/hooks.json` & `src/hooks/scripts/pre_tool_guard.mjs`) :**
   - Extension du matcher `PreToolUse` à `write_file|edit_file|run_command`.
@@ -31,13 +38,10 @@ et ce projet adhère à [Semantic Versioning](https://semver.org/lang/fr/).
 - **Refonte `README.md`, `README.en.md` et placeholders CLI (`src/cli/index.js`) :**
   - Quickstart 3 lignes en tête de README, tableau honnête des garde-fous mécaniques vs structurels, zéro lien `file://`, ton direct et placeholders modèles (`<provider>/<worker-model>`).
 - **Métadonnées GitHub :** Description et topics alignés sur `v3.0.0` (17 skills, 8 workers, 3 hooks, OpenCode v2.3).
+- **Badge npm dynamique (`README.md` & `README.en.md`) :** Remplacement du badge statique de version par le badge live `@alexsan-dev/san-ai-harness` sur `shields.io`.
 
 ### Removed
 - Suppression des dossiers dupliqués `skills/` et `sub-skills/` à la racine ; tous les liens pointent désormais vers `src/skills/<name>/SKILL.md`.
-
-### Planned
-- Publication officielle sur le registre npm (`npm publish --access public`).
-- Déploiements étendus sur les dépôts de production.
 
 ---
 
