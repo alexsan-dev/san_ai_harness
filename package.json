@@ -1,6 +1,6 @@
 {
   "name": "@alexsan-dev/san-ai-harness",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Dual-Harness AI Orchestration Engine (Google Antigravity + OpenCode V2) — Adaptive Swarm, 8 Workers, 17 Skills & 120k Context Hygiene",
   "type": "module",
   "main": "src/cli/index.js",

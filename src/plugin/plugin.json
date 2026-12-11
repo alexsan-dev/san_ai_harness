@@ -1,7 +1,7 @@
 {
   "name": "san-ai-harness",
   "displayName": "SAN AI Harness",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Dual-Harness AI Orchestration Engine (Google Antigravity + OpenCode V2) — Adaptive Swarm, san_swarm Board plugin, 8 workers, 17 skills, 3 lean hooks and 120k context compaction.",
   "author": {
     "name": "Alexsan.pro",
