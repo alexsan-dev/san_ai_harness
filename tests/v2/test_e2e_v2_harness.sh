@@ -328,9 +328,10 @@ mkdir -p "${TMP_V1}/.agents/cache"
 echo "# old REPO_MAP" > "${TMP_V1}/.agents/cache/REPO_MAP.md"
 
 # 3.1 Exécution de update
+PKG_VERSION=$(node -e "const pkg = JSON.parse(fs.readFileSync('${FRAMEWORK_ROOT}/package.json', 'utf8')); console.log(pkg.version);")
 UPDATE_OUT=$(node "${CLI_INDEX}" update --dir="${TMP_V1}")
-assert_true "update s'exécute avec succès sur le repo legacy (MIGRATION & MISE À JOUR v3.0.0)" \
-  'echo "${UPDATE_OUT}" | grep -q "MIGRATION & MISE À JOUR v3.0.0"'
+assert_true "update s'exécute avec succès sur le repo legacy (MIGRATION & MISE À JOUR v${PKG_VERSION})" \
+  'echo "${UPDATE_OUT}" | grep -qF "MIGRATION & MISE À JOUR v${PKG_VERSION}"'
 
 assert_true "update purge activement .agents/cache/ (REPO_MAP.md supprimé)" \
   '[ ! -e "${TMP_V1}/.agents/cache" ]'

@@ -21,8 +21,9 @@ et ce projet adhère à [Semantic Versioning](https://semver.org/lang/fr/).
   - Vérification de l'alignement de version dans `.agents/models.json`, du routage `inherit-user-model`, des hash SHA-256 de `.agents/hooks.json` et des 3 scripts de hooks, ainsi que de la synchronisation d'`opencode.json` et `.agents/opencode/san-harness-plugin.mjs`.
 - **Démo terminal animée (`logos/demo_terminal.svg`) & Suite de Benchmarks (`benchmarks/`, `npm run bench`) :**
   - Benchmark déterministe Tier 1 sur 15 scénarios réels + protocole comparatif A/B Tier 2 reproductible (`benchmarks/ab_task/`).
-- **Préparation Open-Source & CI GitHub Actions :**
-  - Ajout de `.github/workflows/ci.yml` (Node 20 & 22), `.npmignore`, `CONTRIBUTING.md`, `SECURITY.md`, templates d'issues et script `clean:pyc`.
+- **Préparation Open-Source, CI & Release Automatisée GitHub Actions :**
+  - Ajout de `.github/workflows/ci.yml` (Node 20, 22 & 24), `.npmignore`, `CONTRIBUTING.md`, `SECURITY.md`, templates d'issues et script `clean:pyc`.
+  - Ajout de `.github/workflows/release.yml` (publication npm automatique via OIDC Trusted Publishing + `--provenance` & création de GitHub Release sur tag `v*.*.*`) et de `scripts/sync-version.mjs` (`npm run version:check` + synchronisation automatique des versions de manifests lors de `npm version`).
 
 ### Changed
 - **Scope npm `@alexsan-dev/san-ai-harness`, hygiène `package.json` & compatibilité Linux universelle :**

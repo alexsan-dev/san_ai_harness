@@ -33,20 +33,22 @@ echo "======================================================================"
 echo ""
 
 # ------------------------------------------------------------------------------
-# 0. Vérification de la version 2.2.0, whats-new, models et --help
+# 0. Vérification de la version (package.json, plugin.json, opencode & CLI)
 # ------------------------------------------------------------------------------
-info "0. Vérification de la version 2.2.0 dans package.json & CLI"
+info "0. Vérification de la version et cohérence des manifests (package.json, plugin.json, opencode & CLI)"
 PKG_VERSION=$(node -e "const pkg = JSON.parse(fs.readFileSync('${ROOT_DIR}/package.json', 'utf8')); console.log(pkg.version);")
-assert_true "package.json a pour version '3.0.0' (actuel: ${PKG_VERSION})" \
-  '[ "${PKG_VERSION}" = "3.0.0" ]'
+WHATS_NEW_VERSION=$(node --input-type=module -e "import { pathToFileURL } from 'node:url'; const m = await import(pathToFileURL(process.argv[1]).href); console.log(m.LATEST_WHATS_NEW_VERSION);" "${ROOT_DIR}/src/cli/whats_new.js")
+
+assert_true "package.json a une version SemVer valide et synchronisée avec les manifests (actuel: ${PKG_VERSION})" \
+  '[[ "${PKG_VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.+-]+)?$ ]] && node "${ROOT_DIR}/scripts/sync-version.mjs" --check >/dev/null'
 
 CLI_VERSION_OUTPUT=$(node "${CLI_INDEX}" --version)
-assert_true "CLI index.js --version retourne '3.0.0'" \
-  'echo "${CLI_VERSION_OUTPUT}" | grep -q "3.0.0"'
+assert_true "CLI index.js --version retourne '${PKG_VERSION}'" \
+  'echo "${CLI_VERSION_OUTPUT}" | grep -qF "${PKG_VERSION}"'
 
 WHATS_NEW_OUTPUT=$(node "${CLI_INDEX}" whats-new)
-assert_true "CLI index.js whats-new affiche 'What'\''s New on san_ai_harness v3.0.0'" \
-  'echo "${WHATS_NEW_OUTPUT}" | grep -q "What'\''s New on san_ai_harness v3.0.0"'
+assert_true "CLI index.js whats-new affiche 'What'\''s New on san_ai_harness v${WHATS_NEW_VERSION}'" \
+  'echo "${WHATS_NEW_OUTPUT}" | grep -qF "What'\''s New on san_ai_harness v${WHATS_NEW_VERSION}"'
 
 HELP_OUTPUT=$(node "${CLI_INDEX}" --help)
 assert_true "CLI index.js --help documente whats-new, models, --compaction et --light" \
@@ -76,8 +78,8 @@ SKILLS_COUNT=$(find "${TMP_LOCAL}/.agents/skills" -mindepth 1 -maxdepth 1 -type 
 assert_true "Couche 1 : Les 17 skills sont installés dans .agents/skills/ (détectés: ${SKILLS_COUNT})" \
   '[ "${SKILLS_COUNT}" -eq 17 ]'
 
-assert_true "Dual-Harness : .agents/models.json créé en version 3.0.0 (orchestrateurs inherit-user-model & compaction 120k)" \
-  'python3 -c "import json; d=json.load(open(\"${TMP_LOCAL}/.agents/models.json\")); assert d[\"version\"]==\"3.0.0\" and d[\"agy\"][\"orchestrator\"]==\"inherit-user-model\" and d[\"agy\"][\"executor\"]==\"gemini-4-hydrogen-xhigh\" and d[\"opencode\"][\"orchestrator\"]==\"inherit-user-model\" and d[\"opencode\"][\"executor\"]==\"opencode-go/qwen3.8-flash\" and d[\"compaction\"][\"targetTokens\"]==120000"'
+assert_true "Dual-Harness : .agents/models.json créé en version ${PKG_VERSION} (orchestrateurs inherit-user-model & compaction 120k)" \
+  'python3 -c "import json; d=json.load(open(\"${TMP_LOCAL}/.agents/models.json\")); assert d[\"version\"]==\"${PKG_VERSION}\" and d[\"agy\"][\"orchestrator\"]==\"inherit-user-model\" and d[\"agy\"][\"executor\"]==\"gemini-4-hydrogen-xhigh\" and d[\"opencode\"][\"orchestrator\"]==\"inherit-user-model\" and d[\"opencode\"][\"executor\"]==\"opencode-go/qwen3.8-flash\" and d[\"compaction\"][\"targetTokens\"]==120000"'
 
 EXECUTABLE_SCRIPTS_COUNT=$(find "${TMP_LOCAL}/.agents/skills" -type f -name "*.sh" -perm -111 | wc -l)
 assert_true "Couche 1 : Les scripts de skills possèdent le bit exécutable (chmod +x, count: ${EXECUTABLE_SCRIPTS_COUNT})" \
@@ -314,14 +316,14 @@ cat << 'EOF' > "${TMP_V1}/.agents/models.json"
 EOF
 
 UPDATE_OUTPUT=$(node "${CLI_INDEX}" update --dir="${TMP_V1}")
-assert_true "update s'exécute avec succès (bannière MIGRATION & MISE À JOUR v3.0.0)" \
-  'echo "${UPDATE_OUTPUT}" | grep -q "MIGRATION & MISE À JOUR v3.0.0"'
+assert_true "update s'exécute avec succès (bannière MIGRATION & MISE À JOUR v${PKG_VERSION})" \
+  'echo "${UPDATE_OUTPUT}" | grep -qF "MIGRATION & MISE À JOUR v${PKG_VERSION}"'
 
 assert_true "update force orchestrator: inherit-user-model dans .agents/models.json" \
   'python3 -c "import json; d=json.load(open(\"${TMP_V1}/.agents/models.json\")); assert d[\"agy\"][\"orchestrator\"]==\"inherit-user-model\" and d[\"opencode\"][\"orchestrator\"]==\"inherit-user-model\""'
 
-assert_true "update affiche l'encart What'\''s New on san_ai_harness v3.0.0 dans le terminal" \
-  'echo "${UPDATE_OUTPUT}" | grep -q "What'\''s New on san_ai_harness v3.0.0"'
+assert_true "update affiche l'encart What'\''s New on san_ai_harness v${WHATS_NEW_VERSION} dans le terminal" \
+  'echo "${UPDATE_OUTPUT}" | grep -qF "What'\''s New on san_ai_harness v${WHATS_NEW_VERSION}"'
 
 assert_true "update purge .agents/cache, post_tool_indexer.mjs, stop_guard.mjs, san_cartographer, san_transcriber et .agents/AGENTS.md" \
   '[ ! -e "${TMP_V1}/.agents/cache" ] && [ ! -e "${TMP_V1}/.agents/hooks/scripts/post_tool_indexer.mjs" ] && [ ! -e "${TMP_V1}/.agents/hooks/scripts/stop_guard.mjs" ] && [ ! -e "${TMP_V1}/.agents/skills/san_cartographer" ] && [ ! -e "${TMP_V1}/.agents/skills/san_transcriber" ] && [ ! -e "${TMP_V1}/.agents/AGENTS.md" ]'
@@ -471,7 +473,7 @@ assert_true "doctor valide le projet en mode --light (code 0, 6/6 PILIERS AU VER
 # Test update --light
 LIGHT_UPDATE_OUT=$(node "${CLI_INDEX}" update --light --dir="${TMP_LIGHT}")
 assert_true "update --light met à jour sans copier .agents/skills/ et sans créer .agents/cache/" \
-  '[ ! -d "${TMP_LIGHT}/.agents/skills" ] && [ -f "${TMP_LIGHT}/.agents/skills.json" ] && [ ! -e "${TMP_LIGHT}/.agents/cache" ] && echo "${LIGHT_UPDATE_OUT}" | grep -q "What'\''s New on san_ai_harness v3.0.0"'
+  '[ ! -d "${TMP_LIGHT}/.agents/skills" ] && [ -f "${TMP_LIGHT}/.agents/skills.json" ] && [ ! -e "${TMP_LIGHT}/.agents/cache" ] && echo "${LIGHT_UPDATE_OUT}" | grep -qF "What'\''s New on san_ai_harness v${WHATS_NEW_VERSION}"'
 
 # Test chemin fantôme dans .agents/skills.json -> doctor doit échouer (code 1)
 echo '{"version": 1, "inherits": ["/tmp/chemin_fantome_san_skills_inexistant"]}' > "${TMP_LIGHT}/.agents/skills.json"
@@ -495,8 +497,8 @@ git -C "${TMP_MODELS}" init -q
 node "${CLI_INDEX}" init --local --all --opencode --dir="${TMP_MODELS}" > /dev/null
 
 MODELS_OUT=$(node "${CLI_INDEX}" models --opencode=opencode-go/qwen3.8-flash --agy=gemini-4-hydrogen-xhigh --compaction=150000 --dir="${TMP_MODELS}")
-assert_true "san-harness models met à jour .agents/models.json (v3.0.0, qwen3.8-flash, agy & compaction 150000)" \
-  'python3 -c "import json; d=json.load(open(\"${TMP_MODELS}/.agents/models.json\")); assert d[\"version\"]==\"3.0.0\" and d[\"agy\"][\"orchestrator\"]==\"inherit-user-model\" and d[\"opencode\"][\"orchestrator\"]==\"inherit-user-model\" and d[\"opencode\"][\"executor\"]==\"opencode-go/qwen3.8-flash\" and d[\"agy\"][\"executor\"]==\"gemini-4-hydrogen-xhigh\" and d[\"compaction\"][\"targetTokens\"]==150000"'
+assert_true "san-harness models met à jour .agents/models.json (v${PKG_VERSION}, qwen3.8-flash, agy & compaction 150000)" \
+  'python3 -c "import json; d=json.load(open(\"${TMP_MODELS}/.agents/models.json\")); assert d[\"version\"]==\"${PKG_VERSION}\" and d[\"agy\"][\"orchestrator\"]==\"inherit-user-model\" and d[\"opencode\"][\"orchestrator\"]==\"inherit-user-model\" and d[\"opencode\"][\"executor\"]==\"opencode-go/qwen3.8-flash\" and d[\"agy\"][\"executor\"]==\"gemini-4-hydrogen-xhigh\" and d[\"compaction\"][\"targetTokens\"]==150000"'
 
 assert_true "san-harness models met à jour opencode.json V2.3 (san-orchestrator sans model, plugins, commands, 8 workers)" \
   'python3 -c "

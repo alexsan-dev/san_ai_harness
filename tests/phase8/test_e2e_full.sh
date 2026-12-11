@@ -200,7 +200,8 @@ fi
 if [[ ! -x "${CLIENT_DIR}/.agents/hooks/scripts/pre_invocation.mjs" ]] || [[ -d "${CLIENT_DIR}/.agents/cache" ]]; then
   fail "Hook .agents/hooks/scripts/pre_invocation.mjs manquant ou .agents/cache résiduel détecté !"
 fi
-if ! node "${CLI_BIN}" whats-new | grep -q "What's New on san_ai_harness v3.0.0"; then
+WHATS_NEW_VERSION=$(node --input-type=module -e "import { pathToFileURL } from 'node:url'; const m = await import(pathToFileURL(process.argv[1]).href); console.log(m.LATEST_WHATS_NEW_VERSION);" "${FRAMEWORK_ROOT}/src/cli/whats_new.js")
+if ! node "${CLI_BIN}" whats-new | grep -qF "What's New on san_ai_harness v${WHATS_NEW_VERSION}"; then
   fail "Commande whats-new défaillante !"
 fi
 pass "Index maître .agents/GEMINI.md, pre_invocation.mjs (zéro cache) et whats-new v3.0 vérifiés."

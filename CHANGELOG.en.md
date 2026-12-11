@@ -21,8 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Validates `.agents/models.json` CLI version alignment, `inherit-user-model` orchestrator locks, SHA-256 checksums for `.agents/hooks.json` and hook scripts, plus optional OpenCode wiring and `.agents/opencode/san-harness-plugin.mjs` SHA-256 sync.
 - **Animated Terminal Demo (`logos/demo_terminal.svg`) & Benchmark Suite (`benchmarks/`, `npm run bench`):**
   - Added Tier 1 deterministic 15-scenario guardrail benchmark and Tier 2 reproducible A/B live task harness (`benchmarks/ab_task/`).
-- **Open-Source Readiness & GitHub Actions CI:**
-  - Added `.github/workflows/ci.yml` (Node 20 & 22), `.npmignore`, `CONTRIBUTING.md`, `SECURITY.md`, GitHub issue templates, and `clean:pyc`.
+- **Open-Source Readiness, CI & Automated GitHub Actions Release:**
+  - Added `.github/workflows/ci.yml` (Node 20, 22 & 24), `.npmignore`, `CONTRIBUTING.md`, `SECURITY.md`, GitHub issue templates, and `clean:pyc`.
+  - Added `.github/workflows/release.yml` (automated npm publish via OIDC Trusted Publishing + `--provenance` and GitHub Release creation on `v*.*.*` tags) and `scripts/sync-version.mjs` (`npm run version:check` + automatic manifest version sync during `npm version`).
 
 ### Changed
 - **npm Scope `@alexsan-dev/san-ai-harness`, `package.json` Hygiene & Universal Linux Support:**

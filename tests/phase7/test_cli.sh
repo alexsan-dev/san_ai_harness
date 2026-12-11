@@ -177,9 +177,10 @@ fi
 echo "  [OK] Mode Dry-Run validé (zéro écriture sur le disque)."
 
 echo "[5/5] Test de whats-new et du mode --light (.agents/skills.json)..."
+WHATS_NEW_VERSION=$(node --input-type=module -e "import { pathToFileURL } from 'node:url'; const m = await import(pathToFileURL(process.argv[1]).href); console.log(m.LATEST_WHATS_NEW_VERSION);" "${FRAMEWORK_ROOT}/src/cli/whats_new.js")
 WHATS_NEW_OUT=$(node "${CLI_BIN}" whats-new)
-if ! echo "${WHATS_NEW_OUT}" | grep -q "What's New on san_ai_harness v3.0.0"; then
-  echo "[-] ÉCHEC: whats-new n'affiche pas What's New on san_ai_harness v3.0.0 !"
+if ! echo "${WHATS_NEW_OUT}" | grep -qF "What's New on san_ai_harness v${WHATS_NEW_VERSION}"; then
+  echo "[-] ÉCHEC: whats-new n'affiche pas What's New on san_ai_harness v${WHATS_NEW_VERSION} !"
   exit 1
 fi
 

@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: [20, 22]
+        node-version: [20, 22, 24]
 
     steps:
       - name: Checkout repository
@@ -31,6 +31,9 @@ jobs:
 
       - name: Check shared scripts sync
         run: npm run sync:check
+
+      - name: Check version manifest sync
+        run: npm run version:check
 
       - name: Run deterministic guardrail benchmark
         run: npm run bench

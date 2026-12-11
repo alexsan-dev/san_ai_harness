@@ -6,7 +6,7 @@ Thank you for helping improve `san_ai_harness`!
 
 * **Platforms:** Linux and macOS natively. **Native Windows support is coming soon** — on Windows, please use **WSL2 (Ubuntu)** for now.
 * **Runtime & Tools:**
-  * Node.js `>= 18` (Node `20` and `22` tested in CI)
+  * Node.js `>= 18` (Node `20`, `22`, and `24` tested in CI)
   * `bash`, `git`
   * `python3` with `PyYAML` (`python3-yaml` on Debian/Ubuntu)
 * **Optional runtimes for full local validation:** `agy` (Google Antigravity CLI) and `opencode` (v2.3+). If absent (such as on CI runners), tests automatically skip runtime-specific checks cleanly.
@@ -33,6 +33,7 @@ Thank you for helping improve `san_ai_harness`!
      ```bash
      npm run clean:pyc
      npm run sync:check
+     npm run version:check
      npm run bench
      npm test
      npm pack --dry-run
@@ -43,3 +44,39 @@ Thank you for helping improve `san_ai_harness`!
 
 * Follow **Conventional Commits** (e.g., `feat(hooks): ...`, `fix(cli): ...`, `docs(readme): ...`, `test(v2): ...`).
 * Include test coverage in `tests/` for any new CLI behavior or guardrail rule, and document user-facing changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) and [CHANGELOG.en.md](CHANGELOG.en.md).
+
+## Release Process (Maintainers)
+
+Releases to npm (`@alexsan-dev/san-ai-harness`) and GitHub Releases are automated via [`.github/workflows/release.yml`](.github/workflows/release.yml) whenever a `v*.*.*` tag is pushed.
+
+### One-Time Platform Setup
+
+1. **npmjs.com (OIDC Trusted Publishing — recommended, zero long-lived token):**
+   * Open **Package Settings → Publishing access / Trusted Publishers** for `@alexsan-dev/san-ai-harness` on `npmjs.com`.
+   * Add a **GitHub Actions** trusted publisher with:
+     * **Organization or user:** `alexsan-dev`
+     * **Repository:** `san_ai_harness`
+     * **Workflow filename:** `release.yml`
+     * **Environment:** *(leave empty)*
+   * Optionally set publishing access to *"Require two-factor authentication and disallow tokens"*.
+   * *(Fallback only: if not using OIDC, add an `NPM_TOKEN` automation secret in GitHub repository secrets.)*
+2. **GitHub:**
+   * `release.yml` declares `permissions: { contents: write, id-token: write }`, so both OIDC npm publishing and `gh release create` work out of the box.
+   * Optionally enable branch protection on `main` (require `CI` status check) and a tag ruleset protecting `v*.*.*`.
+
+### Publishing a New Release
+
+1. Update `CHANGELOG.md` and `CHANGELOG.en.md` (promote `[Unreleased]` entries to `[X.Y.Z]`), plus `src/cli/whats_new.js` for minor/major releases, and commit those changes on `main`.
+2. Bump the version, auto-sync `src/plugin/plugin.json` & `src/opencode/package.json`, and create the git tag:
+   ```bash
+   npm version patch   # or: minor | major
+   ```
+   For a prerelease (published under npm `@next` without moving `@latest`):
+   ```bash
+   npm version prerelease --preid=beta
+   ```
+3. Push `main` and the new tag together:
+   ```bash
+   git push origin main --follow-tags
+   ```
+   GitHub Actions verifies tag/manifest parity, runs `sync:check`, `npm run bench`, `npm test`, and `npm pack --dry-run`, publishes to npm with `--provenance`, and creates the corresponding GitHub Release.

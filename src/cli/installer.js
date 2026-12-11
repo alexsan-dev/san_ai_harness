@@ -44,7 +44,7 @@ export const CANONICAL_HOOK_SCRIPTS = [
 ];
 
 export const DEFAULT_MODELS_CONFIG = {
-  version: '3.0.0',
+  version: getFrameworkVersion(),
   profile: 'unified-executor',
   compaction: {
     targetTokens: 120000

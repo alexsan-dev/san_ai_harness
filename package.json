@@ -21,6 +21,8 @@
     "clean:pyc": "node -e \"const fs=require('fs'),path=require('path');(function w(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory()){if(e.name==='__pycache__')fs.rmSync(p,{recursive:true,force:true});else if(e.name!=='.git'&&e.name!=='node_modules')w(p)}else if(e.name.endsWith('.pyc'))fs.rmSync(p,{force:true})}})('.')\"",
     "sync": "node scripts/sync-shared.mjs",
     "sync:check": "node scripts/sync-shared.mjs --check",
+    "version:check": "node scripts/sync-version.mjs --check",
+    "version": "node scripts/sync-version.mjs && git add src/plugin/plugin.json src/opencode/package.json",
     "prepack": "npm run clean:pyc && npm run sync",
     "bench": "node benchmarks/run_guardrail_bench.mjs",
     "test:phase3": "bash tests/phase3/test_git_ai_hygiene.sh && bash tests/phase3/test_archive_roadmap.sh",
@@ -37,7 +39,7 @@
     "test:v2:phase5": "bash tests/v2/test_phase5_skills.sh",
     "test:v2:phase6": "bash tests/v2/test_phase6_cli.sh",
     "test:v2:e2e": "bash tests/v2/test_e2e_v2_harness.sh",
-    "test": "npm run sync:check && npm run test:phase3 && npm run test:phase4 && npm run test:phase5 && npm run test:phase6 && npm run test:phase7 && npm run test:phase8 && npm run test:phase9 && npm run test:v2:phase1 && npm run test:v2:phase2 && npm run test:v2:phase3 && npm run test:v2:phase4a && npm run test:v2:phase5 && npm run test:v2:phase6 && npm run test:v2:e2e"
+    "test": "npm run sync:check && npm run version:check && npm run test:phase3 && npm run test:phase4 && npm run test:phase5 && npm run test:phase6 && npm run test:phase7 && npm run test:phase8 && npm run test:phase9 && npm run test:v2:phase1 && npm run test:v2:phase2 && npm run test:v2:phase3 && npm run test:v2:phase4a && npm run test:v2:phase5 && npm run test:v2:phase6 && npm run test:v2:e2e"
   },
   "keywords": [
     "ai-harness",
