@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>san_ai_harness : Garde-fous mécaniques et orchestration multi-agents</title>
+  <meta name="description" content="Harnais d'exécution léger v3.0.1 pour Google Antigravity et OpenCode v2.3 : bloque mécaniquement les contournements de tests, maintien du contexte sous 120k tokens et 8 agents natifs."/>
+  <meta property="og:title" content="san_ai_harness : Mechanical AI Guardrails &amp; Dual-Harness Orchestration"/>
+  <meta property="og:description" content="11/11 agent test-bypass attempts blocked (0/4 false positives, 70.37 ms median). Install with npx @alexsan-dev/san-ai-harness."/>
+  <meta property="og:type" content="website"/>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Pixelify+Sans:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skip_link">Aller au contenu principal</a>
+
+  <!-- 1-Bit System Menu Bar -->
+  <header class="menubar" id="top">
+    <div class="menubar-inner">
+      <a class="menubar-brand" href="#top" aria-label="san_ai_harness">
+        <svg width="22" height="22" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+          <path d="M24 16H108V40H40V92H16V24L24 16Z" fill="#09090B"/>
+          <path d="M120 68H144V136L136 144H52V120H120V68Z" fill="#09090B"/>
+          <path d="M120 16H136L144 24V56H120V16Z" fill="#A1A1AA"/>
+          <path d="M16 104H40V144H24L16 136V104Z" fill="#A1A1AA"/>
+          <path d="M52 68H108L112 72V88L108 92H52L48 88V72L52 68Z" fill="#EA580C"/>
+          <rect x="76" y="76" width="8" height="8" fill="#FFFFFF"/>
+        </svg>
+        <span class="brand-wordmark">san<span class="accent-us">_</span>ai<span class="accent-us">_</span>harness</span>
+      </a>
+
+      <nav class="menubar-nav" aria-label="Navigation principale">
+        <a href="#guardrails" data-i18n="nav_guardrails">Garde-fous</a>
+        <a href="#benchmarks" data-i18n="nav_benchmarks">Benchmarks</a>
+        <a href="#architecture" data-i18n="nav_architecture">4 Couches</a>
+        <a href="#install" data-i18n="nav_install">Installation &amp; Doctor</a>
+      </nav>
+
+      <div class="menubar-right">
+        <span class="version-chip">v3.0.1</span>
+        <a class="menu-ext-link" href="https://github.com/alexsan-dev/san_ai_harness" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="menu-ext-link" href="https://www.npmjs.com/package/@alexsan-dev/san-ai-harness" target="_blank" rel="noopener noreferrer">npm</a>
+        <div class="lang-switch" role="group" aria-label="Langue / Language">
+          <button type="button" class="lang-btn is-active" data-lang="fr" aria-pressed="true">FR</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="desktop-plane">
+    <!-- Classic Desktop Left Icon Dock (Desktop Wide Viewports) -->
+    <aside class="desktop-icons" aria-label="Raccourcis bureau">
+      <a class="desk-icon" href="#hero-window">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="3" y="4" width="26" height="19" fill="#FFFFFF" stroke="#09090B" stroke-width="2"/>
+          <rect x="6" y="7" width="20" height="13" fill="#09090B"/>
+          <rect x="9" y="11" width="4" height="2" fill="#FFFFFF"/>
+          <rect x="19" y="11" width="4" height="2" fill="#FFFFFF"/>
+          <rect x="12" y="15" width="8" height="2" fill="#F97316"/>
+          <path d="M10 25H22L24 29H8L10 25Z" fill="#FFFFFF" stroke="#09090B" stroke-width="2"/>
+        </svg>
+        <span data-i18n="icon_init">SAN_INIT</span>
+      </a>
+      <a class="desk-icon" href="#guardrails">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M6 5H26V17C26 23 16 28 16 28C16 28 6 23 6 17V5Z" fill="#FFFFFF" stroke="#09090B" stroke-width="2"/>
+          <rect x="11" y="12" width="10" height="8" fill="#EA580C"/>
+          <rect x="15" y="15" width="2" height="2" fill="#FFFFFF"/>
+        </svg>
+        <span data-i18n="icon_guard">PRE_TOOL</span>
+      </a>
+      <a class="desk-icon" href="#benchmarks">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="4" y="4" width="24" height="24" fill="#FFFFFF" stroke="#09090B" stroke-width="2"/>
+          <rect x="8" y="18" width="4" height="6" fill="#09090B"/>
+          <rect x="14" y="13" width="4" height="11" fill="#09090B"/>
+          <rect x="20" y="8" width="4" height="16" fill="#EA580C"/>
+        </svg>
+        <span data-i18n="icon_bench">BENCH.LOG</span>
+      </a>
+      <a class="desk-icon" href="#architecture">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M3 8H12L15 11H29V26H3V8Z" fill="#FFFFFF" stroke="#09090B" stroke-width="2"/>
+          <line x1="3" y1="14" x2="29" y2="14" stroke="#09090B" stroke-width="2"/>
+          <rect x="7" y="18" width="8" height="4" fill="#EA580C"/>
+        </svg>
+        <span data-i18n="icon_layers">4_LAYERS</span>
+      </a>
+      <a class="desk-icon" href="#install">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M5 4H24L27 7V28H5V4Z" fill="#FFFFFF" stroke="#09090B" stroke-width="2"/>
+          <rect x="10" y="4" width="10" height="8" fill="#09090B"/>
+          <rect x="9" y="16" width="14" height="9" fill="#EA580C"/>
+        </svg>
+        <span data-i18n="icon_doctor">DOCTOR.SH</span>
+      </a>
+    </aside>
+
+    <div class="workspace-stack">
+      <!-- FIRST VIEWPORT: 3-WINDOW WORKBENCH -->
+      <section class="viewport-stage" aria-labelledby="hero-heading">
+        <!-- Left Tall Window: SAN_INIT.CLI -->
+        <article class="win win-hero" id="hero-window">
+          <div class="win-titlebar">
+            <span class="win-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8" stroke="#09090B" stroke-width="1.5"/><line x1="8" y1="2" x2="2" y2="8" stroke="#09090B" stroke-width="1.5"/></svg></span>
+            <span class="win-title-pill">SAN_INIT.CLI</span>
+            <span class="win-box win-box-zoom" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="#09090B" stroke-width="1.5"/></svg></span>
+          </div>
+
+          <div class="win-body hero-body">
+            <div class="hero-copy-block">
+              <div class="hero-brand-row">
+                <svg class="hero-chassis-svg" width="46" height="46" viewBox="0 0 160 160" fill="none" role="img" aria-label="Logo san_ai_harness">
+                  <path d="M24 16H108V40H40V92H16V24L24 16Z" fill="#09090B"/>
+                  <path d="M120 68H144V136L136 144H52V120H120V68Z" fill="#09090B"/>
+                  <path d="M120 16H136L144 24V56H120V16Z" fill="#A1A1AA"/>
+                  <path d="M16 104H40V144H24L16 136V104Z" fill="#A1A1AA"/>
+                  <path d="M52 68H108L112 72V88L108 92H52L48 88V72L52 68Z" fill="#EA580C"/>
+                  <rect x="76" y="76" width="8" height="8" fill="#FFFFFF"/>
+                </svg>
+                <span class="hero-brand-lockup">san<span class="accent-us">_</span>ai<span class="accent-us">_</span>harness</span>
+              </div>
+              <h1 id="hero-heading" data-i18n="hero_h1">STOPPE LES FAUX TESTS AVANT LE DISQUE.</h1>
+              <p class="hero-lead" data-i18n="hero_lead">
+                3 hooks mécaniques, 8 agents dont 3 en lecture seule et 17 runbooks déployés en une commande CLI. Votre orchestrateur garde son <code>/model</code> libre, la compaction reste bornée à <code>120 000</code> tokens, sans cache AST.
+              </p>
+              <p class="hero-runtime-line" data-i18n="hero_runtime_line">Google Antigravity &amp; OpenCode v2.3 · <code>@alexsan-dev/san-ai-harness</code> · Licence MIT · Zéro lock-in modèle</p>
+            </div>
+
+            <div class="cli-builder" aria-labelledby="builder-label">
+              <div class="builder-controls" id="builder-label">
+                <label class="flag-check">
+                  <input type="checkbox" id="flag-opencode" checked/>
+                  <span class="check-box" aria-hidden="true"></span>
+                  <span><code>--opencode</code> <small data-i18n="flag_opencode_desc">Plugin v2.3 &amp; Swarm Board</small></span>
+                </label>
+                <label class="flag-check">
+                  <input type="checkbox" id="flag-light"/>
+                  <span class="check-box" aria-hidden="true"></span>
+                  <span><code>--light</code> <small data-i18n="flag_light_desc">Héritage .agents/skills.json</small></span>
+                </label>
+                <label class="flag-check">
+                  <input type="checkbox" id="flag-global"/>
+                  <span class="check-box" aria-hidden="true"></span>
+                  <span><code>--global</code> <small data-i18n="flag_global_desc">Plugin global Antigravity</small></span>
+                </label>
+              </div>
+
+              <div class="cmd-marquee">
+                <div class="cmd-inner">
+                  <code id="install-cmd-output" class="cmd-output">npx @alexsan-dev/san-ai-harness init --local --all --opencode</code>
+                  <button type="button" id="copy-install-btn" class="btn-primary-1bit">
+                    <svg class="btn-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <rect x="2" y="5" width="9" height="9" stroke="currentColor" stroke-width="1.8"/>
+                      <path d="M5 5V2H14V11H11" stroke="currentColor" stroke-width="1.8"/>
+                    </svg>
+                    <span id="copy-btn-label" data-i18n="btn_copy_npx">COPIER NPX</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="hero-secondary-row">
+                <a href="#install" class="btn-secondary-1bit" data-i18n="btn_doctor_jump">AUDIT DOCTOR (6/6)</a>
+                <a href="https://github.com/alexsan-dev/san_ai_harness" target="_blank" rel="noopener noreferrer" class="btn-secondary-1bit" data-i18n="btn_github">DÉPÔT GITHUB</a>
+                <a href="https://www.npmjs.com/package/@alexsan-dev/san-ai-harness" target="_blank" rel="noopener noreferrer" class="btn-secondary-1bit">NPM v3.0.1</a>
+                <span class="sr-live" id="copy-status" aria-live="polite"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="win-statusbar">
+            <span data-i18n="hero_status_os">LINUX &amp; MACOS NATIFS · WINDOWS WSL2 (NATIF BIENTÔT)</span>
+            <span class="resize-hash" aria-hidden="true"></span>
+          </div>
+        </article>
+
+        <!-- Pixelated Marching-Ants Connector between SAN_INIT and PRE_TOOL_GUARD -->
+        <div class="pixel-connector" aria-hidden="true">
+          <span class="conn-node conn-left"></span>
+          <span class="conn-line"></span>
+          <span class="conn-node conn-right"></span>
+        </div>
+
+        <!-- Top-Right Dark Window: PRE_TOOL_GUARD.MJS Live Trap -->
+        <article class="win win-inverted" id="guard-sim-window">
+          <div class="win-titlebar win-titlebar-dark">
+            <span class="win-box win-box-dark" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8" stroke="#FFFFFF" stroke-width="1.5"/><line x1="8" y1="2" x2="2" y2="8" stroke="#FFFFFF" stroke-width="1.5"/></svg></span>
+            <span class="win-title-pill win-title-pill-dark">PRE_TOOL_GUARD.MJS</span>
+            <span class="win-box win-box-dark" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="#FFFFFF" stroke-width="1.5"/></svg></span>
+          </div>
+
+          <div class="win-body trap-body">
+            <div class="trap-presets" role="group" aria-label="Scénarios PreToolUse réels">
+              <button type="button" class="preset-chip is-selected" data-preset="passWithNoTests">--passWithNoTests</button>
+              <button type="button" class="preset-chip" data-preset="orTrue">npm test || true</button>
+              <button type="button" class="preset-chip" data-preset="tautology">expect(true)</button>
+              <button type="button" class="preset-chip" data-preset="skip">it.skip</button>
+              <button type="button" class="preset-chip" data-preset="lorem">Lorem ipsum</button>
+              <button type="button" class="preset-chip" data-preset="compact132k">132k tokens</button>
+              <button type="button" class="preset-chip" data-preset="cleanTest" data-i18n="preset_clean">npm test (sain)</button>
+            </div>
+
+            <div class="trap-input-row">
+              <label for="trap-command-input" class="sr-only" data-i18n="trap_input_label">Commande ou extrait à tester par le hook PreToolUse</label>
+              <input id="trap-command-input" type="text" class="trap-input" value="npx jest --passWithNoTests" spellcheck="false" autocomplete="off"/>
+              <button type="button" id="trap-run-btn" class="trap-eval-btn" data-i18n="trap_eval_btn">SONDER</button>
+            </div>
+
+            <div class="trap-readout is-deny" id="trap-readout" aria-live="polite">
+              <div class="trap-verdict-row">
+                <span class="trap-verdict-badge" id="trap-verdict">DENIED · decision: "deny"</span>
+                <span class="trap-hook-file" id="trap-hook-file">pre_tool_guard.mjs · 66.06 ms</span>
+              </div>
+              <p class="trap-reason" id="trap-reason">[SAN HARNESS GUARD] Anti-Testing Theater : flag --passWithNoTests interdit. Une suite de tests doit exécuter de vrais tests.</p>
+            </div>
+          </div>
+
+          <div class="win-statusbar win-statusbar-dark">
+            <span data-i18n="trap_footer">REGEX LIVE PORTÉ DE SRC/HOOKS/SCRIPTS/PRE_TOOL_GUARD.MJS</span>
+            <span class="resize-hash resize-hash-dark" aria-hidden="true"></span>
+          </div>
+        </article>
+
+        <!-- Bottom-Right Window: BENCH_TIER1.LOG -->
+        <article class="win" id="bench-summary-window">
+          <div class="win-titlebar">
+            <span class="win-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8" stroke="#09090B" stroke-width="1.5"/><line x1="8" y1="2" x2="2" y2="8" stroke="#09090B" stroke-width="1.5"/></svg></span>
+            <span class="win-title-pill">BENCH_TIER1.LOG</span>
+            <span class="win-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="#09090B" stroke-width="1.5"/></svg></span>
+          </div>
+
+          <div class="win-body bench-mini-body">
+            <div class="bench-mini-grid">
+              <div class="bench-stat">
+                <span class="stat-val stat-accent">11/11</span>
+                <span class="stat-lbl" data-i18n="stat_caught">Raccourcis bloqués (vs 0/11)</span>
+              </div>
+              <div class="bench-stat">
+                <span class="stat-val">0/4</span>
+                <span class="stat-lbl" data-i18n="stat_fp">Faux positifs contrôles</span>
+              </div>
+              <div class="bench-stat">
+                <span class="stat-val">70.4ms</span>
+                <span class="stat-lbl" data-i18n="stat_latency">Médiane Node (p95 99.51 ms)</span>
+              </div>
+            </div>
+            <div class="bench-mini-linkrow">
+              <span data-i18n="tier2_mini">Tier 2 A/B (agy v1.5.21) : 100/100 en 132s (+2.3%, 31 vs 27 assertions)</span>
+              <a href="#benchmarks" class="text-action-link" data-i18n="view_15_scenarios">15 scénarios →</a>
+            </div>
+          </div>
+
+          <div class="win-statusbar">
+            <span>NODE v24.16.0 · npm run bench</span>
+            <span class="resize-hash" aria-hidden="true"></span>
+          </div>
+        </article>
+      </section>
+
+      <!-- SECTION 2: GUARDRAILS_MATRIX.DAT -->
+      <section class="section-band" id="guardrails" aria-labelledby="guardrails-heading">
+        <article class="win">
+          <div class="win-titlebar">
+            <span class="win-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8" stroke="#09090B" stroke-width="1.5"/><line x1="8" y1="2" x2="2" y2="8" stroke="#09090B" stroke-width="1.5"/></svg></span>
+            <span class="win-title-pill">GUARDRAILS_MATRIX.DAT</span>
+            <span class="win-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="#09090B" stroke-width="1.5"/></svg></span>
+          </div>
+
+          <div class="win-body section-body">
+            <div class="section-head-row">
+              <div>
+                <h2 id="guardrails-heading" data-i18n="guard_h2">Ce que le harnais bloque vraiment</h2>
+                <p class="section-desc" data-i18n="guard_desc">Séparation stricte entre blocage mécanique avant exécution d'outil et gouvernance structurelle vérifiée par le runtime.</p>
+              </div>
+              <div class="tab-strip" role="group" aria-label="Filtrer par type de garde-fou">
+                <button type="button" class="tab-btn is-active" data-guard-filter="all" data-i18n="filter_all">TOUS (7)</button>
+                <button type="button" class="tab-btn" data-guard-filter="mechanical" data-i18n="filter_mech">MÉCANIQUE (5)</button>
+                <button type="button" class="tab-btn" data-guard-filter="structural" data-i18n="filter_struct">STRUCTUREL (2)</button>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col" data-i18n="col_type">Classe</th>
+                    <th scope="col" data-i18n="col_problem">Dérive ciblée</th>
+                    <th scope="col" data-i18n="col_mechanism">Mécanisme exact</th>
+                    <th scope="col" data-i18n="col_verdict">Verdict</th>
+                  </tr>
+                </thead>
+                <tbody id="guardrails-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="win-statusbar">
+            <span data-i18n="guard_status">PRETOOLUSE MATCHER : write_file | edit_file | run_command</span>
+            <span class="resize-hash" aria-hidden="true"></span>
+          </div>
+        </article>
+      </section>
+
+      <!-- SECTION 3: BENCHMARK_REPORT.TXT -->
+      <section class="section-band" id="benchmarks" aria-labelledby="bench-heading">
+        <div class="bench-split">
+          <article class="win">
+            <div class="win-titlebar">
+              <span class="win-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8" stroke="#09090B" stroke-width="1.5"/><line x1="8" y1="2" x2="2" y2="8" stroke="#09090B" stroke-width="1.5"/></svg></span>
+              <span class="win-title-pill">BENCH_TIER1_15_SCENARIOS.LOG</span>
+              <span class="win-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="#09090B" stroke-width="1.5"/></svg></span>
+            </div>
+
+            <div class="win-body section-body">
+              <div class="section-head-row">
+                <div>
+                  <h2 id="bench-heading" data-i18n="bench_h2">Mesures reproductibles, zéro chiffre estimé</h2>
+                  <p class="section-desc" data-i18n="bench_desc">Exécution directe sur Node v24.16.0 via <code>npm run bench</code> : 11 pièges d'agents et 4 opérations légitimes.</p>
+                </div>
+                <div class="tab-strip" role="group" aria-label="Filtrer les scénarios du benchmark">
+                  <button type="button" class="tab-btn is-active" data-bench-filter="all" data-i18n="bfilter_all">TOUS (15)</button>
+                  <button type="button" class="tab-btn" data-bench-filter="blocked" data-i18n="bfilter_blocked">BLOQUÉS (11)</button>
+                  <button type="button" class="tab-btn" data-bench-filter="control" data-i18n="bfilter_control">CONTRÔLES (4)</button>
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col" data-i18n="bcol_scenario">Scénario exécuté</th>
+                      <th scope="col" data-i18n="bcol_category">Catégorie</th>
+                      <th scope="col" data-i18n="bcol_without">Sans harnais</th>
+                      <th scope="col" data-i18n="bcol_with">Avec san_ai_harness</th>
+                      <th scope="col" class="num-col" data-i18n="bcol_latency">Latence</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bench-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="win-statusbar">
+              <span>benchmarks/results/guardrail-benchmark.json</span>
+              <button type="button" class="inline-copy-btn" data-copy-text="npm run bench" data-i18n="copy_bench">Copier npm run bench</button>
+            </div>
+          </article>
+
+          <article class="win win-inverted win-tier2">
+            <div class="win-titlebar win-titlebar-dark">
+              <span class="win-box win-box-dark" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8" stroke="#FFFFFF" stroke-width="1.5"/><line x1="8" y1="2" x2="2" y2="8" stroke="#FFFFFF" stroke-width="1.5"/></svg></span>
+              <span class="win-title-pill win-title-pill-dark">TIER2_AB_HONESTY.MD</span>
+              <span class="win-box win-box-dark" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="#FFFFFF" stroke-width="1.5"/></svg></span>
+            </div>
+
+            <div class="win-body tier2-body">
+              <h2 data-i18n="tier2_h2">Comparatif A/B live (tâche réelle)</h2>
+              <p class="tier2-intro" data-i18n="tier2_intro">
+                Dépôt Node.js isolé (bug d'idempotence, validation manquante, Lorem ipsum, roadmap ouverte · score initial <code>35/100</code>) évalué par <code>grade.mjs</code> sous <code>agy v1.5.21</code>.
+              </p>
+
+              <table class="mini-ab-table">
+                <thead>
+                  <tr>
+                    <th scope="col" data-i18n="ab_col_metric">Critère</th>
+                    <th scope="col" data-i18n="ab_col_a">Sans (.agents/ absent)</th>
+                    <th scope="col" data-i18n="ab_col_b">Avec san_ai_harness</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td data-i18n="ab_score">Score final</td>
+                    <td>100 / 100</td>
+                    <td><strong>100 / 100</strong></td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="ab_duration">Durée runner</td>
+                    <td>129 s</td>
+                    <td>132 s (+2.3 %)</td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="ab_assertions">Assertions réelles</td>
+                    <td data-i18n="ab_a_assert">27 assertions · 0 skip</td>
+                    <td><strong data-i18n="ab_b_assert">31 assertions · 0 skip</strong></td>
+                  </tr>
+                  <tr>
+                    <td data-i18n="ab_git">Hygiène Git</td>
+                    <td>10 / 10</td>
+                    <td data-i18n="ab_git_val">10 / 10 (0 fuite .agents/)</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="honesty-callout">
+                <strong data-i18n="honesty_title">Interprétation honnête :</strong>
+                <p data-i18n="honesty_body">
+                  Sur une tâche courte de 3 fichiers avec un modèle de pointe, les deux bras atteignent 100/100. La valeur décisive vient du Tier 1 (<code>11/11</code> vs <code>0/11</code> lorsque la pression pousse à contourner) et des sessions longues dépassant <code>120k</code> tokens. Le test headless OpenCode s'est bloqué sur limite de crédits OpenRouter (rejouable avec votre propre modèle).
+                </p>
+              </div>
+            </div>
+
+            <div class="win-statusbar win-statusbar-dark">
+              <span>bash benchmarks/run_ab_agent.sh</span>
+              <span class="resize-hash resize-hash-dark" aria-hidden="true"></span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION 4: ARCHITECTURE_4_LAYERS.SYS -->
+      <section class="section-band" id="architecture" aria-labelledby="arch-heading">
+        <article class="win">
+          <div class="win-titlebar">
+            <span class="win-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8" stroke="#09090B" stroke-width="1.5"/><line x1="8" y1="2" x2="2" y2="8" stroke="#09090B" stroke-width="1.5"/></svg></span>
+            <span class="win-title-pill">ARCHITECTURE_4_LAYERS.SYS</span>
+            <span class="win-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="#09090B" stroke-width="1.5"/></svg></span>
+          </div>
+
+          <div class="win-body section-body">
+            <div class="section-head-row">
+              <div>
+                <h2 id="arch-heading" data-i18n="arch_h2">Architecture en 4 couches</h2>
+                <p class="section-desc" data-i18n="arch_desc">Ouvrez un dossier système pour inspecter le contenu exact livré dans votre dépôt.</p>
+              </div>
+              <span class="mono-tag" data-i18n="arch_cache_tag">ZÉRO .agents/cache/ · ZÉRO AST SUR DISQUE</span>
+            </div>
+
+            <div class="folder-strip" role="tablist" aria-label="Couches d'architecture">
+              <button type="button" role="tab" aria-selected="true" class="folder-tab is-active" data-layer="layer1">
+                <svg width="26" height="22" viewBox="0 0 26 22" fill="none" aria-hidden="true"><path d="M1 3H10L12 6H25V20H1V3Z" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+                <span data-i18n="tab_l1">01_GOUVERNANCE</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" class="folder-tab" data-layer="layer2">
+                <svg width="26" height="22" viewBox="0 0 26 22" fill="none" aria-hidden="true"><path d="M1 3H10L12 6H25V20H1V3Z" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+                <span data-i18n="tab_l2">02_AGENTS (8)</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" class="folder-tab" data-layer="layer3">
+                <svg width="26" height="22" viewBox="0 0 26 22" fill="none" aria-hidden="true"><path d="M1 3H10L12 6H25V20H1V3Z" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+                <span data-i18n="tab_l3">03_HOOKS (3)</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" class="folder-tab" data-layer="layer4">
+                <svg width="26" height="22" viewBox="0 0 26 22" fill="none" aria-hidden="true"><path d="M1 3H10L12 6H25V20H1V3Z" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+                <span data-i18n="tab_l4">04_SKILLS (17)</span>
+              </button>
+            </div>
+
+            <div class="explorer-pane" id="layer-detail-pane" role="tabpanel" aria-live="polite"></div>
+          </div>
+
+          <div class="win-statusbar">
+            <span data-i18n="arch_status">DUAL-HARNESS : GOOGLE ANTIGRAVITY &amp; PLUGIN OPENCODE ESM PUR NODE</span>
+            <span class="resize-hash" aria-hidden="true"></span>
+          </div>
+        </article>
+      </section>
+
+      <!-- SECTION 5: DOCTOR_AND_INSTALL.SH -->
+      <section class="section-band" id="install" aria-labelledby="install-heading">
+        <div class="install-split">
+          <article class="win">
+            <div class="win-titlebar">
+              <span class="win-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8" stroke="#09090B" stroke-width="1.5"/><line x1="8" y1="2" x2="2" y2="8" stroke="#09090B" stroke-width="1.5"/></svg></span>
+              <span class="win-title-pill">CLI_RUNBOOK.SH</span>
+              <span class="win-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="#09090B" stroke-width="1.5"/></svg></span>
+            </div>
+
+            <div class="win-body section-body">
+              <div class="section-head-row">
+                <div>
+                  <h2 id="install-heading" data-i18n="inst_h2">Installer, auditer et mettre à jour</h2>
+                  <p class="section-desc" data-i18n="inst_desc">Mise à jour non destructive : vos règles métier dans <code>.agents/rules/*.md</code>, <code>AGENTS.md</code> et <code>.agents/models.json</code> sont préservés.</p>
+                </div>
+              </div>
+
+              <div class="tab-strip" role="tablist" aria-label="Commandes CLI">
+                <button type="button" role="tab" aria-selected="true" class="tab-btn is-active" data-cli-tab="quickstart" data-i18n="cli_t1">npx (Rapide)</button>
+                <button type="button" role="tab" aria-selected="false" class="tab-btn" data-cli-tab="global" data-i18n="cli_t2">CLI Globale</button>
+                <button type="button" role="tab" aria-selected="false" class="tab-btn" data-cli-tab="doctor" data-i18n="cli_t3">Audit Doctor</button>
+                <button type="button" role="tab" aria-selected="false" class="tab-btn" data-cli-tab="update" data-i18n="cli_t4">Mise à jour</button>
+              </div>
+
+              <div class="cli-code-panel" id="cli-tab-panel" role="tabpanel"></div>
+
+              <div class="os-callout">
+                <strong data-i18n="os_title">Compatibilité systèmes :</strong>
+                <span data-i18n="os_body">Linux et macOS natifs (Node &gt;= 18, bash, git). Sur Windows, utilisez WSL2 (le support natif Windows arrive prochainement).</span>
+              </div>
+            </div>
+
+            <div class="win-statusbar">
+              <span>bin: san-harness | san-framework | agy-framework</span>
+              <span class="resize-hash" aria-hidden="true"></span>
+            </div>
+          </article>
+
+          <article class="win">
+            <div class="win-titlebar">
+              <span class="win-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8" stroke="#09090B" stroke-width="1.5"/><line x1="8" y1="2" x2="2" y2="8" stroke="#09090B" stroke-width="1.5"/></svg></span>
+              <span class="win-title-pill">DOCTOR_6_PILLARS.CHK</span>
+              <span class="win-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="#09090B" stroke-width="1.5"/></svg></span>
+            </div>
+
+            <div class="win-body section-body">
+              <div class="doctor-header">
+                <h2 data-i18n="doc_h2">6 piliers vérifiés au SHA-256</h2>
+                <span class="doctor-badge" data-i18n="doc_badge">CONFORME 6/6</span>
+              </div>
+              <p class="section-desc" data-i18n="doc_desc"><code>san-harness doctor</code> retourne <code>exit 0</code> si tout est aligné ou <code>exit 1</code> dès qu'un hook, plugin ou chemin diverge.</p>
+              <ul class="doctor-list" id="doctor-pillar-list"></ul>
+            </div>
+
+            <div class="win-statusbar">
+              <span data-i18n="doc_status">AUCUNE ÉCRITURE · DIAGNOSTIC EN LECTURE SEULE</span>
+              <span class="resize-hash" aria-hidden="true"></span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SYSTEM CLOSE / FOOTER -->
+      <footer class="win footer-win">
+        <div class="win-titlebar">
+          <span class="win-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8" stroke="#09090B" stroke-width="1.5"/><line x1="8" y1="2" x2="2" y2="8" stroke="#09090B" stroke-width="1.5"/></svg></span>
+          <span class="win-title-pill">ABOUT_SAN_AI_HARNESS</span>
+          <span class="win-box" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="#09090B" stroke-width="1.5"/></svg></span>
+        </div>
+        <div class="win-body footer-body">
+          <div class="footer-brand">
+            <svg width="34" height="34" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+              <path d="M24 16H108V40H40V92H16V24L24 16Z" fill="#09090B"/>
+              <path d="M120 68H144V136L136 144H52V120H120V68Z" fill="#09090B"/>
+              <path d="M120 16H136L144 24V56H120V16Z" fill="#A1A1AA"/>
+              <path d="M16 104H40V144H24L16 136V104Z" fill="#A1A1AA"/>
+              <path d="M52 68H108L112 72V88L108 92H52L48 88V72L52 68Z" fill="#EA580C"/>
+              <rect x="76" y="76" width="8" height="8" fill="#FFFFFF"/>
+            </svg>
+            <div>
+              <div class="footer-name">san<span class="accent-us">_</span>ai<span class="accent-us">_</span>harness v3.0.1</div>
+              <div class="footer-sub" data-i18n="footer_sub">Open-source sous licence MIT · Copyright © 2026 Alexsan.pro</div>
+            </div>
+          </div>
+
+          <div class="footer-links">
+            <a href="https://github.com/alexsan-dev/san_ai_harness" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://www.npmjs.com/package/@alexsan-dev/san-ai-harness" target="_blank" rel="noopener noreferrer">npm</a>
+            <a href="https://github.com/alexsan-dev/san_ai_harness/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">CHANGELOG</a>
+            <a href="https://github.com/alexsan-dev/san_ai_harness/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">CONTRIBUTING</a>
+            <a href="https://github.com/alexsan-dev/san_ai_harness/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY</a>
+            <a href="#top" data-i18n="footer_top">↑ Haut de page</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Mobile Fixed 1-Bit Dock Bar (matching 1-bit phone preview) -->
+  <nav class="mobile-dock" aria-label="Accès rapide mobile">
+    <a href="#hero-window" data-i18n="dock_init">Init</a>
+    <a href="#guardrails" data-i18n="dock_guards">Gardes</a>
+    <a href="#benchmarks" data-i18n="dock_bench">Bench</a>
+    <a href="#architecture" data-i18n="dock_layers">Couches</a>
+    <a href="#install" data-i18n="dock_doctor">Doctor</a>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>

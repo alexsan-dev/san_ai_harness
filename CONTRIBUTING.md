@@ -80,3 +80,10 @@ Releases to npm (`@alexsan-dev/san-ai-harness`) and GitHub Releases are automate
    git push origin main --follow-tags
    ```
    GitHub Actions verifies tag/manifest parity, runs `sync:check`, `npm run bench`, `npm test`, and `npm pack --dry-run`, publishes to npm with `--provenance`, and creates the corresponding GitHub Release.
+
+## Landing Page Deployment (VPS)
+
+The standalone static landing page in `site/` is deployed automatically via [`.github/workflows/deploy-site.yml`](.github/workflows/deploy-site.yml) whenever commits modifying `site/**` are pushed to `main`:
+
+* **Script:** [`scripts/deploy-site.sh`](scripts/deploy-site.sh) (`npm run site:deploy:dry` / `npm run site:deploy`, optional local `.env.deploy` ignored by Git).
+* **Required GitHub Secrets:** `DEPLOY_SSH_HOST`, `DEPLOY_SSH_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_REMOTE_PATH` (plus optional `DEPLOY_SSH_PORT`, `DEPLOY_SSH_KNOWN_HOSTS`, `DEPLOY_SITE_URL`).
