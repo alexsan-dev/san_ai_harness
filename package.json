@@ -26,6 +26,7 @@
     "prepack": "npm run clean:pyc && npm run sync",
     "bench": "node benchmarks/run_guardrail_bench.mjs",
     "site:serve": "python3 -m http.server 4173 --bind 127.0.0.1 --directory site",
+    "site:og": "node scripts/build-og-card.mjs",
     "site:deploy": "bash scripts/deploy-site.sh",
     "site:deploy:dry": "bash scripts/deploy-site.sh --dry-run",
     "test:phase3": "bash tests/phase3/test_git_ai_hygiene.sh && bash tests/phase3/test_archive_roadmap.sh",

@@ -72,7 +72,7 @@ if [ -z "${CI:-}" ] && [ -f "${ENV_FILE}" ] && [ -r "${ENV_FILE}" ]; then
 fi
 
 # Local static asset pre-flight checks
-for asset in index.html styles.css app.js favicon.svg; do
+for asset in index.html styles.css app.js favicon.svg og-card.png; do
   if [ ! -s "${SITE_DIR}/${asset}" ]; then
     echo "[deploy-site] Missing or empty required static asset: site/${asset}" >&2
     exit 1
@@ -174,6 +174,48 @@ RSYNC_ARGS=(
   -e "${RSYNC_SSH_CMD}"
 )
 
+# Stage site/ cleanly when DEPLOY_SITE_URL is set to rewrite og:image and inject canonical/og:url
+DEPLOY_SOURCE_DIR="${SITE_DIR}"
+STAGE_DIR=""
+cleanup_stage() {
+  if [ -n "${STAGE_DIR}" ] && [ -d "${STAGE_DIR}" ]; then
+    rm -rf "${STAGE_DIR}"
+  fi
+}
+trap cleanup_stage EXIT
+
+if [ -n "${DEPLOY_SITE_URL:-}" ]; then
+  SITE_BASE_URL="${DEPLOY_SITE_URL%/}"
+  if ! [[ "${SITE_BASE_URL}" =~ ^https?://[A-Za-z0-9._:-]+(/[A-Za-z0-9._/~%-]*)?$ ]]; then
+    echo "[deploy-site] Invalid DEPLOY_SITE_URL: must be a clean http:// or https:// URL without spaces or special HTML/shell characters." >&2
+    exit 1
+  fi
+
+  STAGE_DIR="$(mktemp -d)"
+  cp -a "${SITE_DIR}/." "${STAGE_DIR}/"
+
+  if command -v node >/dev/null 2>&1; then
+    STAGED_INDEX="${STAGE_DIR}/index.html" SITE_BASE_URL="${SITE_BASE_URL}" node -e '
+      const fs = require("fs");
+      const p = process.env.STAGED_INDEX;
+      const base = process.env.SITE_BASE_URL;
+      const rawOg = "https://raw.githubusercontent.com/alexsan-dev/san_ai_harness/main/site/og-card.png";
+      let html = fs.readFileSync(p, "utf8");
+      html = html.split(rawOg).join(base + "/og-card.png");
+      html = html.replace(
+        "  <!-- DEPLOY_CANONICAL_META -->",
+        "  <link rel=\"canonical\" href=\"" + base + "/\"/>\n  <meta property=\"og:url\" content=\"" + base + "/\"/>"
+      );
+      fs.writeFileSync(p, html, "utf8");
+    '
+  else
+    echo "[deploy-site] Warning: node not found; keeping default raw.githubusercontent.com og:image URL." >&2
+  fi
+
+  DEPLOY_SOURCE_DIR="${STAGE_DIR}"
+  echo "[deploy-site] Staged OG/canonical metadata for ${SITE_BASE_URL}/"
+fi
+
 if [ "${DRY_RUN}" = "true" ]; then
   echo "[deploy-site] Dry-run enabled: syncing site/ -> ${DEPLOY_SSH_USER}@${DEPLOY_SSH_HOST}:${REMOTE_PATH}/"
   RSYNC_ARGS+=(--dry-run --itemize-changes)
@@ -183,7 +225,7 @@ else
   echo "[deploy-site] Syncing site/ -> ${DEPLOY_SSH_USER}@${DEPLOY_SSH_HOST}:${REMOTE_PATH}/"
 fi
 
-rsync "${RSYNC_ARGS[@]}" "${SITE_DIR}/" "${DEPLOY_SSH_USER}@${DEPLOY_SSH_HOST}:${REMOTE_PATH}/"
+rsync "${RSYNC_ARGS[@]}" "${DEPLOY_SOURCE_DIR}/" "${DEPLOY_SSH_USER}@${DEPLOY_SSH_HOST}:${REMOTE_PATH}/"
 
 if [ "${DRY_RUN}" = "false" ] && [ -n "${DEPLOY_SITE_URL:-}" ]; then
   if command -v curl >/dev/null 2>&1; then

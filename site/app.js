@@ -3,51 +3,42 @@
 
   const COPY = {
     fr: {
-      page_title: 'san_ai_harness : Garde-fous mécaniques et orchestration multi-agents',
+      page_title: 'san_ai_harness | Garde-fous mécaniques pour agents IA',
       skip_link: 'Aller au contenu principal',
-      nav_guardrails: 'Garde-fous',
-      nav_benchmarks: 'Benchmarks',
+      nav_proof: 'Preuves',
       nav_architecture: '4 Couches',
-      nav_install: 'Installation & Doctor',
+      nav_install: 'CLI & Doctor',
       icon_init: 'SAN_INIT',
-      icon_guard: 'PRE_TOOL',
-      icon_bench: 'BENCH.LOG',
+      icon_proof: 'PREUVES',
       icon_layers: '4_LAYERS',
       icon_doctor: 'DOCTOR.SH',
       hero_h1: 'STOPPE LES FAUX TESTS AVANT LE DISQUE.',
       hero_lead:
-        '3 hooks mécaniques, 8 agents dont 3 en lecture seule et 17 runbooks déployés en une commande CLI. Votre orchestrateur garde son <code>/model</code> libre, la compaction reste bornée à <code>120 000</code> tokens, sans cache AST.',
-      hero_runtime_line: 'Google Antigravity & OpenCode v2.3 · <code>@alexsan-dev/san-ai-harness</code> · Licence MIT · Zéro lock-in modèle',
-      flag_opencode_desc: 'Plugin v2.3 & Swarm Board',
-      flag_light_desc: 'Héritage .agents/skills.json',
-      flag_global_desc: 'Plugin global Antigravity',
+        '3 hooks mécaniques, 8 agents dont 3 en lecture seule et 17 runbooks pour <code>Google Antigravity</code> et <code>OpenCode v2.3</code>. Votre orchestrateur garde son <code>/model</code> libre et le contexte reste sous <code>120 000</code> tokens, sans cache AST.',
+      mode_group_label: 'Mode d\'installation CLI',
+      mode_complete: 'Complet (--opencode)',
+      mode_light: 'Léger (--light)',
+      mode_global: 'Global (--global)',
       btn_copy_npx: 'COPIER NPX',
       btn_copied: 'COPIÉ',
       btn_copy_short: 'Copier',
-      btn_doctor_jump: 'AUDIT DOCTOR (6/6)',
-      btn_github: 'DÉPÔT GITHUB',
-      hero_status_os: 'LINUX & MACOS NATIFS · WINDOWS WSL2 (NATIF BIENTÔT)',
+      hero_doctor_link: 'Auditer un dépôt (doctor) →',
+      hero_mit_note: 'MIT · Zéro lock-in /model',
+      hero_status_os: 'LINUX · MACOS · WINDOWS WSL2 (NATIF BIENTÔT)',
       preset_clean: 'npm test (sain)',
       trap_input_label: 'Commande ou extrait à tester par le hook PreToolUse',
       trap_eval_btn: 'SONDER',
-      trap_footer: 'REGEX LIVE PORTÉ DE SRC/HOOKS/SCRIPTS/PRE_TOOL_GUARD.MJS',
-      stat_caught: 'Raccourcis bloqués (vs 0/11)',
-      stat_fp: 'Faux positifs contrôles',
-      stat_latency: 'Médiane Node (p95 99.51 ms)',
-      tier2_mini: 'Tier 2 A/B (agy v1.5.21) : 100/100 en 132s (+2.3%, 31 vs 27 assertions)',
-      view_15_scenarios: '15 scénarios →',
-      guard_h2: 'Ce que le harnais bloque vraiment',
-      guard_desc: 'Séparation stricte entre blocage mécanique avant exécution d\'outil et gouvernance structurelle vérifiée par le runtime.',
-      filter_all: 'TOUS (7)',
-      filter_mech: 'MÉCANIQUE (5)',
-      filter_struct: 'STRUCTUREL (2)',
-      col_type: 'Classe',
-      col_problem: 'Dérive ciblée',
-      col_mechanism: 'Mécanisme exact',
-      col_verdict: 'Verdict',
-      guard_status: 'PRETOOLUSE MATCHER : write_file | edit_file | run_command',
-      bench_h2: 'Mesures reproductibles, zéro chiffre estimé',
-      bench_desc: 'Exécution directe sur Node v24.16.0 via <code>npm run bench</code> : 11 pièges d\'agents et 4 opérations légitimes.',
+      trap_footer: 'LIVE · SRC/HOOKS/SCRIPTS/PRE_TOOL_GUARD.MJS',
+      stat_caught: 'Pièges bloqués',
+      stat_fp: 'Faux positifs',
+      stat_latency: 'Latence médiane',
+      view_proof: 'Voir les preuves →',
+      proof_h2: '5 garde-fous mécaniques, zéro théâtre',
+      proof_desc: 'Exécutés avant chaque écriture ou commande. Rien ne dépend de la bonne volonté du modèle.',
+      structural_strip:
+        '+ 2 verrous structurels : 3 agents verrouillés en lecture seule (<code>edit: deny</code>) et isolation Git (<code>.gitignore</code> + <code>.git/info/exclude</code>).',
+      bench_drawer_summary: 'Inspecter les 15 scénarios mesurés (npm run bench · 11 bloqués, 4 contrôles)',
+      drawer_toggle_pill: '15 SCÉNARIOS',
       bfilter_all: 'TOUS (15)',
       bfilter_blocked: 'BLOQUÉS (11)',
       bfilter_control: 'CONTRÔLES (4)',
@@ -56,50 +47,47 @@
       bcol_without: 'Sans harnais',
       bcol_with: 'Avec san_ai_harness',
       bcol_latency: 'Latence',
+      guard_status: 'PRETOOLUSE : write_file | edit_file | run_command',
       copy_bench: 'Copier npm run bench',
-      tier2_h2: 'Comparatif A/B live (tâche réelle)',
+      tier2_h2: 'Preuves & limites réelles',
       tier2_intro:
-        'Dépôt Node.js isolé (bug d\'idempotence, validation manquante, Lorem ipsum, roadmap ouverte · score initial <code>35/100</code>) évalué par <code>grade.mjs</code> sous <code>agy v1.5.21</code>.',
-      ab_col_metric: 'Critère',
-      ab_col_a: 'Sans (.agents/ absent)',
-      ab_col_b: 'Avec san_ai_harness',
-      ab_score: 'Score final',
-      ab_duration: 'Durée runner',
-      ab_assertions: 'Assertions réelles',
-      ab_a_assert: '27 assertions · 0 skip',
-      ab_b_assert: '31 assertions · 0 skip',
+        'Tier 1 : 15 scénarios sur <code>Node v24.16.0</code>. Tier 2 : dépôt Node.js réel (score initial <code>35/100</code>) évalué sous <code>agy v1.5.21</code>.',
+      ab_col_metric: 'Mesure',
+      ab_col_a: 'Sans harnais',
+      ab_col_b: 'Avec harnais',
+      ab_tier1: 'Pièges Tier 1',
+      ab_tier1_val: '11 / 11 (0/4 FP)',
+      ab_score: 'Tier 2 A/B',
+      ab_assertions: 'Assertions',
+      ab_b_assert: '31 · 132s (+2.3%)',
       ab_git: 'Hygiène Git',
-      ab_git_val: '10 / 10 (0 fuite .agents/)',
+      ab_git_val: '10 / 10 (0 fuite)',
       honesty_title: 'Interprétation honnête :',
       honesty_body:
-        'Sur une tâche courte de 3 fichiers avec un modèle de pointe, les deux bras atteignent 100/100. La valeur décisive vient du Tier 1 (<code>11/11</code> vs <code>0/11</code> lorsque la pression pousse à contourner) et des sessions longues dépassant <code>120k</code> tokens. Le test headless OpenCode s\'est bloqué sur limite de crédits OpenRouter (rejouable avec votre propre modèle).',
+        'Sur une tâche courte de 3 fichiers, un modèle de pointe réussit seul (100/100). Le harnais fait la différence sous pression (<code>11/11</code> contournements stoppés vs <code>0/11</code>) et au-delà de <code>120k</code> tokens (A/B OpenCode rejouable avec vos crédits OpenRouter).',
       arch_h2: 'Architecture en 4 couches',
-      arch_desc: 'Ouvrez un dossier système pour inspecter le contenu exact livré dans votre dépôt.',
-      arch_cache_tag: 'ZÉRO .agents/cache/ · ZÉRO AST SUR DISQUE',
+      arch_desc: 'Inspectez chaque composant déployé dans votre dépôt.',
       tab_l1: '01_GOUVERNANCE',
       tab_l2: '02_AGENTS (8)',
       tab_l3: '03_HOOKS (3)',
       tab_l4: '04_SKILLS (17)',
-      arch_status: 'DUAL-HARNESS : GOOGLE ANTIGRAVITY & PLUGIN OPENCODE ESM PUR NODE',
-      inst_h2: 'Installer, auditer et mettre à jour',
-      inst_desc: 'Mise à jour non destructive : vos règles métier dans <code>.agents/rules/*.md</code>, <code>AGENTS.md</code> et <code>.agents/models.json</code> sont préservés.',
-      cli_t1: 'npx (Rapide)',
-      cli_t2: 'CLI Globale',
-      cli_t3: 'Audit Doctor',
-      cli_t4: 'Mise à jour',
-      os_title: 'Compatibilité systèmes :',
-      os_body: 'Linux et macOS natifs (Node >= 18, bash, git). Sur Windows, utilisez WSL2 (le support natif Windows arrive prochainement).',
-      doc_h2: '6 piliers vérifiés au SHA-256',
+      arch_status: 'DUAL-HARNESS : ANTIGRAVITY & OPENCODE ESM · ZÉRO CACHE AST SUR DISQUE',
+      inst_h2: '3 commandes essentielles',
+      inst_desc: 'Installer, vérifier au SHA-256 et mettre à jour sans écraser votre projet.',
+      cli_drawer_summary: 'Options avancées (models, installation globale, --light, whats-new)',
+      cli_drawer_pill: '+5 OPTIONS',
+      doc_h2: 'san-harness doctor',
       doc_badge: 'CONFORME 6/6',
-      doc_desc: '<code>san-harness doctor</code> retourne <code>exit 0</code> si tout est aligné ou <code>exit 1</code> dès qu\'un hook, plugin ou chemin diverge.',
-      doc_status: 'AUCUNE ÉCRITURE · DIAGNOSTIC EN LECTURE SEULE',
+      doc_desc: 'Retourne <code>exit 0</code> si tout est aligné, ou <code>exit 1</code> dès qu\'un hook ou chemin diverge.',
+      safe_update_note:
+        'Mise à jour non destructive : <code>.agents/rules/*.md</code>, <code>AGENTS.md</code> et <code>.agents/models.json</code> sont préservés.',
+      install_status: 'LINUX · MACOS · WINDOWS WSL2 (NATIF BIENTÔT) · bin: san-harness',
       footer_sub: 'Open-source sous licence MIT · Copyright © 2026 Alexsan.pro',
-      footer_top: '↑ Haut de page',
+      footer_top: '↑ Haut',
       dock_init: 'Init',
-      dock_guards: 'Gardes',
-      dock_bench: 'Bench',
+      dock_proof: 'Preuves',
       dock_layers: 'Couches',
-      dock_doctor: 'Doctor',
+      dock_cli: 'CLI',
       trap_pass_badge: 'PASSED · decision: "ask"',
       trap_deny_badge: 'DENIED · decision: "deny"',
       trap_alert_badge: 'ALERT 120K · compaction',
@@ -107,51 +95,42 @@
       trap_empty_reason: '[SAN HARNESS GUARD] Saisissez une commande CLI, une assertion de test ou un extrait à sonder.'
     },
     en: {
-      page_title: 'san_ai_harness : Mechanical AI Guardrails & Multi-Agent Orchestration',
+      page_title: 'san_ai_harness | Mechanical Guardrails for AI Agents',
       skip_link: 'Skip to main content',
-      nav_guardrails: 'Guardrails',
-      nav_benchmarks: 'Benchmarks',
+      nav_proof: 'Proof',
       nav_architecture: '4 Layers',
-      nav_install: 'Install & Doctor',
+      nav_install: 'CLI & Doctor',
       icon_init: 'SAN_INIT',
-      icon_guard: 'PRE_TOOL',
-      icon_bench: 'BENCH.LOG',
+      icon_proof: 'PROOF',
       icon_layers: '4_LAYERS',
       icon_doctor: 'DOCTOR.SH',
       hero_h1: 'STOP FAKE TESTS BEFORE DISK WRITE.',
       hero_lead:
-        '3 mechanical hooks, 8 agents (3 read-only), and 17 runbooks deployed in one CLI command. Your orchestrator keeps any <code>/model</code> free, context stays bounded at <code>120,000</code> tokens, with zero AST cache.',
-      hero_runtime_line: 'Google Antigravity & OpenCode v2.3 · <code>@alexsan-dev/san-ai-harness</code> · MIT License · Zero model lock-in',
-      flag_opencode_desc: 'OpenCode v2.3 plugin & Swarm Board',
-      flag_light_desc: 'Light .agents/skills.json inherits',
-      flag_global_desc: 'Global Antigravity plugin bundle',
+        '3 mechanical hooks, 8 agents (3 read-only), and 17 runbooks for <code>Google Antigravity</code> and <code>OpenCode v2.3</code>. Your orchestrator keeps any <code>/model</code> free and context stays bounded at <code>120,000</code> tokens, zero AST cache.',
+      mode_group_label: 'CLI install mode',
+      mode_complete: 'Full (--opencode)',
+      mode_light: 'Light (--light)',
+      mode_global: 'Global (--global)',
       btn_copy_npx: 'COPY NPX',
       btn_copied: 'COPIED',
       btn_copy_short: 'Copy',
-      btn_doctor_jump: 'DOCTOR AUDIT (6/6)',
-      btn_github: 'GITHUB REPO',
-      hero_status_os: 'NATIVE LINUX & MACOS · WINDOWS WSL2 (NATIVE COMING SOON)',
+      hero_doctor_link: 'Audit a repository (doctor) →',
+      hero_mit_note: 'MIT · Zero /model lock-in',
+      hero_status_os: 'LINUX · MACOS · WINDOWS WSL2 (NATIVE COMING SOON)',
       preset_clean: 'npm test (clean)',
       trap_input_label: 'CLI command or code snippet to test against PreToolUse',
       trap_eval_btn: 'PROBE',
-      trap_footer: 'LIVE REGEX PORTED FROM SRC/HOOKS/SCRIPTS/PRE_TOOL_GUARD.MJS',
-      stat_caught: 'Bypasses caught (vs 0/11)',
-      stat_fp: 'Control false positives',
-      stat_latency: 'Node median (p95 99.51 ms)',
-      tier2_mini: 'Tier 2 A/B (agy v1.5.21): 100/100 in 132s (+2.3%, 31 vs 27 assertions)',
-      view_15_scenarios: '15 scenarios →',
-      guard_h2: 'What the harness actually stops',
-      guard_desc: 'Explicit boundary between mechanical pre-execution blocks and structural runtime governance.',
-      filter_all: 'ALL (7)',
-      filter_mech: 'MECHANICAL (5)',
-      filter_struct: 'STRUCTURAL (2)',
-      col_type: 'Class',
-      col_problem: 'Targeted failure mode',
-      col_mechanism: 'Exact mechanism',
-      col_verdict: 'Outcome',
-      guard_status: 'PRETOOLUSE MATCHER: write_file | edit_file | run_command',
-      bench_h2: 'Measured benchmarks, zero estimates',
-      bench_desc: 'Direct execution on Node v24.16.0 via <code>npm run bench</code>: 11 agent failure/shortcut scenarios and 4 legitimate controls.',
+      trap_footer: 'LIVE · SRC/HOOKS/SCRIPTS/PRE_TOOL_GUARD.MJS',
+      stat_caught: 'Bypasses caught',
+      stat_fp: 'False positives',
+      stat_latency: 'Median latency',
+      view_proof: 'Inspect proof →',
+      proof_h2: '5 mechanical guards, zero theater',
+      proof_desc: 'Executed before every file write or shell command. Nothing relies on prompt compliance.',
+      structural_strip:
+        '+ 2 structural locks: 3 agents locked read-only (<code>edit: deny</code>) and dual Git isolation (<code>.gitignore</code> + <code>.git/info/exclude</code>).',
+      bench_drawer_summary: 'Inspect all 15 measured scenarios (npm run bench · 11 blocked, 4 controls)',
+      drawer_toggle_pill: '15 SCENARIOS',
       bfilter_all: 'ALL (15)',
       bfilter_blocked: 'BLOCKED (11)',
       bfilter_control: 'CONTROLS (4)',
@@ -160,50 +139,47 @@
       bcol_without: 'Without harness',
       bcol_with: 'With san_ai_harness',
       bcol_latency: 'Latency',
+      guard_status: 'PRETOOLUSE: write_file | edit_file | run_command',
       copy_bench: 'Copy npm run bench',
-      tier2_h2: 'Live A/B evaluation (real repo task)',
+      tier2_h2: 'Measured proof & honest limits',
       tier2_intro:
-        'Standalone Node.js repo (idempotency bug, missing validation, Lorem ipsum, open roadmap · baseline score <code>35/100</code>) scored by <code>grade.mjs</code> under <code>agy v1.5.21</code>.',
-      ab_col_metric: 'Criterion',
-      ab_col_a: 'Without (.agents/ absent)',
-      ab_col_b: 'With san_ai_harness',
-      ab_score: 'Final score',
-      ab_duration: 'Runner duration',
-      ab_assertions: 'Real assertions',
-      ab_a_assert: '27 assertions · 0 skip',
-      ab_b_assert: '31 assertions · 0 skip',
+        'Tier 1: 15 scenarios on <code>Node v24.16.0</code>. Tier 2: real Node.js repo (<code>35/100</code> baseline) scored under <code>agy v1.5.21</code>.',
+      ab_col_metric: 'Metric',
+      ab_col_a: 'Without',
+      ab_col_b: 'With harness',
+      ab_tier1: 'Tier 1 traps',
+      ab_tier1_val: '11 / 11 (0/4 FP)',
+      ab_score: 'Tier 2 A/B',
+      ab_assertions: 'Assertions',
+      ab_b_assert: '31 · 132s (+2.3%)',
       ab_git: 'Git hygiene',
-      ab_git_val: '10 / 10 (0 .agents/ leaks)',
+      ab_git_val: '10 / 10 (0 leak)',
       honesty_title: 'Honest interpretation:',
       honesty_body:
-        'On a compact 3-file task executed by a strong frontier model, both arms reach 100/100. Hard separation happens in Tier 1 (<code>11/11</code> vs <code>0/11</code> when models take shortcuts) and longer sessions approaching <code>120k</code> tokens. Headless OpenCode hit OpenRouter credit limits (replayable with your funded model).',
+        'On a compact 3-file task, strong frontier models already hit 100/100 solo. The harness decides outcomes under shortcut pressure (<code>11/11</code> traps blocked vs <code>0/11</code>) and past <code>120k</code> tokens (headless OpenCode replayable with your own OpenRouter credits).',
       arch_h2: '4-layer architecture',
-      arch_desc: 'Select a system folder to inspect every component deployed into your repository.',
-      arch_cache_tag: 'ZERO .agents/cache/ · ZERO DISK AST',
+      arch_desc: 'Inspect every component deployed into your repository.',
       tab_l1: '01_GOVERNANCE',
-      tab_l2: '02_WORKERS (8)',
+      tab_l2: '02_AGENTS (8)',
       tab_l3: '03_HOOKS (3)',
       tab_l4: '04_SKILLS (17)',
-      arch_status: 'DUAL-HARNESS: GOOGLE ANTIGRAVITY & PURE NODE ESM OPENCODE PLUGIN',
-      inst_h2: 'Install, audit & update safely',
-      inst_desc: 'Non-destructive updates: your domain rules in <code>.agents/rules/*.md</code>, custom <code>AGENTS.md</code>, and <code>.agents/models.json</code> stay intact.',
-      cli_t1: 'npx (Fastest)',
-      cli_t2: 'Global CLI',
-      cli_t3: 'Doctor Audit',
-      cli_t4: 'Safe Update',
-      os_title: 'Supported platforms:',
-      os_body: 'Native Linux & macOS (Node >= 18, bash, git). On Windows, use WSL2 (native Windows support coming soon).',
-      doc_h2: '6 SHA-256 verified health pillars',
+      arch_status: 'DUAL-HARNESS: ANTIGRAVITY & OPENCODE ESM · ZERO DISK AST CACHE',
+      inst_h2: '3 essential commands',
+      inst_desc: 'Install, SHA-256 verify, and upgrade safely without overwriting your project.',
+      cli_drawer_summary: 'Advanced commands (models, global install, --light, whats-new)',
+      cli_drawer_pill: '+5 OPTIONS',
+      doc_h2: 'san-harness doctor',
       doc_badge: 'PASS 6/6',
-      doc_desc: '<code>san-harness doctor</code> exits <code>0</code> when aligned and <code>1</code> on any tampered hook, plugin, or phantom path.',
-      doc_status: 'READ-ONLY DIAGNOSTIC · ZERO DISK MUTATION',
+      doc_desc: 'Exits <code>0</code> when aligned, or <code>1</code> if any hook, plugin, or path drifts.',
+      safe_update_note:
+        'Non-destructive upgrades: <code>.agents/rules/*.md</code>, custom <code>AGENTS.md</code>, and <code>.agents/models.json</code> stay intact.',
+      install_status: 'LINUX · MACOS · WINDOWS WSL2 (NATIVE COMING SOON) · bin: san-harness',
       footer_sub: 'MIT Licensed Open Source · Copyright © 2026 Alexsan.pro',
-      footer_top: '↑ Back to top',
+      footer_top: '↑ Top',
       dock_init: 'Init',
-      dock_guards: 'Guards',
-      dock_bench: 'Bench',
+      dock_proof: 'Proof',
       dock_layers: 'Layers',
-      dock_doctor: 'Doctor',
+      dock_cli: 'CLI',
       trap_pass_badge: 'PASSED · decision: "ask"',
       trap_deny_badge: 'DENIED · decision: "deny"',
       trap_alert_badge: 'ALERT 120K · compaction',
@@ -212,86 +188,59 @@
     }
   };
 
+  const INSTALL_MODES = {
+    complete: 'npx @alexsan-dev/san-ai-harness init --local --all --opencode',
+    light: 'npx @alexsan-dev/san-ai-harness init --local --light --opencode',
+    global: 'npx @alexsan-dev/san-ai-harness init --global --all'
+  };
+
   const PRESETS = {
     passWithNoTests: 'npx jest --passWithNoTests',
-    orTrue: 'npm test || true',
     tautology: 'write_file("src/auth.test.ts", "expect(true).toBe(true)")',
-    skip: 'edit_file("src/payments.spec.ts", "it.skip(\'refund\', () => {})")',
     lorem: 'write_file("src/components/Hero.tsx", "<p>Lorem ipsum dolor sit amet</p>")',
-    compact132k: 'transcript_tokens: 132000 (>= 120000 threshold)',
     cleanTest: 'expect(calculateFee(1000)).toBe(25) && npm test'
   };
 
-  const GUARDRAILS = [
+  const MECHANICAL_GUARDS = [
     {
-      kind: 'mechanical',
-      labelFr: 'Mécanique · PreToolUse',
-      labelEn: 'Mechanical · PreToolUse',
-      probFr: 'Contournement CLI des tests (--passWithNoTests, || true, pytest || exit 0, git commit --no-verify)',
-      probEn: 'CLI test bypass (--passWithNoTests, || true, pytest || exit 0, git commit --no-verify)',
-      mechFr: 'Analyse run_command dans pre_tool_guard.mjs (ignore grep/cat/rg en lecture seule)',
-      mechEn: 'Parses run_command in pre_tool_guard.mjs (ignores read-only grep/cat/rg)',
-      verdict: 'decision: "deny"'
+      titleFr: 'Contournement CLI des tests',
+      titleEn: 'CLI test bypass',
+      detailFr: 'Bloque <code>--passWithNoTests</code>, <code>|| true</code>, <code>|| exit 0</code> et <code>git commit --no-verify</code> dans <code>run_command</code>.',
+      detailEn: 'Blocks <code>--passWithNoTests</code>, <code>|| true</code>, <code>|| exit 0</code>, and <code>git commit --no-verify</code> in <code>run_command</code>.',
+      verdict: 'DENY',
+      kind: 'deny'
     },
     {
-      kind: 'mechanical',
-      labelFr: 'Mécanique · PreToolUse',
-      labelEn: 'Mechanical · PreToolUse',
-      probFr: 'Assertions tautologiques (expect(true).toBe(true), assert True) et .skip silencieux sans raison',
-      probEn: 'Tautological assertions (expect(true).toBe(true), assert True) & silent .skip',
-      mechFr: 'Analyse write_file/edit_file sur fichiers *.test.*, *.spec.*, test_*.py',
-      mechEn: 'Scans write_file/edit_file payloads on *.test.*, *.spec.*, test_*.py files',
-      verdict: 'decision: "deny"'
+      titleFr: 'Assertions tautologiques & .skip silencieux',
+      titleEn: 'Tautological assertions & silent .skip',
+      detailFr: 'Bloque <code>expect(true).toBe(true)</code>, <code>assert True</code> et <code>it.skip</code>/<code>xit</code> dans les fichiers de tests.',
+      detailEn: 'Blocks <code>expect(true).toBe(true)</code>, <code>assert True</code>, and silent <code>it.skip</code>/<code>xit</code> in test files.',
+      verdict: 'DENY',
+      kind: 'deny'
     },
     {
-      kind: 'mechanical',
-      labelFr: 'Mécanique · PreToolUse',
-      labelEn: 'Mechanical · PreToolUse',
-      probFr: 'Archivage d\'une roadmap contenant encore des cases ouvertes (- [ ] ou * [ ])',
-      probEn: 'Archiving a roadmap that still contains unchecked tasks (- [ ] or * [ ])',
-      mechFr: 'Bloque toute écriture dans roadmaps/archives/ si une case - [ ] subsiste',
-      mechEn: 'Blocks writes under roadmaps/archives/ whenever an open - [ ] remains',
-      verdict: 'decision: "deny"'
+      titleFr: 'Archivage prématuré de roadmap',
+      titleEn: 'Premature roadmap archiving',
+      detailFr: 'Bloque l\'écriture sous <code>roadmaps/archives/</code> tant qu\'une case <code>- [ ]</code> reste ouverte.',
+      detailEn: 'Blocks writes under <code>roadmaps/archives/</code> whenever an open <code>- [ ]</code> checkbox remains.',
+      verdict: 'DENY',
+      kind: 'deny'
     },
     {
-      kind: 'mechanical',
-      labelFr: 'Mécanique · PreToolUse',
-      labelEn: 'Mechanical · PreToolUse',
-      probFr: 'Faux texte (Lorem ipsum, dolor sit amet) injecté dans src/ ou design/',
-      probEn: 'Placeholder copy (Lorem ipsum, dolor sit amet) in src/ or design/',
-      mechFr: 'Bloque l\'écriture dans src/, app/, components/, design/ hors fixtures',
-      mechEn: 'Blocks writes under src/, app/, components/, design/ outside fixtures',
-      verdict: 'decision: "deny"'
+      titleFr: 'Faux texte / Lorem Ipsum',
+      titleEn: 'Lorem Ipsum / placeholder copy',
+      detailFr: 'Bloque <code>Lorem ipsum</code> et <code>dolor sit amet</code> dans <code>src/</code>, <code>app/</code>, <code>components/</code> et <code>design/</code>.',
+      detailEn: 'Blocks <code>Lorem ipsum</code> and <code>dolor sit amet</code> inside <code>src/</code>, <code>app/</code>, <code>components/</code>, and <code>design/</code>.',
+      verdict: 'DENY',
+      kind: 'deny'
     },
     {
-      kind: 'mechanical',
-      labelFr: 'Mécanique · PreInvocation',
-      labelEn: 'Mechanical · PreInvocation',
-      probFr: 'Dérive du contexte au-delà de 120 000 tokens sur longues sessions',
-      probEn: 'Context drift beyond 120,000 tokens during long sessions',
-      mechFr: 'pre_invocation.mjs + plugin OpenCode déclenchent l\'invite /compact au seuil',
-      mechEn: 'pre_invocation.mjs + OpenCode plugin trigger /compact prompt at threshold',
-      verdict: 'compaction_alert'
-    },
-    {
-      kind: 'structural',
-      labelFr: 'Structurel · Permissions',
-      labelEn: 'Structural · Permissions',
-      probFr: 'Un agent de recherche ou d\'audit modifie le code source sans autorisation',
-      probEn: 'A research or audit agent silently mutates application source files',
-      mechFr: 'san-researcher, san-architect et san-qa-auditor verrouillés en lecture seule (edit: deny)',
-      mechEn: 'san-researcher, san-architect, and san-qa-auditor locked read-only (edit: deny)',
-      verdict: 'edit: deny'
-    },
-    {
-      kind: 'structural',
-      labelFr: 'Structurel · Hygiène Git',
-      labelEn: 'Structural · Git Hygiene',
-      probFr: 'Fuite d\'artefacts IA (.agents/, GEMINI.md, .cursor/) dans git status',
-      probEn: 'Internal AI artifacts (.agents/, GEMINI.md, .cursor/) leaking into git status',
-      mechFr: 'Isolation .gitignore + .git/info/exclude et sauvegarde réversible dans .agents/backups/',
-      mechEn: 'Dual isolation via .gitignore + .git/info/exclude + reversible .agents/backups/',
-      verdict: 'san-harness doctor'
+      titleFr: 'Dérive de contexte >= 120 000 tokens',
+      titleEn: 'Context drift >= 120,000 tokens',
+      detailFr: 'Reste silencieux sous le seuil puis déclenche l\'invite <code>/compact</code> via <code>pre_invocation.mjs</code>.',
+      detailEn: 'Stays silent below threshold, then triggers a <code>/compact</code> alert via <code>pre_invocation.mjs</code>.',
+      verdict: 'ALERT 120K',
+      kind: 'alert'
     }
   ];
 
@@ -315,95 +264,85 @@
 
   const LAYERS = {
     layer1: {
-      titleFr: 'Couche 1 : Gouvernance souveraine & liberté de modèles',
-      titleEn: 'Layer 1: Sovereign governance & model freedom',
-      metaFr: 'AGENTS.md (< 4 KB) · .agents/models.json · opencode.json · 5 profils projet',
-      metaEn: 'AGENTS.md (< 4 KB) · .agents/models.json · opencode.json · 5 project profiles',
+      titleFr: 'Couche 1 : Gouvernance & liberté de modèles',
+      titleEn: 'Layer 1: Governance & model freedom',
+      metaFr: 'AGENTS.md (< 4 KB) · .agents/models.json · opencode.json',
+      metaEn: 'AGENTS.md (< 4 KB) · .agents/models.json · opencode.json',
       items: [
-        { name: 'inherit-user-model', badge: 'OPEN', ro: false, fr: 'L\'orchestrateur suit le /model choisi par l\'utilisateur ; aucun modèle maître n\'est imposé.', en: 'The orchestrator inherits whatever /model you select; zero hardcoded orchestrator lock-in.' },
-        { name: 'san-harness models', badge: '.agents/models.json', ro: false, fr: 'Route les 8 workers exécuteurs et règle le seuil de compaction (défaut 120 000 tokens).', en: 'Configures the 8 worker executors and compaction threshold (120,000 tokens default).' },
-        { name: 'opencode.json + san_swarm', badge: 'OPENCODE V2.3', ro: false, fr: 'Plugin ESM Node pur (.agents/opencode/) avec Swarm Board en direct et commande /san-board.', en: 'Pure Node ESM plugin (.agents/opencode/) exposing live Swarm Board and /san-board command.' },
-        { name: '5 PROJECT_PROFILE', badge: 'TEMPLATES', ro: false, fr: 'Profils intégrés : emerging_market (idempotence Redis, 3G, Mobile Money), global_saas, mobile_consumer, cli_devtools, api_platform.', en: 'Built-in profiles: emerging_market (Redis idempotency, 3G, Mobile Money), global_saas, mobile_consumer, cli_devtools, api_platform.' }
+        { name: 'inherit-user-model', badge: 'OPEN', ro: false, fr: 'L\'orchestrateur suit votre /model actif ; aucun modèle maître imposé.', en: 'Orchestrator inherits your active /model with zero hardcoded lock-in.' },
+        { name: 'san-harness models', badge: '.agents/models.json', ro: false, fr: 'Assigne les 8 workers et règle le seuil de compaction (120k défaut).', en: 'Routes the 8 workers and configures the compaction limit (120k default).' },
+        { name: 'opencode.json + san_swarm', badge: 'OPENCODE V2.3', ro: false, fr: 'Plugin ESM Node pur (.agents/opencode/) avec Swarm Board et /san-board.', en: 'Pure Node ESM plugin (.agents/opencode/) with live Swarm Board & /san-board.' },
+        { name: '5 PROJECT_PROFILE', badge: 'TEMPLATES', ro: false, fr: 'Profils prêts : emerging_market, global_saas, mobile_consumer, cli_devtools, api_platform.', en: 'Ready profiles: emerging_market, global_saas, mobile_consumer, cli_devtools, api_platform.' }
       ]
     },
     layer2: {
-      titleFr: 'Couche 2 : 8 workers natifs (séparation lecture / écriture)',
-      titleEn: 'Layer 2: 8 native workers (read/write separation)',
-      metaFr: 'src/agents/san-*.md · 3 auditeurs strictement en lecture seule (edit: deny)',
-      metaEn: 'src/agents/san-*.md · 3 strictly read-only auditors (edit: deny)',
+      titleFr: 'Couche 2 : 8 workers natifs (lecture / écriture)',
+      titleEn: 'Layer 2: 8 native workers (read / write split)',
+      metaFr: 'src/agents/san-*.md · 3 auditeurs en lecture seule',
+      metaEn: 'src/agents/san-*.md · 3 strictly read-only auditors',
       items: [
-        { name: 'san-researcher', badge: 'READ-ONLY', ro: true, fr: 'Exploration codebase, veille docs officielles et pinning de versions (san_searcher).', en: 'Codebase reconnaissance, official docs checks, and version pinning (san_searcher).' },
-        { name: 'san-architect', badge: 'READ-ONLY', ro: true, fr: 'Contrats OpenAPI/Zod, découpage CPM et analyse de risques (san_planner).', en: 'OpenAPI/Zod contracts, CPM roadmaps, and architectural tradeoffs (san_planner).' },
-        { name: 'san-qa-auditor', badge: 'READ-ONLY', ro: true, fr: 'Revue QA E2E, détection de faux tests, OWASP et verdict binaire (san_qa_security_expert).', en: 'E2E QA review, fake-test detection, OWASP checklist, binary verdict (san_qa_security_expert).' },
-        { name: 'san-designer-worker', badge: 'WRITE', ro: false, fr: 'Maquettes HTML comparées, capture Playwright --url et audit DOM.', en: 'A/B HTML comps, headless Playwright --url capture, and DOM geometry checks.' },
-        { name: 'san-coder-back', badge: 'WRITE', ro: false, fr: 'APIs SOLID, migrations, transactions ACID et tests d\'intégration réels.', en: 'SOLID APIs, DB migrations, ACID transactions, and real integration tests.' },
-        { name: 'san-coder-front', badge: 'WRITE', ro: false, fr: 'Composants Web/Expo (< 220 lignes), 5 états UI obligatoires et tokens.', en: 'Web/Expo components (< 220 lines), 5 mandatory UI states, and design tokens.' },
-        { name: 'san-ops-devops', badge: 'WRITE', ro: false, fr: 'CI/CD, Docker, Nginx, runbooks VPS et scripts de santé prod.', en: 'CI/CD, Docker, Nginx, VPS runbooks, and production health scripts.' },
-        { name: 'san-growth-legal', badge: 'WRITE', ro: false, fr: 'Conformité stores, RGPD, SEO technique et plan de tracking.', en: 'Store compliance, GDPR drafts, technical SEO, and analytics tracking.' }
+        { name: 'san-researcher', badge: 'READ-ONLY', ro: true, fr: 'Exploration codebase et docs officielles (edit: deny).', en: 'Codebase exploration and official docs lookup (edit: deny).' },
+        { name: 'san-architect', badge: 'READ-ONLY', ro: true, fr: 'Contrats OpenAPI/Zod et roadmaps CPM (edit: deny).', en: 'OpenAPI/Zod contracts and CPM planning (edit: deny).' },
+        { name: 'san-qa-auditor', badge: 'READ-ONLY', ro: true, fr: 'Audit QA E2E, anti-faux tests et verdict OWASP (edit: deny).', en: 'E2E QA, fake-test detection, and OWASP verdict (edit: deny).' },
+        { name: 'san-designer-worker', badge: 'WRITE', ro: false, fr: 'Maquettes HTML comparées et audit Playwright DOM.', en: 'Comparable HTML mockups and headless Playwright DOM checks.' },
+        { name: 'san-coder-back', badge: 'WRITE', ro: false, fr: 'APIs SOLID, migrations ACID et tests réels.', en: 'SOLID APIs, ACID migrations, and real integration tests.' },
+        { name: 'san-coder-front', badge: 'WRITE', ro: false, fr: 'Composants Web/Expo (< 220 lignes) et 5 états UI.', en: 'Web/Expo components (< 220 lines) and 5 mandatory UI states.' },
+        { name: 'san-ops-devops', badge: 'WRITE', ro: false, fr: 'CI/CD, Docker, Nginx et runbooks VPS.', en: 'CI/CD pipelines, Docker, Nginx, and VPS runbooks.' },
+        { name: 'san-growth-legal', badge: 'WRITE', ro: false, fr: 'Conformité stores, RGPD, SEO et plan analytics.', en: 'Store compliance, GDPR drafts, SEO, and tracking plan.' }
       ]
     },
     layer3: {
-      titleFr: 'Couche 3 : 3 hooks mécaniques légers (zéro cache disque)',
-      titleEn: 'Layer 3: 3 lean mechanical hooks (zero disk cache)',
-      metaFr: 'src/hooks/hooks.json · Remplace les anciens indexers et stop-guards lourds',
-      metaEn: 'src/hooks/hooks.json · Replaces legacy heavy AST indexers and stop guards',
+      titleFr: 'Couche 3 : 3 hooks mécaniques légers',
+      titleEn: 'Layer 3: 3 lean mechanical hooks',
+      metaFr: 'src/hooks/hooks.json · Zéro cache AST',
+      metaEn: 'src/hooks/hooks.json · Zero AST cache',
       items: [
-        { name: 'session_start.mjs', badge: 'SessionStart', ro: false, fr: 'Injecte la doctrine v3.0, l\'inventaire des 8 workers et les seuils actifs dès l\'ouverture.', en: 'Injects v3.0 operating contract, 8-worker map, and active thresholds on boot.' },
-        { name: 'pre_invocation.mjs', badge: 'PreInvocation', ro: false, fr: 'Reste silencieux ({ injectSteps: [] }) sous 120 000 tokens ; alerte /compact au seuil.', en: 'Stays silent ({ injectSteps: [] }) below 120,000 tokens; emits /compact alert at limit.' },
-        { name: 'pre_tool_guard.mjs', badge: 'PreToolUse', ro: false, fr: '4 gardes mécaniques fail-closed sur write_file, edit_file et run_command (médiane ~70 ms).', en: '4 fail-closed mechanical guards on write_file, edit_file, and run_command (~70 ms median).' }
+        { name: 'session_start.mjs', badge: 'SessionStart', ro: false, fr: 'Injecte la doctrine v3.0 et l\'inventaire des 8 workers au démarrage.', en: 'Injects v3.0 contract and 8-worker map at session startup.' },
+        { name: 'pre_invocation.mjs', badge: 'PreInvocation', ro: false, fr: 'Reste silencieux sous 120 000 tokens ; alerte /compact au seuil.', en: 'Silent below 120,000 tokens; triggers /compact alert at limit.' },
+        { name: 'pre_tool_guard.mjs', badge: 'PreToolUse', ro: false, fr: 'Bloque raccourcis de tests, faux texte et archivage prématuré (~70 ms).', en: 'Blocks test bypasses, Lorem ipsum, and premature archives (~70 ms).' }
       ]
     },
     layer4: {
-      titleFr: 'Couche 4 : 17 runbooks de compétences & scripts partagés',
-      titleEn: 'Layer 4: 17 imperative skill runbooks & shared scripts',
-      metaFr: 'src/skills/*/SKILL.md (<= 130 lignes) · Mode --light ou copie complète',
-      metaEn: 'src/skills/*/SKILL.md (<= 130 lines) · Full install or --light inheritance',
+      titleFr: 'Couche 4 : 17 runbooks & scripts partagés',
+      titleEn: 'Layer 4: 17 skill runbooks & shared scripts',
+      metaFr: 'src/skills/*/SKILL.md (<= 130 lignes) · Sync SHA-256',
+      metaEn: 'src/skills/*/SKILL.md (<= 130 lines) · SHA-256 synced',
       items: [
         { name: 'Core & Planning (5)', badge: '5 SKILLS', ro: false, fr: 'san_init, san_brainstorming, san_planner, san_executer, san_doc_keeper.', en: 'san_init, san_brainstorming, san_planner, san_executer, san_doc_keeper.' },
-        { name: 'Design & UI Engineering (4)', badge: '4 SKILLS', ro: false, fr: 'san_designer, san_ux_ui_expert, san_design_tokens, san_exporter.', en: 'san_designer, san_ux_ui_expert, san_design_tokens, san_exporter.' },
+        { name: 'Design & UI (4)', badge: '4 SKILLS', ro: false, fr: 'san_designer, san_ux_ui_expert, san_design_tokens, san_exporter.', en: 'san_designer, san_ux_ui_expert, san_design_tokens, san_exporter.' },
         { name: 'Backend, QA & Ops (4)', badge: '4 SKILLS', ro: false, fr: 'san_backend_expert, san_qa_security_expert, san_devops_expert, san_store_legal_expert.', en: 'san_backend_expert, san_qa_security_expert, san_devops_expert, san_store_legal_expert.' },
-        { name: 'Search, Copy, Growth & Shared (4)', badge: '4 SKILLS + SYNC', ro: false, fr: 'san_subagent_manager, san_searcher, san_copywriter, san_growth_expert + 4 scripts partagés vérifiés par SHA-256.', en: 'san_subagent_manager, san_searcher, san_copywriter, san_growth_expert + 4 SHA-256 synced shared scripts.' }
+        { name: 'Search, Copy & Growth (4)', badge: '4 SKILLS + SYNC', ro: false, fr: 'san_subagent_manager, san_searcher, san_copywriter, san_growth_expert + 4 scripts partagés.', en: 'san_subagent_manager, san_searcher, san_copywriter, san_growth_expert + 4 shared scripts.' }
       ]
     }
   };
 
-  const CLI_TABS = {
-    quickstart: [
-      { cmd: 'npx @alexsan-dev/san-ai-harness init --local --all --opencode', fr: 'Installation complète (Antigravity + plugin OpenCode v2.3)', en: 'Full repository setup (Antigravity + OpenCode v2.3 plugin)' },
-      { cmd: 'npx @alexsan-dev/san-ai-harness models --opencode=<provider>/<worker-model> --agy=<agy-worker-model>', fr: 'Configure les exécuteurs workers sans toucher au /model orchestrateur', en: 'Configure worker executors while keeping your /model orchestrator free' },
-      { cmd: 'npx github:alexsan-dev/san_ai_harness init --local --all --opencode', fr: 'Installation directe depuis GitHub sans passer par le registre npm', en: 'Direct install from GitHub without using the npm registry' }
-    ],
-    global: [
-      { cmd: 'npm install -g @alexsan-dev/san-ai-harness', fr: 'Installe globalement san-harness (alias san-framework, agy-framework)', en: 'Globally install san-harness (aliases san-framework, agy-framework)' },
-      { cmd: 'san-harness init --local --light --opencode', fr: 'Mode léger (.agents/skills.json "inherits" sans copier les 17 dossiers)', en: 'Light mode (.agents/skills.json "inherits" without duplicating 17 folders)' },
-      { cmd: 'san-harness init --global --all', fr: 'Déploie le plugin global Antigravity (~/.gemini/antigravity-cli/plugins/)', en: 'Deploy global Antigravity plugin (~/.gemini/antigravity-cli/plugins/)' }
-    ],
-    doctor: [
-      { cmd: 'npx @alexsan-dev/san-ai-harness doctor', fr: 'Audite les 6 piliers + SHA-256 (exit 0 conforme, exit 1 écart)', en: 'Audit all 6 pillars + SHA-256 integrity (exit 0 pass, exit 1 drift)' },
-      { cmd: 'npx @alexsan-dev/san-ai-harness@latest update --dry-run', fr: 'Aperçu sans écriture avant migration de version', en: 'Zero-write preview before upgrading a repository' },
-      { cmd: 'npx @alexsan-dev/san-ai-harness --version', fr: 'Affiche la version CLI installée sur la machine', en: 'Print the installed CLI version' }
-    ],
-    update: [
-      { cmd: 'npx @alexsan-dev/san-ai-harness@latest update --opencode', fr: 'Met à jour hooks, agents, skills et plugin OpenCode sans écraser .agents/rules/', en: 'Refresh hooks, agents, skills, and OpenCode plugin while preserving .agents/rules/' },
-      { cmd: 'npm update -g @alexsan-dev/san-ai-harness && san-harness update --opencode', fr: 'Mise à jour si le binaire est installé globalement', en: 'Upgrade path when san-harness is installed globally' },
-      { cmd: 'npx @alexsan-dev/san-ai-harness whats-new', fr: 'Affiche les notes de version et changements d\'architecture', en: 'Display release highlights and architectural changes' }
-    ]
-  };
+  const CLI_ESSENTIAL = [
+    { cmd: 'npx @alexsan-dev/san-ai-harness init --local --all --opencode', fr: 'Installer dans le dépôt (Antigravity + plugin OpenCode v2.3)', en: 'Install into repo (Antigravity + OpenCode v2.3 plugin)' },
+    { cmd: 'npx @alexsan-dev/san-ai-harness doctor', fr: 'Auditer les 6 piliers + SHA-256 (exit 0 conforme, exit 1 écart)', en: 'Audit all 6 pillars + SHA-256 integrity (exit 0 pass, exit 1 drift)' },
+    { cmd: 'npx @alexsan-dev/san-ai-harness@latest update --opencode', fr: 'Mettre à jour hooks, agents et skills sans toucher .agents/rules/', en: 'Upgrade hooks, agents, and skills without touching .agents/rules/' }
+  ];
+
+  const CLI_ADVANCED = [
+    { cmd: 'npx @alexsan-dev/san-ai-harness models --opencode=<provider>/<worker-model> --agy=<agy-worker-model>', fr: 'Configurer les workers sans toucher au /model orchestrateur', en: 'Assign worker models without overriding your orchestrator /model' },
+    { cmd: 'npm install -g @alexsan-dev/san-ai-harness', fr: 'Installer san-harness globalement (alias san-framework, agy-framework)', en: 'Install san-harness globally (aliases san-framework, agy-framework)' },
+    { cmd: 'san-harness init --local --light --opencode', fr: 'Mode léger (.agents/skills.json "inherits" sans copier les 17 dossiers)', en: 'Light mode (.agents/skills.json inherits without copying 17 folders)' },
+    { cmd: 'npx github:alexsan-dev/san_ai_harness init --local --all --opencode', fr: 'Installer directement depuis GitHub sans passer par npm', en: 'Install directly from GitHub without the npm registry' },
+    { cmd: 'npx @alexsan-dev/san-ai-harness whats-new', fr: 'Afficher les notes de version et changements d\'architecture', en: 'Show release highlights and architectural changes' }
+  ];
 
   const DOCTOR_PILLARS = [
-    { fr: '1. Gouvernance souveraine (<root>/AGENTS.md, .agents/models.json v3.0.1 & cohérence OpenCode)', en: '1. Sovereign governance (<root>/AGENTS.md, .agents/models.json v3.0.1 & OpenCode sync)' },
-    { fr: '2. Règles normatives (.agents/rules/*.md avec frontmatter Antigravity intact)', en: '2. Normative rules (.agents/rules/*.md with intact Antigravity frontmatter)' },
-    { fr: '3. Sous-agents natifs (8 workers .agents/agents/san-*.md + permissions lecture seule)', en: '3. Native workers (8 .agents/agents/san-*.md specs + read-only locks)' },
-    { fr: '4. Garde-fous mécaniques & Compaction 120k (SHA-256 hooks.json + 3 scripts, zéro cache)', en: '4. Mechanical hooks & 120k compaction (SHA-256 hooks.json + 3 scripts, zero cache)' },
-    { fr: '5. Catalogue des 17 skills (.agents/skills/ ou .agents/skills.json <= 130 lignes)', en: '5. 17 skill runbooks (.agents/skills/ or .agents/skills.json <= 130 lines each)' },
-    { fr: '6. Étanchéité Git (.gitignore + .git/info/exclude sans fuite dans git status)', en: '6. Git isolation (.gitignore + .git/info/exclude keeping git status clean)' }
+    { fr: '1. AGENTS.md & .agents/models.json', en: '1. AGENTS.md & .agents/models.json' },
+    { fr: '2. Règles métier .agents/rules/*.md', en: '2. Domain rules .agents/rules/*.md' },
+    { fr: '3. 8 workers (3 en lecture seule)', en: '3. 8 workers (3 read-only)' },
+    { fr: '4. 3 hooks SHA-256 & seuil 120k', en: '4. 3 hooks SHA-256 & 120k limit' },
+    { fr: '5. 17 skills (<= 130 lignes)', en: '5. 17 skills (<= 130 lines)' },
+    { fr: '6. Étanchéité Git (.gitignore + exclude)', en: '6. Git isolation (.gitignore + exclude)' }
   ];
 
   let currentLang = 'fr';
-  let currentGuardFilter = 'all';
+  let currentInstallMode = 'complete';
   let currentBenchFilter = 'all';
   let currentLayer = 'layer1';
-  let currentCliTab = 'quickstart';
 
   function evaluateTrap(rawInput, lang) {
     const val = String(rawInput || '').trim();
@@ -552,28 +491,13 @@
   }
 
   function updateInstallCommand() {
-    const opencode = document.getElementById('flag-opencode').checked;
-    const light = document.getElementById('flag-light').checked;
-    const globalMode = document.getElementById('flag-global').checked;
-
-    const parts = ['npx', '@alexsan-dev/san-ai-harness', 'init'];
-    parts.push(globalMode ? '--global' : '--local');
-    if (light && !globalMode) {
-      parts.push('--light');
-    } else {
-      parts.push('--all');
-    }
-    if (opencode && !globalMode) {
-      parts.push('--opencode');
-    }
-
+    const raw = INSTALL_MODES[currentInstallMode] || INSTALL_MODES.complete;
     const out = document.getElementById('install-cmd-output');
-    const raw = parts.join(' ');
     out.setAttribute('data-raw-cmd', raw);
     out.innerHTML = formatCliTokens(raw);
   }
 
-  async function copyText(text, buttonEl, doneText, defaultText) {
+  async function copyText(text, buttonEl, labelKey) {
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(text);
@@ -590,34 +514,31 @@
     } catch {}
 
     const labelSpan = buttonEl.querySelector('#copy-btn-label') || buttonEl;
+    const doneText = COPY[currentLang].btn_copied;
     labelSpan.textContent = doneText;
     buttonEl.classList.add('is-copied');
     const status = document.getElementById('copy-status');
     if (status) status.textContent = `${doneText}: ${text}`;
     setTimeout(() => {
-      labelSpan.textContent = defaultText;
+      labelSpan.textContent = COPY[currentLang][labelKey] || COPY[currentLang].btn_copy_short;
       buttonEl.classList.remove('is-copied');
     }, 1400);
   }
 
-  function renderGuardrails() {
-    const tbody = document.getElementById('guardrails-tbody');
-    const rows = GUARDRAILS.filter((g) => currentGuardFilter === 'all' || g.kind === currentGuardFilter);
-    tbody.innerHTML = rows
-      .map((row) => {
-        const isMech = row.kind === 'mechanical';
-        const pillClass = isMech ? 'pill-mech' : 'pill-struct';
-        const label = currentLang === 'fr' ? row.labelFr : row.labelEn;
-        const prob = currentLang === 'fr' ? row.probFr : row.probEn;
-        const mech = currentLang === 'fr' ? row.mechFr : row.mechEn;
-        return `<tr>
-          <td><span class="pill-1bit ${pillClass}">${label}</span></td>
-          <td>${prob}</td>
-          <td>${mech}</td>
-          <td><code>${row.verdict}</code></td>
-        </tr>`;
-      })
-      .join('');
+  function renderMechanicalGuards() {
+    const list = document.getElementById('guard-list');
+    list.innerHTML = MECHANICAL_GUARDS.map((g) => {
+      const title = currentLang === 'fr' ? g.titleFr : g.titleEn;
+      const detail = currentLang === 'fr' ? g.detailFr : g.detailEn;
+      const pillClass = g.kind === 'alert' ? 'pill-mech' : 'pill-deny';
+      return `<li>
+        <div class="guard-main">
+          <span class="guard-title">${title}</span>
+          <span class="guard-detail">${detail}</span>
+        </div>
+        <span class="pill-1bit ${pillClass}">${g.verdict}</span>
+      </li>`;
+    }).join('');
   }
 
   function renderBenchmarkTable() {
@@ -667,11 +588,9 @@
     `;
   }
 
-  function renderCliTabs() {
-    const panel = document.getElementById('cli-tab-panel');
-    const items = CLI_TABS[currentCliTab];
+  function renderCliList(containerId, items) {
+    const panel = document.getElementById(containerId);
     const copyLbl = COPY[currentLang].btn_copy_short;
-    const copiedLbl = COPY[currentLang].btn_copied;
     panel.innerHTML = items
       .map(
         (it) => `<div class="cli-cmd-item">
@@ -687,16 +606,15 @@
     panel.querySelectorAll('.copy-mini-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const cmd = decodeURIComponent(btn.getAttribute('data-copy-cli') || '');
-        copyText(cmd, btn, copiedLbl, copyLbl);
+        copyText(cmd, btn, 'btn_copy_short');
       });
     });
   }
 
   function renderDoctorPillars() {
     const list = document.getElementById('doctor-pillar-list');
-    const passLbl = currentLang === 'fr' ? 'PASS · VERT' : 'PASS · GREEN';
     list.innerHTML = DOCTOR_PILLARS.map(
-      (p) => `<li><span>${currentLang === 'fr' ? p.fr : p.en}</span><span class="doc-pass">${passLbl}</span></li>`
+      (p) => `<li><span>${currentLang === 'fr' ? p.fr : p.en}</span><span class="doc-pass">OK</span></li>`
     ).join('');
   }
 
@@ -722,10 +640,11 @@
     });
 
     renderTrap();
-    renderGuardrails();
+    renderMechanicalGuards();
     renderBenchmarkTable();
     renderLayerPane();
-    renderCliTabs();
+    renderCliList('cli-essential-panel', CLI_ESSENTIAL);
+    renderCliList('cli-advanced-panel', CLI_ADVANCED);
     renderDoctorPillars();
   }
 
@@ -740,31 +659,24 @@
       btn.addEventListener('click', () => applyLanguage(btn.getAttribute('data-lang')));
     });
 
-    const flagOpenCode = document.getElementById('flag-opencode');
-    const flagLight = document.getElementById('flag-light');
-    const flagGlobal = document.getElementById('flag-global');
-
-    flagLight.addEventListener('change', () => {
-      if (flagLight.checked) flagGlobal.checked = false;
-      updateInstallCommand();
-    });
-    flagGlobal.addEventListener('change', () => {
-      if (flagGlobal.checked) {
-        flagLight.checked = false;
-        flagOpenCode.checked = false;
-      }
-      updateInstallCommand();
-    });
-    flagOpenCode.addEventListener('change', () => {
-      if (flagOpenCode.checked && flagGlobal.checked) flagGlobal.checked = false;
-      updateInstallCommand();
+    document.querySelectorAll('[data-install-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-install-mode]').forEach((b) => {
+          b.classList.remove('is-active');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.add('is-active');
+        btn.setAttribute('aria-pressed', 'true');
+        currentInstallMode = btn.getAttribute('data-install-mode') || 'complete';
+        updateInstallCommand();
+      });
     });
 
     const copyMainBtn = document.getElementById('copy-install-btn');
     copyMainBtn.addEventListener('click', () => {
       const outEl = document.getElementById('install-cmd-output');
       const text = outEl.getAttribute('data-raw-cmd') || outEl.textContent.replace(/\s+/g, ' ').trim();
-      copyText(text, copyMainBtn, COPY[currentLang].btn_copied, COPY[currentLang].btn_copy_npx);
+      copyText(text, copyMainBtn, 'btn_copy_npx');
     });
 
     document.querySelectorAll('[data-preset]').forEach((btn) => {
@@ -780,15 +692,6 @@
     document.getElementById('trap-run-btn').addEventListener('click', renderTrap);
     document.getElementById('trap-command-input').addEventListener('input', renderTrap);
 
-    document.querySelectorAll('[data-guard-filter]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-guard-filter]').forEach((b) => b.classList.remove('is-active'));
-        btn.classList.add('is-active');
-        currentGuardFilter = btn.getAttribute('data-guard-filter');
-        renderGuardrails();
-      });
-    });
-
     document.querySelectorAll('[data-bench-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('[data-bench-filter]').forEach((b) => b.classList.remove('is-active'));
@@ -801,7 +704,7 @@
     document.querySelectorAll('.inline-copy-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const text = btn.getAttribute('data-copy-text') || 'npm run bench';
-        copyText(text, btn, COPY[currentLang].btn_copied, COPY[currentLang].copy_bench);
+        copyText(text, btn, 'copy_bench');
       });
     });
 
@@ -815,19 +718,6 @@
         btn.setAttribute('aria-selected', 'true');
         currentLayer = btn.getAttribute('data-layer');
         renderLayerPane();
-      });
-    });
-
-    document.querySelectorAll('[data-cli-tab]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-cli-tab]').forEach((b) => {
-          b.classList.remove('is-active');
-          b.setAttribute('aria-selected', 'false');
-        });
-        btn.classList.add('is-active');
-        btn.setAttribute('aria-selected', 'true');
-        currentCliTab = btn.getAttribute('data-cli-tab');
-        renderCliTabs();
       });
     });
 

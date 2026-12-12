@@ -86,4 +86,5 @@ Releases to npm (`@alexsan-dev/san-ai-harness`) and GitHub Releases are automate
 The standalone static landing page in `site/` is deployed automatically via [`.github/workflows/deploy-site.yml`](.github/workflows/deploy-site.yml) whenever commits modifying `site/**` are pushed to `main`:
 
 * **Script:** [`scripts/deploy-site.sh`](scripts/deploy-site.sh) (`npm run site:deploy:dry` / `npm run site:deploy`, optional local `.env.deploy` ignored by Git).
+* **Share Card (`1200×630`):** Regenerate [`site/og-card.png`](site/og-card.png) with `npm run site:og`. When `DEPLOY_SITE_URL` is configured, `deploy-site.sh` stages `site/` and automatically rewrites `og:image`, `twitter:image`, `og:url`, and `<link rel="canonical">` to your domain without modifying tracked files.
 * **Required GitHub Secrets:** `DEPLOY_SSH_HOST`, `DEPLOY_SSH_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_REMOTE_PATH` (plus optional `DEPLOY_SSH_PORT`, `DEPLOY_SSH_KNOWN_HOSTS`, `DEPLOY_SITE_URL`).
