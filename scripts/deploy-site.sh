@@ -174,46 +174,67 @@ RSYNC_ARGS=(
   -e "${RSYNC_SSH_CMD}"
 )
 
-# Stage site/ cleanly when DEPLOY_SITE_URL is set to rewrite og:image and inject canonical/og:url
-DEPLOY_SOURCE_DIR="${SITE_DIR}"
-STAGE_DIR=""
-cleanup_stage() {
-  if [ -n "${STAGE_DIR}" ] && [ -d "${STAGE_DIR}" ]; then
-    rm -rf "${STAGE_DIR}"
-  fi
-}
-trap cleanup_stage EXIT
-
+# Always stage site/ cleanly into a temporary dir to inject SHA-256 cache-busting hashes
+# (and domain OG/canonical metadata when DEPLOY_SITE_URL is set) without dirtying Git.
+SITE_BASE_URL=""
 if [ -n "${DEPLOY_SITE_URL:-}" ]; then
   SITE_BASE_URL="${DEPLOY_SITE_URL%/}"
   if ! [[ "${SITE_BASE_URL}" =~ ^https?://[A-Za-z0-9._:-]+(/[A-Za-z0-9._/~%-]*)?$ ]]; then
     echo "[deploy-site] Invalid DEPLOY_SITE_URL: must be a clean http:// or https:// URL without spaces or special HTML/shell characters." >&2
     exit 1
   fi
+fi
 
-  STAGE_DIR="$(mktemp -d)"
-  cp -a "${SITE_DIR}/." "${STAGE_DIR}/"
+STAGE_DIR="$(mktemp -d)"
+cleanup_stage() {
+  if [ -n "${STAGE_DIR:-}" ] && [ -d "${STAGE_DIR}" ]; then
+    rm -rf "${STAGE_DIR}"
+  fi
+}
+trap cleanup_stage EXIT
 
-  if command -v node >/dev/null 2>&1; then
-    STAGED_INDEX="${STAGE_DIR}/index.html" SITE_BASE_URL="${SITE_BASE_URL}" node -e '
-      const fs = require("fs");
-      const p = process.env.STAGED_INDEX;
-      const base = process.env.SITE_BASE_URL;
-      const rawOg = "https://raw.githubusercontent.com/alexsan-dev/san_ai_harness/main/site/og-card.png";
-      let html = fs.readFileSync(p, "utf8");
-      html = html.split(rawOg).join(base + "/og-card.png");
+cp -a "${SITE_DIR}/." "${STAGE_DIR}/"
+DEPLOY_SOURCE_DIR="${STAGE_DIR}"
+
+if command -v node >/dev/null 2>&1; then
+  STAGE_DIR="${STAGE_DIR}" SITE_BASE_URL="${SITE_BASE_URL}" node -e '
+    const crypto = require("node:crypto");
+    const fs = require("node:fs");
+    const path = require("node:path");
+
+    const stageDir = process.env.STAGE_DIR;
+    const base = process.env.SITE_BASE_URL || "";
+    const shortHash = (file) =>
+      crypto.createHash("sha256").update(fs.readFileSync(path.join(stageDir, file))).digest("hex").slice(0, 10);
+
+    const cssHash = shortHash("styles.css");
+    const jsHash = shortHash("app.js");
+    const ogHash = shortHash("og-card.png");
+
+    const indexPath = path.join(stageDir, "index.html");
+    let html = fs.readFileSync(indexPath, "utf8");
+    html = html.replace(/href="styles\.css(?:\?v=[^"]*)?"/g, `href="styles.css?v=${cssHash}"`);
+    html = html.replace(/src="app\.js(?:\?v=[^"]*)?"/g, `src="app.js?v=${jsHash}"`);
+
+    const rawOgRe = /https:\/\/raw\.githubusercontent\.com\/alexsan-dev\/san_ai_harness\/main\/site\/og-card\.png(?:\?v=[^"]*)?/g;
+    if (base) {
+      html = html.replace(rawOgRe, `${base}/og-card.png?v=${ogHash}`);
       html = html.replace(
         "  <!-- DEPLOY_CANONICAL_META -->",
-        "  <link rel=\"canonical\" href=\"" + base + "/\"/>\n  <meta property=\"og:url\" content=\"" + base + "/\"/>"
+        `  <link rel="canonical" href="${base}/"/>\n  <meta property="og:url" content="${base}/"/>`
       );
-      fs.writeFileSync(p, html, "utf8");
-    '
-  else
-    echo "[deploy-site] Warning: node not found; keeping default raw.githubusercontent.com og:image URL." >&2
-  fi
+    } else {
+      html = html.replace(
+        rawOgRe,
+        `https://raw.githubusercontent.com/alexsan-dev/san_ai_harness/main/site/og-card.png?v=${ogHash}`
+      );
+    }
 
-  DEPLOY_SOURCE_DIR="${STAGE_DIR}"
-  echo "[deploy-site] Staged OG/canonical metadata for ${SITE_BASE_URL}/"
+    fs.writeFileSync(indexPath, html, "utf8");
+    console.log(`[deploy-site] Staged cache-busted assets (css=${cssHash}, js=${jsHash}, og=${ogHash}${base ? ", domain=" + base : ""})`);
+  '
+else
+  echo "[deploy-site] Warning: node not found; deploying site/ without dynamic hash cache-busting." >&2
 fi
 
 if [ "${DRY_RUN}" = "true" ]; then

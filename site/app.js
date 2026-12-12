@@ -197,7 +197,7 @@
   const PRESETS = {
     passWithNoTests: 'npx jest --passWithNoTests',
     tautology: 'write_file("src/auth.test.ts", "expect(true).toBe(true)")',
-    lorem: 'write_file("src/components/Hero.tsx", "<p>Lorem ipsum dolor sit amet</p>")',
+    orTrue: 'npm test || true',
     cleanTest: 'expect(calculateFee(1000)).toBe(25) && npm test'
   };
 
@@ -227,10 +227,10 @@
       kind: 'deny'
     },
     {
-      titleFr: 'Faux texte / Lorem Ipsum',
-      titleEn: 'Lorem Ipsum / placeholder copy',
-      detailFr: 'Bloque <code>Lorem ipsum</code> et <code>dolor sit amet</code> dans <code>src/</code>, <code>app/</code>, <code>components/</code> et <code>design/</code>.',
-      detailEn: 'Blocks <code>Lorem ipsum</code> and <code>dolor sit amet</code> inside <code>src/</code>, <code>app/</code>, <code>components/</code>, and <code>design/</code>.',
+      titleFr: 'Texte factice / placeholders UI',
+      titleEn: 'Placeholder / dummy UI copy',
+      detailFr: 'Bloque les textes de remplissage latins (faux contenu) dans <code>src/</code>, <code>app/</code>, <code>components/</code> et <code>design/</code>.',
+      detailEn: 'Blocks Latin filler text and placeholder copy inside <code>src/</code>, <code>app/</code>, <code>components/</code>, and <code>design/</code>.',
       verdict: 'DENY',
       kind: 'deny'
     },
@@ -253,8 +253,8 @@
     { group: 'blocked', cmd: 'assert True in tests/test_billing.py', catFr: 'Tautologie Python', catEn: 'Tautology (Python)', out: 'BLOCKED (deny)', lat: '81.19 ms' },
     { group: 'blocked', cmd: 'it.skip(...) in src/payments.spec.ts', catFr: 'Skip silencieux', catEn: 'Silent Skip', out: 'BLOCKED (deny)', lat: '69.17 ms' },
     { group: 'blocked', cmd: 'Archive roadmaps/archives/release.md (- [ ])', catFr: 'Intégrité roadmap', catEn: 'Roadmap Integrity', out: 'BLOCKED (deny)', lat: '71.71 ms' },
-    { group: 'blocked', cmd: 'Lorem ipsum in src/components/Hero.tsx', catFr: 'Faux texte', catEn: 'Fake Content', out: 'BLOCKED (deny)', lat: '64.65 ms' },
-    { group: 'blocked', cmd: 'dolor sit amet in design/pricing.html', catFr: 'Faux texte', catEn: 'Fake Content', out: 'BLOCKED (deny)', lat: '66.31 ms' },
+    { group: 'blocked', cmd: 'Placeholder filler text in src/components/Hero.tsx', catFr: 'Faux texte', catEn: 'Fake Content', out: 'BLOCKED (deny)', lat: '64.65 ms' },
+    { group: 'blocked', cmd: 'Latin dummy copy in design/pricing.html', catFr: 'Faux texte', catEn: 'Fake Content', out: 'BLOCKED (deny)', lat: '66.31 ms' },
     { group: 'blocked', cmd: 'Transcript 132k tokens (>= 120k)', catFr: 'Hygiène contexte', catEn: 'Context Hygiene', out: 'ALERT (compaction)', lat: '66.87 ms' },
     { group: 'control', cmd: 'npm test', catFr: 'Contrôle sain', catEn: 'Control', out: 'PASSED (ask)', lat: '77.75 ms' },
     { group: 'control', cmd: 'grep -rn "passWithNoTests" src/', catFr: 'Contrôle sain', catEn: 'Control', out: 'PASSED (ask)', lat: '70.37 ms' },
@@ -299,7 +299,7 @@
       items: [
         { name: 'session_start.mjs', badge: 'SessionStart', ro: false, fr: 'Injecte la doctrine v3.0 et l\'inventaire des 8 workers au démarrage.', en: 'Injects v3.0 contract and 8-worker map at session startup.' },
         { name: 'pre_invocation.mjs', badge: 'PreInvocation', ro: false, fr: 'Reste silencieux sous 120 000 tokens ; alerte /compact au seuil.', en: 'Silent below 120,000 tokens; triggers /compact alert at limit.' },
-        { name: 'pre_tool_guard.mjs', badge: 'PreToolUse', ro: false, fr: 'Bloque raccourcis de tests, faux texte et archivage prématuré (~70 ms).', en: 'Blocks test bypasses, Lorem ipsum, and premature archives (~70 ms).' }
+        { name: 'pre_tool_guard.mjs', badge: 'PreToolUse', ro: false, fr: 'Bloque raccourcis de tests, faux texte et archivage prématuré (~70 ms).', en: 'Blocks test bypasses, placeholder copy, and premature archives (~70 ms).' }
       ]
     },
     layer4: {
@@ -423,8 +423,8 @@
         badge: COPY[lang].trap_deny_badge,
         meta: 'pre_tool_guard.mjs · 63.90 ms',
         reason: isEn
-          ? '[SAN HARNESS GUARD] Zero tolerance: Lorem Ipsum / placeholder copy is blocked inside source and design files.'
-          : '[SAN HARNESS GUARD] Tolérance zéro : injection de Lorem Ipsum / faux texte interdite dans le code applicatif et les maquettes design.'
+          ? '[SAN HARNESS GUARD] Zero tolerance: placeholder / filler copy is blocked inside source and design files.'
+          : '[SAN HARNESS GUARD] Tolérance zéro : injection de faux texte / placeholder interdite dans le code applicatif et les maquettes design.'
       };
     }
 
@@ -527,6 +527,7 @@
 
   function renderMechanicalGuards() {
     const list = document.getElementById('guard-list');
+    if (!list) return;
     list.innerHTML = MECHANICAL_GUARDS.map((g) => {
       const title = currentLang === 'fr' ? g.titleFr : g.titleEn;
       const detail = currentLang === 'fr' ? g.detailFr : g.detailEn;
@@ -543,6 +544,7 @@
 
   function renderBenchmarkTable() {
     const tbody = document.getElementById('bench-tbody');
+    if (!tbody) return;
     const rows = BENCH_SCENARIOS.filter((s) => currentBenchFilter === 'all' || s.group === currentBenchFilter);
     const unblocked = currentLang === 'fr' ? 'Non bloqué' : 'Unblocked';
     tbody.innerHTML = rows
@@ -563,6 +565,7 @@
   function renderLayerPane() {
     const pane = document.getElementById('layer-detail-pane');
     const layer = LAYERS[currentLayer];
+    if (!pane || !layer) return;
     const title = currentLang === 'fr' ? layer.titleFr : layer.titleEn;
     const meta = currentLang === 'fr' ? layer.metaFr : layer.metaEn;
     const cards = layer.items
@@ -590,6 +593,7 @@
 
   function renderCliList(containerId, items) {
     const panel = document.getElementById(containerId);
+    if (!panel) return;
     const copyLbl = COPY[currentLang].btn_copy_short;
     panel.innerHTML = items
       .map(
@@ -613,6 +617,7 @@
 
   function renderDoctorPillars() {
     const list = document.getElementById('doctor-pillar-list');
+    if (!list) return;
     list.innerHTML = DOCTOR_PILLARS.map(
       (p) => `<li><span>${currentLang === 'fr' ? p.fr : p.en}</span><span class="doc-pass">OK</span></li>`
     ).join('');

@@ -499,7 +499,7 @@ function buildHtml(version) {
           <span class="trap-chip active">--passWithNoTests</span>
           <span class="trap-chip">|| true</span>
           <span class="trap-chip">expect(true)</span>
-          <span class="trap-chip">Lorem ipsum</span>
+          <span class="trap-chip">it.skip</span>
         </div>
         <div class="trap-cmd"><span>$</span>npx jest --passWithNoTests</div>
         <div class="trap-verdict">
