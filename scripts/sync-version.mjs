@@ -15,6 +15,71 @@ export const VERSION_TARGETS = [
   'src/opencode/package.json'
 ];
 
+const SITE_HTML_TARGET = 'site/index.html';
+
+const SITE_HTML_PATTERNS = [
+  /(<meta\s+name="description"\s+content="Harnais CLI v)([^"\s]+)/,
+  /(href="styles\.css\?v=)([^"]+)/,
+  /(<span\s+class="version-chip">v)([^<]+)(<\/span>)/,
+  /(<div\s+class="footer-name">san<span class="accent-us">_<\/span>ai<span class="accent-us">_<\/span>harness v)([^<]+)(<\/div>)/,
+  /(src="app\.js\?v=)([^"]+)/
+];
+
+/**
+ * Synchronizes or verifies version tokens inside site/index.html when present.
+ */
+function syncSiteHtml(targetVersion, checkOnly) {
+  const destPath = path.join(ROOT_DIR, SITE_HTML_TARGET);
+  if (!fs.existsSync(destPath)) {
+    return { issues: 0, updated: 0, synced: 0 };
+  }
+
+  const originalHtml = fs.readFileSync(destPath, 'utf8');
+  if (checkOnly) {
+    let htmlIssues = 0;
+    for (const pattern of SITE_HTML_PATTERNS) {
+      const match = originalHtml.match(pattern);
+      if (!match) {
+        console.error(`[sync-version] Pattern introuvable dans ${SITE_HTML_TARGET} (${pattern}).`);
+        htmlIssues++;
+      } else if (match[2] !== targetVersion) {
+        console.error(
+          `[sync-version] Divergence détectée : ${SITE_HTML_TARGET} ("${match[2]}") != package.json ("${targetVersion}"). Lancez "node scripts/sync-version.mjs".`
+        );
+        htmlIssues++;
+      }
+    }
+    return htmlIssues > 0
+      ? { issues: htmlIssues, updated: 0, synced: 0 }
+      : { issues: 0, updated: 0, synced: 1 };
+  }
+
+  let updatedHtml = originalHtml;
+  let htmlIssues = 0;
+  for (const pattern of SITE_HTML_PATTERNS) {
+    const match = updatedHtml.match(pattern);
+    if (!match) {
+      console.error(`[sync-version] Pattern introuvable dans ${SITE_HTML_TARGET} (${pattern}).`);
+      htmlIssues++;
+      continue;
+    }
+    updatedHtml = updatedHtml.replace(
+      pattern,
+      () => `${match[1]}${targetVersion}${match[3] || ''}`
+    );
+  }
+
+  if (htmlIssues > 0) {
+    return { issues: htmlIssues, updated: 0, synced: 0 };
+  }
+
+  if (updatedHtml !== originalHtml) {
+    fs.writeFileSync(destPath, updatedHtml, 'utf8');
+    return { issues: 0, updated: 1, synced: 0 };
+  }
+  return { issues: 0, updated: 0, synced: 1 };
+}
+
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
 }
@@ -90,6 +155,11 @@ function main() {
       synced++;
     }
   }
+
+  const siteResult = syncSiteHtml(targetVersion, checkOnly);
+  issues += siteResult.issues;
+  updated += siteResult.updated;
+  synced += siteResult.synced;
 
   if (checkOnly) {
     if (issues > 0) {
