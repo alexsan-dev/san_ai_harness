@@ -16,6 +16,27 @@ et ce projet adhère à [Semantic Versioning](https://semver.org/lang/fr/).
 
 ---
 
+## [3.0.2] - 2026-12-13
+
+### Added
+- **Documentation d'erreurs actionnable & diagnostics CLI (`docs/TROUBLESHOOTING.md` & `src/cli/index.js`) :**
+  - Création de `docs/TROUBLESHOOTING.md` avec 7 ancres `[ERR_*]` couvrant les contraintes OS/runtime, les erreurs CLI et les échecs CI/publication.
+  - Intégration des diagnostics `[ERR_UNKNOWN_COMMAND]` et `[ERR_FATAL]` avec piste de résolution et lien direct vers la documentation GitHub dans `src/cli/index.js`.
+- **Landing page One-Bit, carte de partage Open Graph & déploiement VPS automatisé (`site/`) :**
+  - Ajout du site statique dans `site/`, du générateur de carte Open Graph `1200x630` (`npm run site:og`) et du déploiement VPS automatisé (`scripts/deploy-site.sh`, `.github/workflows/deploy-site.yml`) avec cache-busting SHA-256 des assets.
+
+### Changed
+- **Documentation English-First & contenu du package npm (`README.md`, `CHANGELOG.md`, `package.json`) :**
+  - Promotion de l'anglais comme langue canonique dans `README.md` et `CHANGELOG.md`, bascule des miroirs français vers `README.fr.md` et `CHANGELOG.fr.md`, et mise à jour de `package.json#files` pour inclure `README.fr.md`, `CHANGELOG.md`, `CHANGELOG.fr.md` et `docs/TROUBLESHOOTING.md`.
+- **Normalisation des actifs de marque SAN Series & en-tête compatible npm (`logos/`) :**
+  - Standardisation des SVG en `logos/logo_icon.svg`, `logos/logo_dark.svg` et `logos/logo_light.svg` avec un `logos/LOGO.md` en anglais.
+  - Remplacement du bloc `<picture>` dans les README par l'icône centrée `logos/logo_icon.svg` (`96x96`) lisible sur npmjs.com, et remplacement des pilules statiques par des badges CI, npm, version Node.js et licence MIT reliés à leurs cibles réelles.
+
+### Removed
+- Suppression des anciens fichiers `README.en.md`, `CHANGELOG.en.md` et `logos/san_harness_*.svg`.
+
+---
+
 ## [3.0.1] - 2026-12-11
 
 ### Added

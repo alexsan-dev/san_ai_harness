@@ -16,6 +16,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.0.2] - 2026-12-13
+
+### Added
+- **Actionable Error Docs & CLI Diagnostics (`docs/TROUBLESHOOTING.md` & `src/cli/index.js`):**
+  - Added `docs/TROUBLESHOOTING.md` with 7 `[ERR_*]` anchors covering OS/runtime limits, CLI failures, and CI/publishing errors.
+  - Wired `[ERR_UNKNOWN_COMMAND]` and `[ERR_FATAL]` diagnostics with direct remediation hints and GitHub documentation links in `src/cli/index.js`.
+- **One-Bit Landing Page, Open Graph Share Card & Automated VPS Deployment (`site/`):**
+  - Added the static landing page under `site/`, `1200x630` Open Graph share card generator (`npm run site:og`), and automated VPS deployment (`scripts/deploy-site.sh`, `.github/workflows/deploy-site.yml`) with SHA-256 asset cache-busting.
+
+### Changed
+- **English-First Documentation & Package Tarball (`README.md`, `CHANGELOG.md`, `package.json`):**
+  - Promoted English as the canonical language in `README.md` and `CHANGELOG.md`, moved French mirrors to `README.fr.md` and `CHANGELOG.fr.md`, and updated `package.json#files` to bundle `README.fr.md`, `CHANGELOG.md`, `CHANGELOG.fr.md`, and `docs/TROUBLESHOOTING.md`.
+- **Normalized SAN Series Brand Assets & npm-Safe Header (`logos/`):**
+  - Standardized vector assets to `logos/logo_icon.svg`, `logos/logo_dark.svg`, and `logos/logo_light.svg` alongside an English `logos/LOGO.md`.
+  - Replaced the `<picture>` header in READMEs with a centered `logos/logo_icon.svg` (`96x96`) so it renders reliably on npmjs.com, and replaced static counter pills with live/linked CI, npm, Node.js engine, and MIT License badges.
+
+### Removed
+- Removed legacy `README.en.md`, `CHANGELOG.en.md`, and `logos/san_harness_*.svg` filenames.
+
+---
+
 ## [3.0.1] - 2026-12-11
 
 ### Added
