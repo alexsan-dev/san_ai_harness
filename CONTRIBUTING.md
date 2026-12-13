@@ -38,12 +38,12 @@ Thank you for helping improve `san_ai_harness`!
      npm test
      npm pack --dry-run
      ```
-   * Keep `README.md` / `README.en.md` links relative (no `file://` links).
+   * Keep `README.md` / `README.fr.md` links relative (no `file://` links).
 
 ## Commit & PR Guidelines
 
 * Follow **Conventional Commits** (e.g., `feat(hooks): ...`, `fix(cli): ...`, `docs(readme): ...`, `test(v2): ...`).
-* Include test coverage in `tests/` for any new CLI behavior or guardrail rule, and document user-facing changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) and [CHANGELOG.en.md](CHANGELOG.en.md).
+* Include test coverage in `tests/` for any new CLI behavior or guardrail rule, and document user-facing changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) and [CHANGELOG.fr.md](CHANGELOG.fr.md).
 
 ## Release Process (Maintainers)
 
@@ -66,7 +66,7 @@ Releases to npm (`@alexsan-dev/san-ai-harness`) and GitHub Releases are automate
 
 ### Publishing a New Release
 
-1. Update `CHANGELOG.md` and `CHANGELOG.en.md` (promote `[Unreleased]` entries to `[X.Y.Z]`), plus `src/cli/whats_new.js` for minor/major releases, and commit those changes on `main`.
+1. Update `CHANGELOG.md` and `CHANGELOG.fr.md` (promote `[Unreleased]` entries to `[X.Y.Z]`), plus `src/cli/whats_new.js` for minor/major releases, and commit those changes on `main`.
 2. Bump the version, auto-sync `src/plugin/plugin.json` & `src/opencode/package.json`, and create the git tag:
    ```bash
    npm version patch   # or: minor | major

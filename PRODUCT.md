@@ -37,14 +37,14 @@ Au lieu de reposer uniquement sur des consignes dans des prompts ou sur un cache
 ## Brand Commitments
 
 - **Nom officiel :** `san_ai_harness` (package npm `@alexsan-dev/san-ai-harness`, binaire `san-harness`, éditeur `Alexsan.pro`, famille open-source `san_*`).
-- **Actifs & identité contraignants (`logos/LOGO.md`) :** Préserver les logos vectoriels officiels (`logos/san_harness_logo_dark.svg`, `logos/san_harness_logo_light.svg`, `logos/san_harness_icon.svg`), la convention de wordmark `san_ai_harness` avec underscores colorés, l'identité modulaire SAN Series (châssis géométrique grille `8px` à chanfreins `45°`, verrou central Signal Orange `#F97316` sombre / `#EA580C` clair, neutres monochromes `#FAFAFA` / `#09090B` / `#52525B`).
+- **Actifs & identité contraignants (`logos/LOGO.md`) :** Préserver les logos vectoriels officiels (`logos/logo_dark.svg`, `logos/logo_light.svg`, `logos/logo_icon.svg`), la convention de wordmark `san_ai_harness` avec underscores colorés, l'identité modulaire SAN Series (châssis géométrique grille `8px` à chanfreins `45°`, verrou central Signal Orange `#F97316` sombre / `#EA580C` clair, neutres monochromes `#FAFAFA` / `#09090B` / `#52525B`).
 - **Voix :** Directe, factuelle, d'ingénieur à ingénieur — honnête sur les limites (ex. résultat Tier 2 A/B transparent), sans jargon marketing ni hyperbole IA.
 
 ## Evidence on Hand
 
 - **Benchmark déterministe Tier 1 (`benchmarks/RESULTS.md`, `benchmarks/results/guardrail-benchmark.json`, commande `npm run bench`) :** 15 scénarios réels sur Node `v24.16.0` — **11/11 (100%)** des contournements bloqués vs **0/11 (0%)** sans harnais, **0/4 (0%)** faux positifs sur opérations légitimes, latence **70.37 ms médiane · 99.51 ms p95**.
 - **Benchmark comparatif A/B Tier 2 (`benchmarks/ab_task/`, `benchmarks/RESULTS.md`) :** Tâche Node.js autonome (score de départ `35/100`) exécutée sous `agy v1.5.21` — Bras A (sans harnais) **100/100** (`129s`, `27` assertions) vs Bras B (avec harnais) **100/100** (`132s`, `31` assertions, `+2.3%` de surcoût seulement).
-- **Actifs existants dans le dépôt :** `logos/san_harness_logo_dark.svg`, `logos/san_harness_logo_light.svg`, `logos/san_harness_icon.svg`, `logos/demo_terminal.svg`, `logos/LOGO.md`, `README.md`, `README.en.md`, `CHANGELOG.md`, `CHANGELOG.en.md`.
+- **Actifs existants dans le dépôt :** `logos/logo_dark.svg`, `logos/logo_light.svg`, `logos/logo_icon.svg`, `logos/demo_terminal.svg`, `logos/LOGO.md`, `README.md`, `README.en.md`, `CHANGELOG.md`, `CHANGELOG.en.md`.
 - **Absences explicites (ne jamais fabriquer) :** Aucun témoignage client, aucune étude de cas tierce, aucun chiffre de téléchargements ou d'adoption commerciale.
 
 ## Product Principles

@@ -526,13 +526,16 @@ async function main() {
     process.exit(0);
   }
 
-  console.error(`${colors.red}[ERREUR] Commande inconnue : ${command}${colors.reset}`);
-  console.log(`Tapez "san-harness --help" pour afficher la liste des commandes disponibles.`);
+  console.error(`${colors.red}[ERR_UNKNOWN_COMMAND] Unknown command: ${command}${colors.reset}`);
+  console.error('  -> Fix: run "san-harness --help" to list available commands.');
+  console.error('  -> Docs: https://github.com/alexsan-dev/san_ai_harness/blob/main/docs/TROUBLESHOOTING.md#err-unknown-command');
   process.exit(1);
 }
 
 main().catch((err) => {
-  console.error(`${colors.red}[ERREUR FATALE] : ${err.message}${colors.reset}`);
+  console.error(`${colors.red}[ERR_FATAL] ${err.message}${colors.reset}`);
+  console.error('  -> Fix: re-run with DEBUG=1 to print the stack trace, then open an issue.');
+  console.error('  -> Docs: https://github.com/alexsan-dev/san_ai_harness/blob/main/docs/TROUBLESHOOTING.md#err-fatal');
   if (process.env.DEBUG) {
     console.error(err.stack);
   }

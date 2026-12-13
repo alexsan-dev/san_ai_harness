@@ -1263,7 +1263,7 @@ export function packageGlobalPlugin(targetDir, { dryRun = false, force = false }
 
     // 2. assets/logo.svg
     const logoSrc = path.join(PLUGIN_SRC_DIR, 'assets', 'logo.svg');
-    const fallbackLogo = path.join(FRAMEWORK_ROOT, 'logos', 'san_harness_icon.svg');
+    const fallbackLogo = path.join(FRAMEWORK_ROOT, 'logos', 'logo_icon.svg');
     const logoDest = path.join(targetDir, 'assets', 'logo.svg');
     if (fs.existsSync(logoSrc)) {
       fs.copyFileSync(logoSrc, logoDest);

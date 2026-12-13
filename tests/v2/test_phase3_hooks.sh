@@ -293,7 +293,7 @@ if command -v agy >/dev/null 2>&1; then
 }
 EOF
 
-  cp "${ROOT_DIR}/logos/san_harness_icon.svg" "${TMP_PLUGIN_DIR}/assets/logo.svg"
+  cp "${ROOT_DIR}/logos/logo_icon.svg" "${TMP_PLUGIN_DIR}/assets/logo.svg"
   cp "${HOOKS_DIR}/hooks.json" "${TMP_PLUGIN_DIR}/hooks.json"
   cp "${SCRIPTS_DIR}"/*.mjs "${TMP_PLUGIN_DIR}/hooks/scripts/"
 

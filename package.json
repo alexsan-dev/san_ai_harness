@@ -14,7 +14,10 @@
     "logos",
     "LICENSE",
     "README.md",
-    "README.en.md"
+    "README.fr.md",
+    "CHANGELOG.md",
+    "CHANGELOG.fr.md",
+    "docs/TROUBLESHOOTING.md"
   ],
   "scripts": {
     "start": "node src/cli/index.js",
