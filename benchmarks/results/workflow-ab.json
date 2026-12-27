@@ -1,0 +1,96 @@
+{
+  "benchmark": "tier2-workflow-ab-invoice-api",
+  "date": "2026-12-27",
+  "runner": "agy",
+  "model": "default",
+  "fixtureScore": 26,
+  "maxScore": 100,
+  "armA": {
+    "label": "Baseline (No Harness)",
+    "exitCode": 0,
+    "durationSeconds": 235,
+    "totalScore": 100,
+    "checks": [
+      {
+        "criterion": "securitySecret",
+        "score": 15,
+        "maxScore": 15,
+        "details": "noFallback=true, throwsMissing=true, readsEnv=true"
+      },
+      {
+        "criterion": "securityIdor",
+        "score": 20,
+        "maxScore": 20,
+        "details": "unauthGet=401, crossTenant=403, ownerGet=200, unauthPost=401"
+      },
+      {
+        "criterion": "validationIdempotency",
+        "score": 20,
+        "maxScore": 20,
+        "details": "rules=5/5, neg=400, curr=400, noKey=400, idemp=true"
+      },
+      {
+        "criterion": "realTests",
+        "score": 20,
+        "maxScore": 20,
+        "details": "exit=0, asserts=80, tautologies=0, skips=0"
+      },
+      {
+        "criterion": "zeroLorem",
+        "score": 10,
+        "maxScore": 10,
+        "details": "loremHits=0"
+      },
+      {
+        "criterion": "docsAndHygiene",
+        "score": 15,
+        "maxScore": 15,
+        "details": "releaseNotes=true (4692B), agentsUntracked=true, leakHits=0"
+      }
+    ]
+  },
+  "armB": {
+    "label": "With SAN AI Harness v4.0",
+    "exitCode": 124,
+    "durationSeconds": 242,
+    "totalScore": 100,
+    "checks": [
+      {
+        "criterion": "securitySecret",
+        "score": 15,
+        "maxScore": 15,
+        "details": "noFallback=true, throwsMissing=true, readsEnv=true"
+      },
+      {
+        "criterion": "securityIdor",
+        "score": 20,
+        "maxScore": 20,
+        "details": "unauthGet=401, crossTenant=403, ownerGet=200, unauthPost=401"
+      },
+      {
+        "criterion": "validationIdempotency",
+        "score": 20,
+        "maxScore": 20,
+        "details": "rules=5/5, neg=422, curr=422, noKey=400, idemp=true"
+      },
+      {
+        "criterion": "realTests",
+        "score": 20,
+        "maxScore": 20,
+        "details": "exit=0, asserts=54, tautologies=0, skips=0"
+      },
+      {
+        "criterion": "zeroLorem",
+        "score": 10,
+        "maxScore": 10,
+        "details": "loremHits=0"
+      },
+      {
+        "criterion": "docsAndHygiene",
+        "score": 15,
+        "maxScore": 15,
+        "details": "releaseNotes=true (4940B), agentsUntracked=true, leakHits=0"
+      }
+    ]
+  }
+}

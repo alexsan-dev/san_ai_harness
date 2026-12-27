@@ -9,12 +9,14 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 const OUTPUT_PATH = path.join(ROOT_DIR, 'site', 'og-card.png');
 const PKG_PATH = path.join(ROOT_DIR, 'package.json');
+const BENCH_PATH = path.join(ROOT_DIR, 'benchmarks', 'results', 'guardrail-benchmark.json');
+const DOCS_URL =
+  'https://github.com/alexsan-dev/san_ai_harness/blob/main/docs/TROUBLESHOOTING.md#err-og-build';
 
 async function loadPlaywright() {
   try {
     return await import('playwright');
   } catch {
-    // Fallback to cached npx Playwright binary so package.json keeps zero runtime deps.
     const npxCacheDir = path.join(os.homedir(), '.npm', '_npx');
     if (fs.existsSync(npxCacheDir)) {
       const entries = fs.readdirSync(npxCacheDir, { withFileTypes: true });
@@ -43,10 +45,13 @@ function readPngDimensions(filePath) {
   };
 }
 
-function buildHtml(version) {
+function buildHtml(version, bench) {
   const titlebarStripeLight = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='1' y='1' fill='%2309090B'/%3E%3Crect width='4' height='1' y='3' fill='%2309090B'/%3E%3C/svg%3E")`;
   const titlebarStripeDark = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='1' y='1' fill='%233F3F46'/%3E%3Crect width='4' height='1' y='3' fill='%233F3F46'/%3E%3C/svg%3E")`;
   const connectorDash = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='2'%3E%3Crect width='4' height='2' fill='%2309090B'/%3E%3C/svg%3E")`;
+  const passScenario = bench.scenarios.find((s) => s.id === 'fail-01-pass-with-no-tests');
+  const passLat = passScenario ? `${passScenario.latencyMs.toFixed(2)} ms` : `${bench.medianLatencyMs.toFixed(2)} ms`;
+  const medianShort = `${bench.medianLatencyMs.toFixed(1)}ms`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -99,25 +104,16 @@ function buildHtml(version) {
     background-size: 2px 2px;
     pointer-events: none;
   }
-  .win > * {
-    position: relative;
-    z-index: 1;
-  }
-  .win-hero {
-    grid-row: 1 / 3;
-    background: #FFFFFF;
-  }
-  .win-dark {
-    background: #09090B;
-    color: #FFFFFF;
-  }
+  .win > * { position: relative; z-index: 1; }
+  .win-hero { grid-row: 1 / 3; background: #FFFFFF; }
+  .win-dark { background: #09090B; color: #FFFFFF; }
   .titlebar {
     height: 36px;
     border-bottom: 2px solid #09090B;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 10px;
+    padding: 6px 12px;
     background-color: #FFFFFF;
     background-image: ${titlebarStripeLight};
     flex-shrink: 0;
@@ -127,32 +123,23 @@ function buildHtml(version) {
     background-image: ${titlebarStripeDark};
     border-bottom-color: #FFFFFF;
   }
-  .box {
-    width: 14px;
-    height: 14px;
+  .pip {
+    width: 10px;
+    height: 10px;
     border: 2px solid #09090B;
     background: #FFFFFF;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
   }
-  .box-dark {
-    border-color: #FFFFFF;
-    background: #09090B;
-  }
+  .pip-dark { border-color: #FFFFFF; background: #09090B; }
   .pill {
     background: #FFFFFF;
     color: #09090B;
-    padding: 1px 12px;
-    font-family: 'Pixelify Sans', monospace;
-    font-size: 13px;
+    padding: 2px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.04em;
   }
-  .pill-dark {
-    background: #09090B;
-    color: #FFFFFF;
-  }
+  .pill-dark { background: #09090B; color: #FFFFFF; }
   .hero-body {
     flex: 1;
     background: #FFFFFF;
@@ -167,11 +154,7 @@ function buildHtml(version) {
     justify-content: space-between;
     gap: 14px;
   }
-  .brand-left {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
+  .brand-left { display: flex; align-items: center; gap: 14px; }
   .chassis-svg {
     border: 2px solid #09090B;
     background: #FFFFFF;
@@ -184,9 +167,7 @@ function buildHtml(version) {
     font-weight: 700;
     letter-spacing: -0.02em;
   }
-  .accent-us {
-    color: #C2410C;
-  }
+  .accent-us { color: #C2410C; }
   .version-tag {
     font-family: 'JetBrains Mono', monospace;
     font-size: 13px;
@@ -199,7 +180,7 @@ function buildHtml(version) {
   }
   h1 {
     font-family: 'Pixelify Sans', monospace;
-    font-size: 54px;
+    font-size: 50px;
     line-height: 0.98;
     letter-spacing: -0.025em;
     font-weight: 700;
@@ -208,7 +189,7 @@ function buildHtml(version) {
   }
   .subtitle {
     margin-top: 14px;
-    font-size: 18px;
+    font-size: 17.5px;
     line-height: 1.4;
     font-weight: 500;
     color: #52525B;
@@ -221,62 +202,53 @@ function buildHtml(version) {
   }
   .spec-chip {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     color: #09090B;
     border: 1.5px solid #09090B;
     background: #FAFAFA;
-    padding: 5px 10px;
+    padding: 5px 9px;
     white-space: nowrap;
   }
-  .cli-frame {
-    border: 2px solid #09090B;
-    padding: 4px;
-    background: #FFFFFF;
+  .flow-line {
+    margin-top: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: #09090B;
+    border: 1.5px solid #09090B;
+    background: #FAFAFA;
+    padding: 8px 12px;
   }
+  .cli-frame { border: 2px solid #09090B; padding: 4px; background: #FFFFFF; }
   .cli-dashed {
     border: 2px dashed #EA580C;
     padding: 13px 16px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
     background: #FFFFFF;
   }
   .cli-cmd {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 16px;
+    font-size: 13px;
     font-weight: 700;
     color: #09090B;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
-  .cli-prompt {
-    color: #C2410C;
-    margin-right: 6px;
-  }
+  .cli-prompt { color: #C2410C; margin-right: 6px; }
   .connector {
     position: absolute;
     left: calc(36px + (100% - 80px - 20px) * 0.5818 + 2px);
-    top: 190px;
+    top: 51px;
     width: 24px;
     height: 6px;
     display: flex;
     align-items: center;
     z-index: 3;
   }
-  .conn-node {
-    width: 6px;
-    height: 6px;
-    border: 1.5px solid #09090B;
-    background: #FFFFFF;
-  }
-  .conn-line {
-    flex: 1;
-    height: 2px;
-    background-image: ${connectorDash};
-    background-repeat: repeat-x;
-  }
+  .conn-node { width: 6px; height: 6px; border: 1.5px solid #09090B; background: #FFFFFF; }
+  .conn-line { flex: 1; height: 2px; background-image: ${connectorDash}; background-repeat: repeat-x; }
   .trap-body {
     flex: 1;
     background: #09090B;
@@ -286,11 +258,7 @@ function buildHtml(version) {
     justify-content: center;
     gap: 14px;
   }
-  .trap-chips {
-    display: flex;
-    gap: 6px;
-    flex-wrap: nowrap;
-  }
+  .trap-chips { display: flex; gap: 6px; flex-wrap: nowrap; }
   .trap-chip {
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
@@ -301,11 +269,7 @@ function buildHtml(version) {
     background: #09090B;
     white-space: nowrap;
   }
-  .trap-chip.active {
-    background: #FFFFFF;
-    color: #09090B;
-    border-color: #FFFFFF;
-  }
+  .trap-chip.active { background: #FFFFFF; color: #09090B; border-color: #FFFFFF; }
   .trap-cmd {
     background: #141418;
     border: 1.5px solid #52525B;
@@ -315,10 +279,7 @@ function buildHtml(version) {
     font-weight: 700;
     color: #FFFFFF;
   }
-  .trap-cmd span {
-    color: #F97316;
-    margin-right: 6px;
-  }
+  .trap-cmd span { color: #F97316; margin-right: 6px; }
   .trap-verdict {
     border: 2px dashed #F97316;
     background: #141418;
@@ -327,57 +288,24 @@ function buildHtml(version) {
     flex-direction: column;
     gap: 8px;
   }
-  .verdict-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .verdict-badge {
-    font-family: 'Pixelify Sans', monospace;
-    font-size: 22px;
-    font-weight: 700;
-    color: #F97316;
-  }
-  .verdict-meta {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    color: #D4D4D8;
-    font-variant-numeric: tabular-nums;
-  }
-  .verdict-msg {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13.5px;
-    line-height: 1.4;
-    color: #FFFFFF;
-  }
-  .bench-body {
-    background: #FFFFFF;
-    padding: 16px 20px;
-  }
-  .bench-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .stat-card {
-    border: 2px solid #09090B;
-    padding: 10px 8px;
-    text-align: center;
-    background: #FFFFFF;
-  }
+  .verdict-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .verdict-badge { font-family: 'Pixelify Sans', monospace; font-size: 21px; font-weight: 700; color: #F97316; }
+  .verdict-meta { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #D4D4D8; font-variant-numeric: tabular-nums; }
+  .verdict-msg { font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.4; color: #FFFFFF; }
+  .bench-body { background: #FFFFFF; padding: 16px 20px; }
+  .bench-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .stat-card { border: 2px solid #09090B; padding: 10px 8px; text-align: center; background: #FFFFFF; }
   .stat-val {
     display: block;
-    font-family: 'Pixelify Sans', monospace;
-    font-size: 32px;
-    line-height: 1.02;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 27px;
+    line-height: 1.08;
     font-weight: 700;
+    letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
     color: #09090B;
   }
-  .stat-val.accent {
-    color: #C2410C;
-  }
+  .stat-val.accent { color: #C2410C; }
   .stat-lbl {
     display: block;
     margin-top: 5px;
@@ -400,45 +328,24 @@ function buildHtml(version) {
     color: #52525B;
     flex-shrink: 0;
   }
-  .statusbar-dark {
-    background: #09090B;
-    border-top-color: #3F3F46;
-    color: #D4D4D8;
-  }
+  .statusbar-dark { background: #09090B; border-top-color: #3F3F46; color: #D4D4D8; }
   .resize-hash {
     width: 11px;
     height: 11px;
-    background: linear-gradient(
-      -45deg,
-      #09090B 1px,
-      transparent 1px 3px,
-      #09090B 3px 4px,
-      transparent 4px 6px,
-      #09090B 6px 7px,
-      transparent 7px
-    );
+    background: linear-gradient(-45deg, #09090B 1px, transparent 1px 3px, #09090B 3px 4px, transparent 4px 6px, #09090B 6px 7px, transparent 7px);
   }
   .resize-hash-dark {
-    background: linear-gradient(
-      -45deg,
-      #A1A1AA 1px,
-      transparent 1px 3px,
-      #A1A1AA 3px 4px,
-      transparent 4px 6px,
-      #A1A1AA 6px 7px,
-      transparent 7px
-    );
+    background: linear-gradient(-45deg, #A1A1AA 1px, transparent 1px 3px, #A1A1AA 3px 4px, transparent 4px 6px, #A1A1AA 6px 7px, transparent 7px);
   }
 </style>
 </head>
 <body>
   <div class="canvas">
-    <!-- Left Tall Window: SAN_INIT.CLI -->
     <article class="win win-hero">
       <div class="titlebar">
-        <span class="box"><svg width="10" height="10" viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8" stroke="#09090B" stroke-width="1.5"/><line x1="8" y1="2" x2="2" y2="8" stroke="#09090B" stroke-width="1.5"/></svg></span>
+        <span class="pip"></span>
         <span class="pill">SAN_INIT.CLI</span>
-        <span class="box"><svg width="10" height="10" viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="#09090B" stroke-width="1.5"/></svg></span>
+        <span class="pip"></span>
       </div>
       <div class="hero-body">
         <div>
@@ -457,20 +364,21 @@ function buildHtml(version) {
             <span class="version-tag">v${version} · MIT</span>
           </div>
 
-          <h1>STOP FAKE TESTS BEFORE DISK WRITE.</h1>
-          <p class="subtitle">Mechanical guardrails &amp; 8-agent orchestration for Google Antigravity &amp; OpenCode v2.3.</p>
+          <h1>DEVELOPER FLOW &amp; HARD GUARDRAILS.</h1>
+          <p class="subtitle">Living context sync, Visual HTML/SVG plans, fail-closed Handover PDFs &amp; mechanical hooks for Antigravity &amp; OpenCode v2.3.</p>
+
+          <div class="flow-line">/san_ai init · sync · plan · build · verify · ship · handover</div>
 
           <div class="spec-row">
+            <span class="spec-chip">1 /SAN_AI SKILL (7 VERBS)</span>
+            <span class="spec-chip">4 WORKERS (3 READ-ONLY)</span>
             <span class="spec-chip">3 HOOKS</span>
-            <span class="spec-chip">8 AGENTS (3 READ-ONLY)</span>
-            <span class="spec-chip">17 SKILLS</span>
-            <span class="spec-chip">120K CAP</span>
           </div>
         </div>
 
         <div class="cli-frame">
           <div class="cli-dashed">
-            <code class="cli-cmd"><span class="cli-prompt">$</span>npx @alexsan-dev/san-ai-harness init --opencode</code>
+            <code class="cli-cmd"><span class="cli-prompt">$</span>npx @alexsan-dev/san-ai-harness init --local --all --opencode</code>
           </div>
         </div>
       </div>
@@ -480,24 +388,22 @@ function buildHtml(version) {
       </div>
     </article>
 
-    <!-- Dotted 1-Bit Connector -->
     <div class="connector">
       <span class="conn-node"></span>
       <span class="conn-line"></span>
       <span class="conn-node"></span>
     </div>
 
-    <!-- Top-Right Dark Window: PRE_TOOL_GUARD.MJS -->
     <article class="win win-dark">
       <div class="titlebar titlebar-dark">
-        <span class="box box-dark"><svg width="10" height="10" viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8" stroke="#FFFFFF" stroke-width="1.5"/><line x1="8" y1="2" x2="2" y2="8" stroke="#FFFFFF" stroke-width="1.5"/></svg></span>
+        <span class="pip pip-dark"></span>
         <span class="pill pill-dark">PRE_TOOL_GUARD.MJS</span>
-        <span class="box box-dark"><svg width="10" height="10" viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="#FFFFFF" stroke-width="1.5"/></svg></span>
+        <span class="pip pip-dark"></span>
       </div>
       <div class="trap-body">
         <div class="trap-chips">
           <span class="trap-chip active">--passWithNoTests</span>
-          <span class="trap-chip">|| true</span>
+          <span class="trap-chip">secret leak</span>
           <span class="trap-chip">expect(true)</span>
           <span class="trap-chip">it.skip</span>
         </div>
@@ -505,9 +411,9 @@ function buildHtml(version) {
         <div class="trap-verdict">
           <div class="verdict-top">
             <span class="verdict-badge">DENIED · decision: "deny"</span>
-            <span class="verdict-meta">66.06 ms</span>
+            <span class="verdict-meta">${passLat}</span>
           </div>
-          <p class="verdict-msg">Anti-Testing Theater blocked before disk write.</p>
+          <p class="verdict-msg">Blind Prompt: ALLOWED · Harness: BLOCKED before disk write.</p>
         </div>
       </div>
       <div class="statusbar statusbar-dark">
@@ -516,31 +422,30 @@ function buildHtml(version) {
       </div>
     </article>
 
-    <!-- Bottom-Right Paper Window: BENCH_TIER1.LOG -->
     <article class="win">
       <div class="titlebar">
-        <span class="box"><svg width="10" height="10" viewBox="0 0 10 10"><line x1="2" y1="2" x2="8" y2="8" stroke="#09090B" stroke-width="1.5"/><line x1="8" y1="2" x2="2" y2="8" stroke="#09090B" stroke-width="1.5"/></svg></span>
+        <span class="pip"></span>
         <span class="pill">BENCH_TIER1.LOG</span>
-        <span class="box"><svg width="10" height="10" viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="#09090B" stroke-width="1.5"/></svg></span>
+        <span class="pip"></span>
       </div>
       <div class="bench-body">
         <div class="bench-grid">
           <div class="stat-card">
-            <span class="stat-val accent">11/11</span>
+            <span class="stat-val accent">${bench.blockedWithHarness}/${bench.failureScenarios}</span>
             <span class="stat-lbl">BLOCKED</span>
           </div>
           <div class="stat-card">
-            <span class="stat-val">0/4</span>
+            <span class="stat-val">${bench.falsePositives}/${bench.controlScenarios}</span>
             <span class="stat-lbl">FALSE POS</span>
           </div>
           <div class="stat-card">
-            <span class="stat-val">70.4ms</span>
+            <span class="stat-val">${medianShort}</span>
             <span class="stat-lbl">MEDIAN</span>
           </div>
         </div>
       </div>
       <div class="statusbar">
-        <span>npm run bench · zero /model lock-in</span>
+        <span>npm run bench · Node ${bench.nodeVersion}</span>
         <span class="resize-hash"></span>
       </div>
     </article>
@@ -551,6 +456,7 @@ function buildHtml(version) {
 
 async function main() {
   const pkg = JSON.parse(fs.readFileSync(PKG_PATH, 'utf8'));
+  const bench = JSON.parse(fs.readFileSync(BENCH_PATH, 'utf8'));
   const { chromium } = await loadPlaywright();
   const browser = await chromium.launch({
     headless: true,
@@ -563,7 +469,7 @@ async function main() {
       deviceScaleFactor: 1
     });
 
-    await page.setContent(buildHtml(pkg.version), { waitUntil: 'networkidle' });
+    await page.setContent(buildHtml(pkg.version, bench), { waitUntil: 'networkidle' });
     await page.evaluate(async () => {
       await document.fonts.ready;
     });
@@ -591,6 +497,8 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error('[site:og] Failed:', err.message);
+  console.error('[ERR_OG_BUILD]', err.message);
+  console.error('-> Fix: Run "npx --yes playwright install chromium" and ensure Google Fonts are reachable.');
+  console.error(`-> Docs: ${DOCS_URL}`);
   process.exit(1);
 });

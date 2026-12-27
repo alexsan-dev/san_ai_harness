@@ -97,8 +97,8 @@ if (forced || estimatedTokens >= targetTokens) {
   const estK = Math.round((forced && estimatedTokens === 0 ? targetTokens : estimatedTokens) / 1000);
   const targetK = Math.round(targetTokens / 1000);
   const reminder =
-    `[SAN HARNESS — COMPACTION 120K] Contexte estimé ~${estK}k tokens (>= ${targetK}k). ` +
-    'Exécutez /compact (ou synthétisez l\'état courant) pour préserver la précision et limiter le coût tokens.';
+    `[SAN HARNESS — COMPACTION 120K] Estimated context ~${estK}k tokens (>= ${targetK}k). ` +
+    'Run /compact or summarize current state to preserve precision and limit token cost.';
   console.log(JSON.stringify({
     injectSteps: [{ systemMessage: { systemMessage: reminder } }]
   }, null, 2));

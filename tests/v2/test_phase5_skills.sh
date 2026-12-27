@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# TEST SUITE : PHASE 5 — RUNBOOKS IMPÉRATIFS, LIMITES DE TAILLE & ZÉRO LIEN MORT
+# TEST SUITE : PHASE 5 — UNIFIED /san_ai SKILL, 7 VERBS, LINKS & ZERO DUPLICATES
 # ==============================================================================
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 SRC_SKILLS_DIR="${ROOT_DIR}/src/skills"
-SHARED_SCRIPTS_DIR="${ROOT_DIR}/src/shared/scripts"
 
 PASSED_TESTS=0
 FAILED_TESTS=0
@@ -23,239 +22,85 @@ assert_true() {
     green "$desc"
     PASSED_TESTS=$((PASSED_TESTS + 1))
   else
-    red "ÉCHEC: $desc"
+    red "FAIL: $desc"
     FAILED_TESTS=$((FAILED_TESTS + 1))
   fi
 }
 
 echo "======================================================================"
-echo "  TEST PHASE 5 : RUNBOOKS DES 17 SKILLS, TAILLES, FRONTMATTERS & LIENS"
+echo "  TEST PHASE 5 : UNIFIED /san_ai SKILL, 7 VERBS, LINKS & ZERO DUPLICATES"
 echo "======================================================================"
-echo ""
 
-# Liste exhaustive des 17 skills de SAN AI Harness (sans cartographer/transcriber supprimés en v3.0)
-ALL_SKILLS=(
-  "san_backend_expert"
-  "san_brainstorming"
-  "san_copywriter"
-  "san_designer"
-  "san_design_tokens"
-  "san_devops_expert"
-  "san_doc_keeper"
-  "san_executer"
-  "san_exporter"
-  "san_growth_expert"
-  "san_init"
-  "san_planner"
-  "san_qa_security_expert"
-  "san_searcher"
-  "san_store_legal_expert"
-  "san_subagent_manager"
-  "san_ux_ui_expert"
-)
-
-# ------------------------------------------------------------------------------
-# 1. Vérification de l'existence et de la taille de chaque SKILL.md (<= 130 lignes)
-# ------------------------------------------------------------------------------
-info "1. Vérification de l'existence et de la taille de chaque SKILL.md (<= 130 lignes)"
+ALL_SKILLS=("san_ai")
+ACTUAL_SKILLS=$(find "${SRC_SKILLS_DIR}" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')
+assert_true "Exactly 1 unified skill directory in src/skills/ (${ACTUAL_SKILLS}/1)" '[ "${ACTUAL_SKILLS}" -eq 1 ]'
 
 for skill in "${ALL_SKILLS[@]}"; do
-  skill_file="${SRC_SKILLS_DIR}/${skill}/SKILL.md"
-  
-  assert_true "Fichier existe : src/skills/${skill}/SKILL.md" \
-    '[ -f "'"${skill_file}"'" ]'
-  
-  if [ -f "${skill_file}" ]; then
-    line_count=$(wc -l < "${skill_file}" | tr -d ' ')
-    assert_true "Taille <= 130 lignes pour ${skill} (${line_count} lignes)" \
-      '[ "'"${line_count}"'" -le 130 ]'
+  sf="${SRC_SKILLS_DIR}/${skill}/SKILL.md"
+  assert_true "Exists: src/skills/${skill}/SKILL.md" '[ -f "'"${sf}"'" ]'
+  if [ -f "${sf}" ]; then
+    lc=$(wc -l < "${sf}" | tr -d ' ')
+    assert_true "${skill}/SKILL.md <= 130 lines (${lc})" '[ "'"${lc}"'" -le 130 ]'
+    assert_true "${skill}/SKILL.md valid YAML frontmatter" \
+      '[ "$(head -n 1 "${sf}")" = "---" ] && grep -qE "^name:\s*${skill}\s*$" "${sf}" && grep -qE "^description:\s*.+" "${sf}"'
   fi
 done
 
-# ------------------------------------------------------------------------------
-# 2. Vérification de la validité du Frontmatter YAML et orientation intention
-# ------------------------------------------------------------------------------
-info "2. Vérification des Frontmatters YAML et descriptions d'intention"
-
-for skill in "${ALL_SKILLS[@]}"; do
-  skill_file="${SRC_SKILLS_DIR}/${skill}/SKILL.md"
-  
-  if [ -f "${skill_file}" ]; then
-    # Doit débuter par ---
-    first_line=$(head -n 1 "${skill_file}")
-    assert_true "Frontmatter YAML débute par '---' : ${skill}" \
-      '[ "'"${first_line}"'" = "---" ]'
-
-    # Doit contenir name: san_<skill>
-    assert_true "Nom déclaré dans frontmatter 'name: ${skill}'" \
-      'grep -qE "^name:\s*${skill}\s*$" "'"${skill_file}"'"'
-
-    # Doit contenir description: non vide
-    assert_true "Description non vide présente pour ${skill}" \
-      'grep -qE "^description:\s*.+" "'"${skill_file}"'"'
-
-    # Description doit être orientée déclenchement d'intention
-    assert_true "Description orientée intention/déclenchement pour ${skill}" \
-      'grep -qiE "déclenché|invoqué|responsable|expert|moteur|point d'\''entrée|usine|artisan" "'"${skill_file}"'"'
-  fi
+for verb in init sync plan build verify ship handover; do
+  assert_true "Verb playbook exists: src/skills/san_ai/references/${verb}.md" \
+    '[ -f "${SRC_SKILLS_DIR}/san_ai/references/${verb}.md" ]'
 done
 
-# ------------------------------------------------------------------------------
-# 3. Zéro chemin personnel codé en dur dans src/skills/ et src/shared/scripts/
-# ------------------------------------------------------------------------------
-info "3. Traque des chemins personnels codés en dur (/home/*/PROJECTS, /Users/*)"
+info "Checking obsolete skills and src/shared/ are removed"
+assert_true "src/shared/, skills/, sub-skills/ removed" \
+  '[ ! -d "${ROOT_DIR}/src/shared" ] && [ ! -d "${ROOT_DIR}/skills" ] && [ ! -d "${ROOT_DIR}/sub-skills" ]'
+for old in san_init san_plan san_build san_verify san_ship san_brainstorming san_planner san_executer san_subagent_manager san_qa_security_expert san_backend_expert san_ux_ui_expert san_designer san_design_tokens san_exporter san_devops_expert san_doc_keeper san_store_legal_expert san_searcher san_copywriter san_growth_expert san_cartographer san_transcriber; do
+  assert_true "Obsolete skill ${old} removed" '[ ! -d "${SRC_SKILLS_DIR}/${old}" ]'
+done
 
-assert_true "Zéro chemin personnel codé en dur dans src/skills/ et src/shared/scripts/" \
-  '! grep -rnIE --exclude-dir="__pycache__" "/home/[a-zA-Z0-9._-]+/PROJECTS|/Users/[a-zA-Z0-9._-]+/" "${SRC_SKILLS_DIR}" "${SHARED_SCRIPTS_DIR}" 2>/dev/null'
+info "Checking zero personal paths & zero regional hardcode"
+assert_true "Zero personal paths in src/skills/" \
+  '! grep -rnIE --exclude-dir="__pycache__" "/home/[a-zA-Z0-9._-]+/PROJECTS|/Users/[a-zA-Z0-9._-]+/" "${SRC_SKILLS_DIR}" 2>/dev/null'
+assert_true "Zero regional Congo/MoMo/FCFA/XAF hardcode in src/skills/" \
+  '! grep -rniE --exclude-dir="__pycache__" "\b(MTN MoMo|Airtel Money|Brazzaville|Pointe-Noire|Congo-Brazzaville|FCFA|XAF)\b" "${SRC_SKILLS_DIR}" 2>/dev/null'
 
-# ------------------------------------------------------------------------------
-# 4. Vérification de l'intégrité de tous les liens relatifs (Zéro lien mort)
-# ------------------------------------------------------------------------------
-info "4. Contrôle de l'intégrité de tous les liens relatifs internes dans TOUS les .md de src/skills/ (y compris references/ et templates/)"
-
+info "Checking relative markdown links (0 dead links)"
 TOTAL_LINKS_CHECKED=0
 DEAD_LINKS_COUNT=0
-TOTAL_MD_FILES_CHECKED=0
-
 while IFS= read -r md_file; do
   [ -z "${md_file}" ] && continue
-  rel_file="${md_file#${SRC_SKILLS_DIR}/}"
-
-  # Ignorer les gabarits d'exemple de cartographie contenant des liens relatifs fictifs
-  if [[ "${rel_file}" =~ templates/REPO_MAP_TEMPLATE\.md$ ]]; then
-    continue
-  fi
-
-  TOTAL_MD_FILES_CHECKED=$((TOTAL_MD_FILES_CHECKED + 1))
   file_dir="$(dirname "${md_file}")"
-
-  # Extraction de tous les liens Markdown [texte](cible) hors code spans inline
   links=$(sed -E 's/`[^`]*`//g' "${md_file}" | grep -oE '\[[^]]*\]\(([^)]+)\)' | sed -E 's/\[[^]]*\]\(([^)]+)\)/\1/' || true)
-
   while IFS= read -r link; do
     [ -z "${link}" ] && continue
-    
-    # Ignorer URLs externes, mailto, schémas file:// et ancres locales pures (#)
     if [[ "${link}" =~ ^https?:// ]] || [[ "${link}" =~ ^mailto: ]] || [[ "${link}" =~ ^file:// ]] || [[ "${link}" =~ ^# ]]; then
       continue
     fi
-
-    # Retirer ancre interne éventuelle (#section)
     target_path="${link%%#*}"
     [ -z "${target_path}" ] && continue
-
     TOTAL_LINKS_CHECKED=$((TOTAL_LINKS_CHECKED + 1))
-
-    # Résoudre le chemin relatif par rapport au répertoire du fichier markdown courant
-    resolved_target="${file_dir}/${target_path}"
-
-    if [ -f "${resolved_target}" ] || [ -d "${resolved_target}" ]; then
+    if [ -f "${file_dir}/${target_path}" ] || [ -d "${file_dir}/${target_path}" ]; then
       PASSED_TESTS=$((PASSED_TESTS + 1))
     else
-      red "LIEN MORT dans ${rel_file} -> ${link} (résolu: ${resolved_target})"
+      red "DEAD LINK in ${md_file#${SRC_SKILLS_DIR}/} -> ${link}"
       FAILED_TESTS=$((FAILED_TESTS + 1))
       DEAD_LINKS_COUNT=$((DEAD_LINKS_COUNT + 1))
     fi
   done <<< "${links}"
 done < <(find "${SRC_SKILLS_DIR}" -type f -name "*.md" | sort)
+assert_true "0 dead relative links (${TOTAL_LINKS_CHECKED} checked)" '[ "${DEAD_LINKS_COUNT}" -eq 0 ] && [ "${TOTAL_LINKS_CHECKED}" -gt 0 ]'
 
-assert_true "Tous les liens relatifs pointent vers des fichiers existants (0 lien mort sur ${TOTAL_LINKS_CHECKED} vérifiés dans ${TOTAL_MD_FILES_CHECKED} fichiers .md)" \
-  '[ "${DEAD_LINKS_COUNT}" -eq 0 ] && [ "${TOTAL_LINKS_CHECKED}" -gt 0 ]'
+info "Checking Python workflows --self-test and sync:check"
+SLICE_WF="${SRC_SKILLS_DIR}/san_ai/scripts/autonomous_slice_workflow.py"
+AUDIT_WF="${SRC_SKILLS_DIR}/san_ai/scripts/parallel_audit_workflow.py"
+assert_true "autonomous_slice_workflow.py --self-test passes" \
+  '[ -x "${SLICE_WF}" ] && python3 -m py_compile "${SLICE_WF}" && python3 "${SLICE_WF}" --self-test >/dev/null 2>&1'
+assert_true "parallel_audit_workflow.py --self-test passes" \
+  '[ -x "${AUDIT_WF}" ] && python3 -m py_compile "${AUDIT_WF}" && python3 "${AUDIT_WF}" --self-test >/dev/null 2>&1'
+assert_true "scripts/sync-shared.mjs --check passes (17 single-owner scripts)" \
+  'node "${ROOT_DIR}/scripts/sync-shared.mjs" --check >/dev/null'
 
-# ------------------------------------------------------------------------------
-# 5. Vérification des gabarits spécifiques de Subagents v2.0 (Lot 5C)
-# ------------------------------------------------------------------------------
-info "5. Vérification des clauses spécifiques v2.0 dans les templates san_subagent_manager"
-
-SUBAGENT_TPL="${SRC_SKILLS_DIR}/san_subagent_manager/templates/SUBAGENT_PROMPT_TEMPLATE.md"
-AUDITOR_TPL="${SRC_SKILLS_DIR}/san_subagent_manager/templates/AUDITOR_PROMPT.md"
-
-assert_true "SUBAGENT_PROMPT_TEMPLATE.md intègre la Dialectique Avant Frappe (2 approches viables)" \
-  'grep -qi "Dialectique Avant Frappe" "'"${SUBAGENT_TPL}"'" && grep -qi "2 approches" "'"${SUBAGENT_TPL}"'"'
-
-assert_true "AUDITOR_PROMPT.md intègre la Présomption de Défaut" \
-  'grep -qi "Présomption de Défaut" "'"${AUDITOR_TPL}"'"'
-
-assert_true "AUDITOR_PROMPT.md intègre la tolérance zéro au Testing Theater" \
-  'grep -qi "Testing Theater" "'"${AUDITOR_TPL}"'"'
-
-assert_true "AUDITOR_PROMPT.md impose le verdict binaire LIVRABLE | RETOUR_ATELIER" \
-  'grep -qi "LIVRABLE" "'"${AUDITOR_TPL}"'" && grep -qi "RETOUR_ATELIER" "'"${AUDITOR_TPL}"'"'
-
-# ------------------------------------------------------------------------------
-# 6. Vérification des livrables v3.0 (Workflows Python, déduplication cmp -s,
-#    export_png --url, zéro cartographer/transcriber & wrappers v3.0.0)
-# ------------------------------------------------------------------------------
-info "6. Vérification des livrables v3.0 (Workflows Python, déduplication cmp -s & wrappers)"
-
-SLICE_WF="${SRC_SKILLS_DIR}/san_executer/scripts/autonomous_slice_workflow.py"
-INQ_WF="${SRC_SKILLS_DIR}/san_qa_security_expert/scripts/parallel_inquisition_workflow.py"
-EXP_DESIGNER="${SRC_SKILLS_DIR}/san_designer/scripts/export_png.mjs"
-EXP_EXPORTER="${SRC_SKILLS_DIR}/san_exporter/scripts/export_png.mjs"
-ARC_PLANNER="${SRC_SKILLS_DIR}/san_planner/scripts/archive_roadmap.sh"
-ARC_DOC_KEEPER="${SRC_SKILLS_DIR}/san_doc_keeper/scripts/archive_roadmap.sh"
-SVG_INIT="${SRC_SKILLS_DIR}/san_init/scripts/svg_to_png.mjs"
-SVG_EXPORTER="${SRC_SKILLS_DIR}/san_exporter/scripts/svg_to_png.mjs"
-
-assert_true "autonomous_slice_workflow.py existe et est exécutable" \
-  '[ -x "${SLICE_WF}" ]'
-
-assert_true "autonomous_slice_workflow.py passe python3 -m py_compile et --self-test" \
-  'python3 -m py_compile "${SLICE_WF}" && python3 "${SLICE_WF}" --self-test >/dev/null 2>&1'
-
-assert_true "parallel_inquisition_workflow.py existe et est exécutable" \
-  '[ -x "${INQ_WF}" ]'
-
-assert_true "parallel_inquisition_workflow.py passe python3 -m py_compile et --self-test" \
-  'python3 -m py_compile "${INQ_WF}" && python3 "${INQ_WF}" --self-test >/dev/null 2>&1'
-
-# Strict cmp -s non-divergence sur les 3 paires de scripts partagés
-assert_true "Paire 1 : export_png.mjs passe node --check et est strictement identique (cmp -s) entre san_designer et san_exporter" \
-  'node --check "${EXP_DESIGNER}" && node --check "${EXP_EXPORTER}" && cmp -s "${EXP_DESIGNER}" "${EXP_EXPORTER}"'
-
-assert_true "Paire 2 : archive_roadmap.sh passe bash -n et est strictement identique (cmp -s) entre san_planner et san_doc_keeper" \
-  'bash -n "${ARC_PLANNER}" && bash -n "${ARC_DOC_KEEPER}" && cmp -s "${ARC_PLANNER}" "${ARC_DOC_KEEPER}"'
-
-assert_true "Paire 3 : svg_to_png.mjs passe node --check et est strictement identique (cmp -s) entre san_init et san_exporter" \
-  'node --check "${SVG_INIT}" && node --check "${SVG_EXPORTER}" && cmp -s "${SVG_INIT}" "${SVG_EXPORTER}"'
-
-assert_true "export_png.mjs v2.2 supporte --url, --full-page, --viewports, --audit-dom et loadPlaywright" \
-  'grep -q "viewports" "${EXP_DESIGNER}" && grep -q "audit-dom" "${EXP_DESIGNER}" && grep -q "horizontalOverflow" "${EXP_DESIGNER}" && grep -q "\-\-url" "${EXP_DESIGNER}" && grep -q "full-page" "${EXP_DESIGNER}" && grep -q "loadPlaywright" "${EXP_DESIGNER}"'
-
-assert_true "san_designer/SKILL.md documente Studio Duel UI, --url et 5 États" \
-  'grep -q "Studio Duel" "${SRC_SKILLS_DIR}/san_designer/SKILL.md" && grep -q "\-\-url" "${SRC_SKILLS_DIR}/san_designer/SKILL.md" && grep -q "Stale-While-Revalidate" "${SRC_SKILLS_DIR}/san_designer/SKILL.md"'
-
-assert_true "san_planner/SKILL.md documente Contract-First, Fitness Functions et alignement préalable" \
-  'grep -q "Contract-First" "${SRC_SKILLS_DIR}/san_planner/SKILL.md" && grep -q "Fitness Functions" "${SRC_SKILLS_DIR}/san_planner/SKILL.md" && grep -q "ask_question" "${SRC_SKILLS_DIR}/san_planner/SKILL.md"'
-
-# Contrôle de la suppression complète de san_cartographer & san_transcriber
-assert_true "san_cartographer et san_transcriber sont supprimés de src/skills/" \
-  '[ ! -d "${SRC_SKILLS_DIR}/san_cartographer" ] && [ ! -d "${SRC_SKILLS_DIR}/san_transcriber" ]'
-
-# 7. Zéro duplication racine (skills/ et sub-skills/ supprimés) & synchronisation canonique src/shared/scripts/
-info "7. Contrôle zéro duplication (skills/ & sub-skills/ absents) et scripts canoniques (sync-shared.mjs --check)"
-
-assert_true "Dossiers dupliqués skills/ et sub-skills/ formellement supprimés de la racine" \
-  '[ ! -d "${ROOT_DIR}/skills" ] && [ ! -d "${ROOT_DIR}/sub-skills" ]'
-
-assert_true "scripts/sync-shared.mjs --check valide les 4 scripts partagés (exit 0)" \
-  'node "${ROOT_DIR}/scripts/sync-shared.mjs" --check'
-
-assert_true "Les 4 scripts canoniques de src/shared/scripts/ passent leur vérification syntaxique" \
-  'node --check "${SHARED_SCRIPTS_DIR}/export_png.mjs" && node --check "${SHARED_SCRIPTS_DIR}/svg_to_png.mjs" && bash -n "${SHARED_SCRIPTS_DIR}/archive_roadmap.sh" && bash -n "${SHARED_SCRIPTS_DIR}/verify_tracking_and_seo.sh"'
-
-# ------------------------------------------------------------------------------
-# Bilan Récapitulatif
-# ------------------------------------------------------------------------------
-echo ""
 echo "======================================================================"
-echo "  RÉSULTATS DE LA PHASE 5 : ${PASSED_TESTS} passés, ${FAILED_TESTS} échecs"
+echo "  PHASE 5 SUMMARY: ${PASSED_TESTS} passed, ${FAILED_TESTS} failed"
 echo "======================================================================"
-
-if [ "${FAILED_TESTS}" -eq 0 ]; then
-  green "TOUTES LES ASSERTIONS DE LA PHASE 5 SONT VALIDÉES À 100% !"
-  exit 0
-else
-  red "ÉCHEC : ${FAILED_TESTS} assertion(s) n'ont pas été validées."
-  exit 1
-fi
+[ "${FAILED_TESTS}" -eq 0 ]

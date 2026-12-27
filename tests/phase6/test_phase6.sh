@@ -1,166 +1,89 @@
 #!/usr/bin/env bash
-# Test unitaire et d'intégration automatisé pour la Phase 6
-# Framework Antigravity (san_*)
+# Integration test suite for Phase 6 (v4.0 verification & infra scripts)
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FRAMEWORK_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
-SCAN_PERMISSIONS_SCRIPT="${FRAMEWORK_ROOT}/src/skills/san_store_legal_expert/scripts/scan_app_permissions.sh"
-INFRA_HEALTH_SCRIPT="${FRAMEWORK_ROOT}/src/skills/san_devops_expert/scripts/infra_health_check.sh"
-VERIFY_SEO_SCRIPT="${FRAMEWORK_ROOT}/src/skills/san_growth_expert/scripts/verify_tracking_and_seo.sh"
-QA_GATE_SCRIPT="${FRAMEWORK_ROOT}/src/skills/san_qa_security_expert/scripts/qa_security_gate.sh"
+INFRA_HEALTH_SCRIPT="${FRAMEWORK_ROOT}/src/skills/san_ai/scripts/infra_health_check.sh"
+QA_GATE_SCRIPT="${FRAMEWORK_ROOT}/src/skills/san_ai/scripts/qa_security_gate.sh"
+VERIFY_GATE_SCRIPT="${FRAMEWORK_ROOT}/src/skills/san_ai/scripts/verify_gate.sh"
 
 echo "============================================================"
-echo "TEST SUITE : PHASE 6 (QUALITÉ, DEVOPS, LÉGAL & CROISSANCE)"
+echo "TEST SUITE : PHASE 6 (san_ai verify & ship SCRIPTS)"
 echo "============================================================"
 
 TMP_TEST_DIR="$(mktemp -d /tmp/test_san_phase6_XXXXXX)"
-echo "[+] Environnement de test isolé : ${TMP_TEST_DIR}"
-
 cleanup() {
-  echo "[+] Nettoyage de l'environnement temporaire..."
   rm -rf "${TMP_TEST_DIR}"
 }
 trap cleanup EXIT
-
 cd "${TMP_TEST_DIR}"
 
 # ------------------------------------------------------------------------------
-# TEST 1 : scan_app_permissions.sh sur faux AndroidManifest.xml et package.json
+# TEST 1 : infra_health_check.sh (--local)
 # ------------------------------------------------------------------------------
-echo ""
-echo "--- [1/3] Test de scan_app_permissions.sh ---"
-
-mkdir -p android_app/android/app/src/main
-
-cat << 'EOF' > android_app/android/app/src/main/AndroidManifest.xml
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="pro.alexsan.demo">
-    <uses-permission android:name="android.permission.CAMERA" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.INTERNET" />
-</manifest>
-EOF
-
-cat << 'EOF' > android_app/package.json
-{
-  "name": "demo-app",
-  "dependencies": {
-    "@react-native-firebase/analytics": "^18.5.0",
-    "react-native-onesignal": "^5.0.0",
-    "expo": "^51.0.0"
-  }
-}
-EOF
-
-(cd android_app && bash "${SCAN_PERMISSIONS_SCRIPT}") > test_permissions.log 2>&1
-
-if ! grep -q "CAMERA" test_permissions.log; then
-  echo "[-] ÉCHEC: scan_app_permissions.sh n'a pas détecté la permission CAMERA !"
-  cat test_permissions.log
-  exit 1
-fi
-
-if ! grep -q "LOCATION" test_permissions.log; then
-  echo "[-] ÉCHEC: scan_app_permissions.sh n'a pas détecté la permission LOCATION !"
-  cat test_permissions.log
-  exit 1
-fi
-
-if ! grep -q -i "firebase" test_permissions.log; then
-  echo "[-] ÉCHEC: scan_app_permissions.sh n'a pas détecté le SDK Firebase !"
-  cat test_permissions.log
-  exit 1
-fi
-
-echo "  [OK] Extraction et audit précis des permissions et SDKs tiers validés."
-
-# ------------------------------------------------------------------------------
-# TEST 2 : infra_health_check.sh sur environnement local
-# ------------------------------------------------------------------------------
-echo ""
-echo "--- [2/3] Test de infra_health_check.sh (Mode Local) ---"
-
+echo "--- [1/3] Test infra_health_check.sh (--local) ---"
 set +e
 bash "${INFRA_HEALTH_SCRIPT}" --local > test_infra.log 2>&1
 INFRA_CODE=$?
 set -e
-
-# En mode local, le script audite disque, ports et environnement local sans échec bloquant
 if [[ "${INFRA_CODE}" -ne 0 ]] && ! grep -q "LOCAL" test_infra.log 2>/dev/null; then
-  echo "[-] ÉCHEC: infra_health_check.sh n'a pas fonctionné correctement !"
+  echo "[-] FAIL: infra_health_check.sh failed unexpectedly!"
   cat test_infra.log
   exit 1
 fi
-echo "  [OK] Exécution d'infra_health_check.sh validée (disque, ports, services)."
+echo "  [OK] infra_health_check.sh --local executed cleanly."
 
 # ------------------------------------------------------------------------------
-# TEST 3 : verify_tracking_and_seo.sh sur mock site
+# TEST 2 : qa_security_gate.sh (fail-closed on dirty, pass on clean)
 # ------------------------------------------------------------------------------
-echo ""
-echo "--- [3/3] Test de verify_tracking_and_seo.sh ---"
-
-mkdir -p web_site
-
-cat << 'EOF' > web_site/robots.txt
-User-agent: *
-Allow: /
-Sitemap: https://alexsan.pro/sitemap.xml
+echo "--- [2/3] Test qa_security_gate.sh ---"
+mkdir -p qa_dirty qa_clean
+cat << 'EOF' > qa_dirty/package.json
+{ "name": "qa-dirty", "scripts": { "test": "exit 1" } }
 EOF
-
-cat << 'EOF' > web_site/sitemap.xml
-<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://alexsan.pro/</loc>
-    <lastmod>2026-10-23</lastmod>
-  </url>
-  <url>
-    <loc>https://alexsan.pro/pricing</loc>
-    <lastmod>2026-10-23</lastmod>
-  </url>
-</urlset>
-EOF
-
-cat << 'EOF' > web_site/index.html
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <title>Alexsan Framework — Solutions Digitales</title>
-  <meta name="description" content="Framework d'ingénierie agentique pour développeurs.">
-  <meta property="og:title" content="Alexsan Framework">
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "name": "Alexsan Pro",
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Brazzaville",
-      "addressCountry": "CG"
-    }
-  }
-  </script>
-</head>
-<body>
-  <h1>Alexsan Framework</h1>
-</body>
-</html>
-EOF
-
-(cd web_site && bash "${VERIFY_SEO_SCRIPT}" --local) > test_seo.log 2>&1 || true
-
-if ! grep -q -i "sitemap" test_seo.log && ! grep -q -i "robots" test_seo.log; then
-  echo "[-] ÉCHEC: verify_tracking_and_seo.sh n'a pas analysé robots.txt ou sitemap.xml !"
-  cat test_seo.log
+set +e
+(cd qa_dirty && bash "${QA_GATE_SCRIPT}") > test_qa_dirty.log 2>&1
+QA_DIRTY=$?
+set -e
+if [[ "${QA_DIRTY}" -eq 0 ]]; then
+  echo "[-] FAIL: qa_security_gate.sh should fail when tests fail."
+  cat test_qa_dirty.log
   exit 1
 fi
-echo "  [OK] Validation automatique SEO local, sitemap et balises Schema.org JSON-LD."
 
-echo ""
-echo "============================================================"
-echo "[SUCCESS] TOUS LES TESTS DE LA PHASE 6 ONT PASSÉ AVEC SUCCÈS !"
-echo "============================================================"
+cat << 'EOF' > qa_clean/package.json
+{ "name": "qa-clean", "scripts": { "test": "node -e 'console.log(1+1)'" } }
+EOF
+cat << 'EOF' > qa_clean/index.js
+export const ok = true;
+EOF
+(cd qa_clean && bash "${QA_GATE_SCRIPT}") > test_qa_clean.log 2>&1
+echo "  [OK] qa_security_gate.sh rejects dirty and accepts clean projects."
+
+# ------------------------------------------------------------------------------
+# TEST 3 : verify_gate.sh unified Stage 1 runner
+# ------------------------------------------------------------------------------
+echo "--- [3/3] Test verify_gate.sh ---"
+mkdir -p vg_dirty vg_clean
+cat << 'EOF' > vg_dirty/package.json
+{ "name": "vg-dirty" }
+EOF
+set +e
+(cd vg_dirty && bash "${VERIFY_GATE_SCRIPT}") > test_vg_dirty.log 2>&1
+VG_DIRTY=$?
+set -e
+if [[ "${VG_DIRTY}" -eq 0 ]]; then
+  echo "[-] FAIL: verify_gate.sh must fail-closed when no tests exist."
+  cat test_vg_dirty.log
+  exit 1
+fi
+
+cat << 'EOF' > vg_clean/package.json
+{ "name": "vg-clean", "scripts": { "test": "exit 0" } }
+EOF
+(cd vg_clean && bash "${VERIFY_GATE_SCRIPT}") > test_vg_clean.log 2>&1
+echo "  [OK] verify_gate.sh fail-closed and green paths verified."
+
+echo "[SUCCESS] ALL PHASE 6 TESTS PASSED!"

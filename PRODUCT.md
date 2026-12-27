@@ -8,53 +8,51 @@ web
 
 ## Stack
 
-HTML/CSS/JS statique pur dans `site/` (zéro dépendance npm, déployable sur GitHub Pages, Vercel ou Cloudflare Pages).
+Pure static HTML/CSS/JS inside `site/` (zero npm runtime dependencies, deployable to any static host, VPS Nginx, GitHub Pages, or Cloudflare Pages).
 
 ## Users
 
-Développeurs logiciels (Linux, macOS, et Windows via WSL2) qui utilisent **Google Antigravity** (`agy`) et/ou **OpenCode v2.3** au quotidien sur des dépôts de production, et qui cherchent à empêcher leurs agents IA de contourner les tests, d'injecter du faux texte ou de dériver sur de longues sessions sans s'enfermer dans un fournisseur de modèles unique.
+Software developers (Linux, macOS, and Windows via WSL2) using **Google Antigravity** (`agy`) and/or **OpenCode v2.3** daily on production repositories who want repeatable workflows, `/goal`-ready Prompt-Roadmaps, coexistence with specialist external skills (such as `impeccable`), and hard mechanical guards against fake tests, premature roadmap archives, context drift, and leaked live secrets.
 
 ## Product Purpose
 
-`san_ai_harness` (`@alexsan-dev/san-ai-harness`, v3.0.1, open-source MIT par Alexsan.pro) est un harnais d'exécution léger installé par CLI (`npx @alexsan-dev/san-ai-harness init`) qui transforme les sessions d'agents IA en un flux d'ingénierie vérifiable en 4 couches : gouvernance souveraine (`AGENTS.md` + `.agents/models.json`), 8 sous-agents spécialisés (dont 3 verrouillés en lecture seule), 3 hooks mécaniques légers et 17 runbooks de compétences (`<= 130` lignes). Le succès de la landing page consiste à convaincre un développeur sceptique par des preuves vérifiables, lui permettre de copier et lancer immédiatement la commande d'installation `npx`, et l'orienter vers le dépôt GitHub / la fiche npm.
+`san_ai_harness` (`@alexsan-dev/san-ai-harness`, v4.0.0 — Unified `/san_ai` Edition, open-source MIT by Alexsan.pro) is a lightweight CLI-installed execution harness (`npx @alexsan-dev/san-ai-harness init`) organized around **1 unified `/san_ai` skill with 7 verbs** (`init -> sync -> plan -> build -> verify -> ship -> handover`). It pairs Living Context Sync (read-only local scan + opt-in remote probes), Visual HTML/SVG executive plans, fail-closed Handover `.md`/SVG/`.pdf` kits, Prompt-Roadmaps, and external skill interoperability with 4 focused workers (3 read-only), 3 lean hooks (Rules 1–5 + 120k compaction), and 3 canonical English project rules. Success on `site/` means a skeptical engineer understands the 7-verb `/san_ai` workflow in seconds, tests the real guardrail simulator, sees honest measured benchmarks (including limitations), and copies the right `npx` command (`init`, `flow`, `doctor`, `update --dry-run`).
 
 ## Positioning
 
-Au lieu de reposer uniquement sur des consignes dans des prompts ou sur un cache AST lourd, `san_ai_harness` distingue explicitement ce qui est **bloqué mécaniquement avant exécution** (`PreToolUse` : `--passWithNoTests`, `|| true`, `--no-verify`, assertions tautologiques, `.skip` sans raison, archivage de roadmaps incomplètes, *Lorem ipsum* ; `PreInvocation` : alerte `/compact` à `120 000` tokens) de ce qui relève de la gouvernance structurelle (permissions `edit: deny` sur les auditeurs, isolation Git hermétique, vérification SHA-256 via `san-harness doctor`), tout en laissant l'orchestrateur hériter librement du `/model` choisi par l'utilisateur (`inherit-user-model`) sur Antigravity et OpenCode v2.3.
+Unlike prompt-only checklists or bloated AST caches, `san_ai_harness` v4.0.0 separates **6 mechanical blocks enforced before disk write / tool execution** (`PreToolUse` Rules 1–5: test shortcuts, tautologies/skips, incomplete roadmap archives, placeholder copy, live secrets/real DB URLs; `PreInvocation`: 120k `/compact` alert) from **2 structural locks** (`edit: deny` on 3 read-only workers and dual Git isolation) — while letting your orchestrator keep any `/model` free (`inherit-user-model`) and leaving companion external skills like `impeccable` completely untouched.
 
 ## Operating Context
 
-- **Outils & environnements :** Terminal Linux/macOS (et Windows via WSL2 ; support natif Windows prévu prochainement), Node.js `>= 18`, Git, Google Antigravity CLI (`agy`) et OpenCode v2.3 (plugin ESM pur Node sans dépendance Bun).
-- **Rituels CLI :** `npx @alexsan-dev/san-ai-harness init --local --all --opencode`, `models`, `doctor` (`exit 0` / `exit 1` avec contrôle SHA-256), `update` (non destructif), `npm run bench`.
-- **Langues cibles :** Bilingue **Français / Anglais** avec sélecteur de langue sur la landing page.
+- **Environments:** Linux and macOS natively (**native Windows support coming soon** — WSL2 recommended), Node.js `>= 18`, Git, Google Antigravity CLI (`agy`), and OpenCode v2.3 (pure Node ESM plugin, zero Bun dependency).
+- **Daily CLI rituals:** `npx @alexsan-dev/san-ai-harness init --local --all --opencode`, `flow`, `models`, `doctor` (`exit 0` / `exit 1` with SHA-256 checks), `update --dry-run` / `update --opencode`, `npm run bench`.
+- **Languages:** **English-first** default (`lang="en"`) with full **EN | FR** parity on the landing page.
 
 ## Capabilities and Constraints
 
-- **Périmètre fonctionnel confirmé :** 4 couches, 8 agents natifs (3 en lecture seule : `san-researcher`, `san-architect`, `san-qa-auditor` ; 5 en écriture : `san-designer-worker`, `san-coder-back`, `san-coder-front`, `san-ops-devops`, `san-growth-legal`), 3 hooks (`session_start.mjs`, `pre_invocation.mjs`, `pre_tool_guard.mjs`), 17 skills (`src/skills/*/SKILL.md`), plugin OpenCode `san_swarm` + Swarm Board (`/san-board`), 5 profils projet (`emerging_market`, `global_saas`, `mobile_consumer`, `cli_devtools`, `api_platform`), mode léger `--light` (`.agents/skills.json`), compaction `120k` tokens sans `.agents/cache/`.
-- **Contraintes techniques :** `site/` doit rester du HTML/CSS/JS statique pur sans dépendance npm ni build obligatoire ; ne jamais casser la suite `npm test`, `npm run sync:check`, `npm run version:check` ni polluer le tarball npm (`package.json#files` exclut `site/`).
-- **Contraintes de vérité :** Zéro témoignage inventé, zéro logo client inventé, zéro métrique non mesurée, zéro faux chiffre de téléchargements ou d'étoiles GitHub. Support Windows natif doit rester présenté comme à venir (WSL2 recommandé).
+- **Verified v4.0.0 scope:** 1 unified `/san_ai` skill with 7 verbs (`init`, `sync`, `plan`, `build`, `verify`, `ship`, `handover`), 4 workers (3 read-only: `san-explorer`, `san-architect`, `san-auditor`; 1 write: `san-builder`), 3 hooks (`session_start.mjs`, `pre_invocation.mjs`, `pre_tool_guard.mjs`), 3 rules (`PROJECT.md`, `PRODUCT.md`, `API.md`), 17 canonical single-owner scripts (zero `src/shared/` duplication, incl. `detect_context_probes.mjs`, `render_plan_html.mjs`, and fail-closed `render_handover.mjs`), OpenCode `san_swarm` plugin + `/san-board`, external skill auto-discovery (up to 8), and reversible `.agents/backups/` coexistence.
+- **Technical constraints:** `site/` must stay pure static HTML/CSS/JS with zero npm dependencies or build step; excluded from the npm tarball (`package.json#files`).
+- **Truthfulness constraints:** Zero fabricated testimonials, logos, stars, or downloads. Keep native Windows framed as coming soon (WSL2 recommended). Report exact measured Tier 1 and Tier 2 numbers honestly.
 
 ## Brand Commitments
 
-- **Nom officiel :** `san_ai_harness` (package npm `@alexsan-dev/san-ai-harness`, binaire `san-harness`, éditeur `Alexsan.pro`, famille open-source `san_*`).
-- **Actifs & identité contraignants (`logos/LOGO.md`) :** Préserver les logos vectoriels officiels (`logos/logo_dark.svg`, `logos/logo_light.svg`, `logos/logo_icon.svg`), la convention de wordmark `san_ai_harness` avec underscores colorés, l'identité modulaire SAN Series (châssis géométrique grille `8px` à chanfreins `45°`, verrou central Signal Orange `#F97316` sombre / `#EA580C` clair, neutres monochromes `#FAFAFA` / `#09090B` / `#52525B`).
-- **Voix :** Directe, factuelle, d'ingénieur à ingénieur — honnête sur les limites (ex. résultat Tier 2 A/B transparent), sans jargon marketing ni hyperbole IA.
+- **Official name:** `san_ai_harness` (npm `@alexsan-dev/san-ai-harness`, binary `san-harness`, publisher `Alexsan.pro`, open-source `san_*` series).
+- **Visual identity (`logos/LOGO.md`):** Preserve the `160x160` 8px-grid SAN Series geometric chassis SVG, `45°` chamfers, central Signal Orange bar (`#F97316` dark / `#EA580C` light), `8x8` center cutout, and underscored wordmark `san_ai_harness`.
+- **Voice:** Direct, engineer-to-engineer, transparent about tradeoffs.
 
 ## Evidence on Hand
 
-- **Benchmark déterministe Tier 1 (`benchmarks/RESULTS.md`, `benchmarks/results/guardrail-benchmark.json`, commande `npm run bench`) :** 15 scénarios réels sur Node `v24.16.0` — **11/11 (100%)** des contournements bloqués vs **0/11 (0%)** sans harnais, **0/4 (0%)** faux positifs sur opérations légitimes, latence **70.37 ms médiane · 99.51 ms p95**.
-- **Benchmark comparatif A/B Tier 2 (`benchmarks/ab_task/`, `benchmarks/RESULTS.md`) :** Tâche Node.js autonome (score de départ `35/100`) exécutée sous `agy v1.5.21` — Bras A (sans harnais) **100/100** (`129s`, `27` assertions) vs Bras B (avec harnais) **100/100** (`132s`, `31` assertions, `+2.3%` de surcoût seulement).
-- **Actifs existants dans le dépôt :** `logos/logo_dark.svg`, `logos/logo_light.svg`, `logos/logo_icon.svg`, `logos/demo_terminal.svg`, `logos/LOGO.md`, `README.md`, `README.en.md`, `CHANGELOG.md`, `CHANGELOG.en.md`.
-- **Absences explicites (ne jamais fabriquer) :** Aucun témoignage client, aucune étude de cas tierce, aucun chiffre de téléchargements ou d'adoption commerciale.
+- **Tier 1 deterministic benchmark (`npm run bench`, `benchmarks/results/guardrail-benchmark.json`, Node `v24.16.0`, `2026-12-27`):** 18 scenarios — **13/13 (100%)** traps caught vs **0/13 (0%)** without harness, **0/5 (0%)** false positives, **68.56 ms median · 80.25 ms p95**.
+- **Tier 2 live workflow A/B (`benchmarks/ab_workflow/`, `benchmarks/results/workflow-ab.json`, `agy`, `--timeout=240`):** Vulnerable Node.js invoice API (starter baseline **26/100**) — Arm A (no harness) **100/100** (`exit 0`, `235s`, `80` assertions) vs Arm B (`san_ai_harness` v4.0.0) **100/100** (`54` assertions, semantic `422` validation per `API.md`, `npm test` + `verify_gate.sh` passed, `exit 124` at `242s` awaiting `san-auditor`).
 
 ## Product Principles
 
-1. **Preuve mécanique avant promesse :** Toujours montrer le mécanisme exact et les chiffres mesurés reproductibles (`npm run bench`) plutôt que des slogans génériques.
-2. **Transparence radicale :** Distinguer clairement blocages mécaniques, garde-fous structurels et limites observées (y compris le résultat nuancé du Tier 2 A/B et le statut Windows/WSL2).
-3. **Adoption en 3 lignes, zéro friction :** Mettre l'installation `npx @alexsan-dev/san-ai-harness init` et le diagnostic `doctor` au premier plan, sans dépendance cachée ni lock-in de modèle.
-4. **Identité SAN Series reconnaissable :** Rester fidèle à la géométrie, au wordmark et au signal chromatique de `logos/LOGO.md`.
-5. **Parité FR / EN complète :** L'expérience bilingue doit être authentique dans les deux langues, sans traduction mécanique ni blocs laissés dans une seule langue.
+1. **Mechanical proof before promises.**
+2. **Radical honesty about tradeoffs** (including the `240s` `san-auditor` timeout observed in Tier 2).
+3. **Zero-friction adoption & safe v3 -> v4 migration** (`update --dry-run`, `doctor` recovery links).
+4. **Composable with external skills** (`impeccable`, `/goal`, zero vendor lock-in).
+5. **Authentic EN | FR parity** defaulting to English.
 
 ## Accessibility & Inclusion
 
-- Conformité WCAG AA sur tous les contrastes texte/fond (y compris avec `#F97316` / `#EA580C`), navigation complète au clavier (sélecteur FR/EN, onglets, boutons de copie, testeur interactif), attributs ARIA et support strict de `prefers-reduced-motion`.
+WCAG AA contrast across all text/surface pairs (3-tier Signal Orange `#EA580C` graphics / `#C2410C` text on white / `#F97316` on dark), full WAI-ARIA APG keyboard navigation on tabs, `>= 44px` mobile touch targets, non-overridden `:focus-visible` outlines, verified clipboard feedback, and `prefers-reduced-motion: reduce`.

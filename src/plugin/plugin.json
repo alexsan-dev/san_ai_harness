@@ -1,8 +1,8 @@
 {
   "name": "san-ai-harness",
   "displayName": "SAN AI Harness",
-  "version": "3.0.2",
-  "description": "Dual-Harness AI Orchestration Engine (Google Antigravity + OpenCode V2) — Adaptive Swarm, san_swarm Board plugin, 8 workers, 17 skills, 3 lean hooks and 120k context compaction.",
+  "version": "4.0.0",
+  "description": "Unified /san_ai Developer Flow Harness for Google Antigravity & OpenCode V2.3 — 7-verb skill (init/sync/plan/build/verify/ship/handover), Visual HTML/SVG Plans, Handover PDF, 4 Workers (3 read-only) & 3 Mechanical Hooks.",
   "author": {
     "name": "Alexsan.pro",
     "url": "https://github.com/alexsan-dev/san_ai_harness"
@@ -14,8 +14,8 @@
   },
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "Initier et cadrer un nouveau projet avec san_init",
-    "Créer une roadmap d'ingénierie avec san_planner",
-    "Concevoir une interface avec la boucle visuelle san_designer"
+    "Bootstrap repo rules, detect tests & external skills with /san_ai init",
+    "Build a Prompt-Roadmap and visual HTML/SVG plan with /san_ai plan",
+    "Run fail-closed verification or generate a handover bundle with /san_ai verify"
   ]
 }

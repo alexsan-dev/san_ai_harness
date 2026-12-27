@@ -79,8 +79,8 @@ fi
 if ! grep -q "opencode context (generated)" "${PROJECT_DIR}/AGENTS.md"; then
   fail "AGENTS.md ne contient pas le marqueur de génération !"
 fi
-if ! grep -q "san_planner" "${PROJECT_DIR}/AGENTS.md"; then
-  fail "AGENTS.md ne référence pas la compétence san_planner !"
+if ! grep -q "san_ai" "${PROJECT_DIR}/AGENTS.md"; then
+  fail "AGENTS.md ne référence pas la compétence san_ai !"
 fi
 pass "AGENTS.md généré avec le marqueur et la liste des compétences."
 
@@ -133,7 +133,7 @@ node "${CLI_BIN}" update --dir="${PROJECT_DIR}" > "${TMP_BASE}/update.log" 2>&1 
   cat "${TMP_BASE}/update.log" >&2
   fail "La commande update a échoué."
 }
-if ! grep -q "Détecté" "${TMP_BASE}/update.log"; then
+if ! grep -q "Detected" "${TMP_BASE}/update.log"; then
   fail "La commande update n'a pas détecté le déploiement .agents/."
 fi
 pass "Commande update exécutée et déploiement détecté."

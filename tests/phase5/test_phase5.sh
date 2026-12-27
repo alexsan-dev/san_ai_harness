@@ -6,9 +6,9 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FRAMEWORK_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
-FRONT_GATE_SCRIPT="${FRAMEWORK_ROOT}/src/skills/san_ux_ui_expert/scripts/front_quality_gate.sh"
-BACKEND_GATE_SCRIPT="${FRAMEWORK_ROOT}/src/skills/san_backend_expert/scripts/backend_quality_gate.sh"
-E2E_GATE_SCRIPT="${FRAMEWORK_ROOT}/src/skills/san_executer/scripts/e2e_verification_gate.sh"
+FRONT_GATE_SCRIPT="${FRAMEWORK_ROOT}/src/skills/san_ai/scripts/front_quality_gate.sh"
+BACKEND_GATE_SCRIPT="${FRAMEWORK_ROOT}/src/skills/san_ai/scripts/backend_quality_gate.sh"
+E2E_GATE_SCRIPT="${FRAMEWORK_ROOT}/src/skills/san_ai/scripts/e2e_verification_gate.sh"
 
 echo "============================================================"
 echo "TEST SUITE : PHASE 5 (PÔLE CONCEPTION VISUELLE & FULL-STACK)"

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-11T19:46:37Z",
+  "generatedAt": "2026-12-27T00:01:10Z",
   "title": "Design System: san_ai_harness",
   "seededFrom": {
     "world": "medium-native-one-bit-desktop",
@@ -69,9 +69,9 @@
           "oklch(95% 0 90)"
         ]
       },
-      "snow": {
+      "surface-subtle": {
         "role": "neutral",
-        "displayName": "Pure Snow",
+        "displayName": "Subtle Surface",
         "canonical": "#FAFAFA",
         "tonalRamp": [
           "oklch(15% 0 90)",
@@ -193,56 +193,57 @@
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Hero h1 headline inside SAN_INIT.CLI (max-width 19ch, balanced wrap; scales down at <= 760px)."
+        "purpose": "Hero h1 headline inside SAN_INIT.CLI (max-width 20ch, balanced wrap; scales to clamp(1.5rem, 6.2vw, 2rem) at <= 760px)."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Section window h2 titles and primary BENCH_TIER1.LOG metric readouts."
+        "purpose": "Section window h2 titles and BENCH_TIER1.LOG hero metric values."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Brand wordmark lockups, 4-layer explorer subheadings, and live PRE_TOOL_GUARD.MJS verdict badges."
+        "purpose": "Brand lockup wordmarks, DEVELOPER_FLOW.SYS and ARCHITECTURE_LAYERS.SYS subheadings, and PRE_TOOL_GUARD.MJS verdict badges."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Engineering descriptions, lead paragraphs, callouts, and doctor checklists (60ch–65ch measure)."
-      },
-      "label": {
-        "displayName": "Label",
-        "purpose": "Window titlebar pills, primary 1-bit CTA, language toggle, folder tabs, and PASS 6/6 badge in Pixelify Sans."
+        "purpose": "Engineering descriptions, hero lead (max-width 60ch), section intros (max-width 68ch), guardrail details, and doctor checklists."
       },
       "mono": {
-        "displayName": "Mono Telemetry",
-        "purpose": "Menu bar navigation, CLI commands, inputs, status bars, and tabular-nums benchmark tables in JetBrains Mono."
+        "displayName": "Mono Control & Telemetry",
+        "purpose": "Menu bar nav, titlebar pills, compact buttons, mode toggles, flow/folder tabs, preset chips, CLI commands, status bars, badges, and tabular-nums benchmark tables in JetBrains Mono."
       }
     },
     "shadows": [
       {
         "name": "dither-offset",
         "value": "inset: 6px -8px -8px 6px; background-image: conic-gradient(#09090B 90deg, transparent 90deg 180deg, #09090B 180deg 270deg, transparent 270deg); background-size: 2px 2px;",
-        "purpose": "Zero-blur 1-bit checkerboard offset shadow beneath every .win window container."
+        "purpose": "Zero-blur 1-bit checkerboard offset shadow beneath every .win window container (5px offset on <= 760px)."
       },
       {
-        "name": "checkbox-inset",
-        "value": "inset 0 0 0 2px #FFFFFF",
-        "purpose": "Crisp inner paper frame separating the checked #09090B checkbox shell from its centered #F97316 square dot."
+        "name": "btn-primary-inset",
+        "value": "inset 0 0 0 2px #09090B, inset 0 0 0 3px #FFFFFF",
+        "purpose": "Crisp double-border detail inside .btn-primary-1bit (shifts outer band to #C2410C on hover/copied) without clobbering :focus-visible."
+      },
+      {
+        "name": "active-tab-inset",
+        "value": "inset 0 0 0 2px #09090B, inset 0 0 0 4px #F97316",
+        "purpose": "Signal Orange inner lock frame on .mode-btn.is-active, .flow-tab.is-active, and .folder-tab.is-active preserving :focus-visible."
       }
     ],
     "motion": [
       {
         "name": "ants-run",
-        "value": "antsRun 0.9s steps(4) infinite",
-        "purpose": "Stepped 1-bit marching-ants animation cycling the #EA580C dashed border around .cmd-inner."
+        "value": "antsRun 0.9s steps(4) infinite (hover/focus-within only)",
+        "purpose": "Stepped 1-bit marching-ants animation cycling the #EA580C dashed border on .cmd-marquee:hover .cmd-inner and .cmd-marquee:focus-within .cmd-inner."
       },
       {
-        "name": "desk-icon-lift",
+        "name": "drawer-caret-rotate",
         "value": "transform 140ms ease-out",
-        "purpose": "Subtle 1px up-left nudge on desktop shortcut SVG icons during hover."
+        "purpose": "Rotates .drawer-caret 90deg when a <details> disclosure drawer opens."
       },
       {
         "name": "reduced-motion",
-        "value": "@media (prefers-reduced-motion: reduce) { scroll-behavior: auto; animation: none; transition: none; }",
-        "purpose": "Halts marching-ants animation, icon hover transforms, and smooth scrolling when reduced motion is requested."
+        "value": "@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } animation: none; transition: none; }",
+        "purpose": "Disables smooth scrolling, freezes antsRun, and removes drawer caret transitions when reduced motion is requested."
       }
     ],
     "breakpoints": [
@@ -261,134 +262,131 @@
       "name": "Primary Action Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Primary 1-bit CLI copy button with inner inset paper rule and Signal Burnt Deep hover/copied state.",
-      "html": "<button type=\"button\" class=\"ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><rect x=\"2\" y=\"5\" width=\"9\" height=\"9\" stroke=\"currentColor\" stroke-width=\"1.8\"/><path d=\"M5 5V2H14V11H11\" stroke=\"currentColor\" stroke-width=\"1.8\"/></svg><span>COPIER NPX</span></button>",
-      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; background: var(--ink, #09090B); color: var(--paper, #FFFFFF); border: 2px solid var(--ink, #09090B); outline: 1px solid var(--paper, #FFFFFF); outline-offset: -4px; font-family: var(--font-display, 'Pixelify Sans', monospace); font-size: 0.875rem; font-weight: 700; padding: 11px 18px; border-radius: 0; cursor: pointer; } .ds-btn-primary:hover, .ds-btn-primary:active { background: var(--accent-text-on-white, #C2410C); border-color: var(--ink, #09090B); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent, #EA580C); outline-offset: 2px; }"
+      "description": "Primary 1-bit CLI copy button with box-shadow inset paper rule preserving :focus-visible and Signal Burnt Deep hover/copied state.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><rect x=\"2\" y=\"5\" width=\"9\" height=\"9\" stroke=\"currentColor\" stroke-width=\"1.8\"/><path d=\"M5 5V2H14V11H11\" stroke=\"currentColor\" stroke-width=\"1.8\"/></svg><span>COPY NPX</span></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; background: var(--ink, #09090B); color: var(--paper, #FFFFFF); border: 2px solid var(--ink, #09090B); box-shadow: inset 0 0 0 2px var(--ink, #09090B), inset 0 0 0 3px var(--paper, #FFFFFF); font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace); font-size: 0.8125rem; font-weight: 700; padding: 11px 18px; border-radius: 0; cursor: pointer; } .ds-btn-primary:hover, .ds-btn-primary:active { background: var(--accent-text-on-white, #C2410C); border-color: var(--ink, #09090B); box-shadow: inset 0 0 0 2px var(--accent-text-on-white, #C2410C), inset 0 0 0 3px var(--paper, #FFFFFF); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent, #EA580C); outline-offset: 2px; }"
     },
     {
-      "name": "Secondary Action Button",
+      "name": "Install Mode Toggle",
       "kind": "button",
-      "refersTo": "button-secondary",
-      "description": "Outlined secondary action link/button that inverts from paper/ink to ink/paper on hover.",
-      "html": "<a href=\"#install\" class=\"ds-btn-secondary\">AUDIT DOCTOR (6/6)</a>",
-      "css": ".ds-btn-secondary { display: inline-block; border: 2px solid var(--ink, #09090B); background: var(--paper, #FFFFFF); color: var(--ink, #09090B); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.8125rem; font-weight: 700; padding: 7px 12px; border-radius: 0; text-decoration: none; cursor: pointer; } .ds-btn-secondary:hover, .ds-btn-secondary:active { background: var(--ink, #09090B); color: var(--paper, #FFFFFF); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--accent, #EA580C); outline-offset: 2px; }"
+      "refersTo": "button-mode",
+      "description": "Segmented JetBrains Mono install mode selector using box-shadow inset Signal Orange active border so :focus-visible stays visible.",
+      "html": "<div class=\"ds-mode-strip\" role=\"group\" aria-label=\"CLI install mode\"><button type=\"button\" class=\"ds-mode-btn is-active\" aria-pressed=\"true\">Full (--opencode)</button><button type=\"button\" class=\"ds-mode-btn\" aria-pressed=\"false\">Light (--light)</button><button type=\"button\" class=\"ds-mode-btn\" aria-pressed=\"false\">Global (--global)</button></div>",
+      "css": ".ds-mode-strip { display: flex; flex-wrap: wrap; gap: 8px; } .ds-mode-btn { border: 2px solid var(--ink, #09090B); background: var(--paper, #FFFFFF); color: var(--ink, #09090B); font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace); font-size: 0.78rem; font-weight: 700; padding: 7px 12px; border-radius: 0; cursor: pointer; } .ds-mode-btn:hover { background: var(--surface-subtle, #FAFAFA); } .ds-mode-btn.is-active { background: var(--ink, #09090B); color: var(--paper, #FFFFFF); box-shadow: inset 0 0 0 2px var(--ink, #09090B), inset 0 0 0 4px var(--accent-dark-surface, #F97316); } .ds-mode-btn:focus-visible { outline: 2px solid var(--accent, #EA580C); outline-offset: 2px; }"
     },
     {
       "name": "Inverted Trap Probe Button",
       "kind": "button",
       "refersTo": "button-dark-eval",
-      "description": "High-contrast button inside the dark PRE_TOOL_GUARD.MJS simulator that illuminates in Signal Orange on hover.",
-      "html": "<div class=\"ds-dark-stage\"><button type=\"button\" class=\"ds-trap-eval-btn\">SONDER</button></div>",
-      "css": ".ds-dark-stage { display: inline-flex; padding: 8px; background: var(--ink, #09090B); } .ds-trap-eval-btn { background: var(--paper, #FFFFFF); color: var(--ink, #09090B); border: 2px solid var(--paper, #FFFFFF); font-family: var(--font-display, 'Pixelify Sans', monospace); font-size: 0.75rem; font-weight: 700; padding: 8px 12px; border-radius: 0; cursor: pointer; } .ds-trap-eval-btn:hover, .ds-trap-eval-btn:active { background: var(--accent-dark-surface, #F97316); border-color: var(--accent-dark-surface, #F97316); color: var(--ink, #09090B); } .ds-trap-eval-btn:focus-visible { outline: 2px solid var(--accent, #EA580C); outline-offset: 2px; }"
-    },
-    {
-      "name": "1-Bit CLI Flag Checkbox",
-      "kind": "input",
-      "refersTo": "input-flag-check",
-      "description": "Square 16px toggle box displaying an inset paper border and centered 6x6px Signal Orange indicator when checked.",
-      "html": "<label class=\"ds-flag-check\"><input type=\"checkbox\" checked/><span class=\"ds-check-box\" aria-hidden=\"true\"></span><span><code>--opencode</code> <small>Plugin v2.3 &amp; Swarm Board</small></span></label>",
-      "css": ".ds-flag-check { position: relative; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.8125rem; color: var(--ink, #09090B); } .ds-flag-check input { position: absolute; opacity: 0; width: 1px; height: 1px; } .ds-check-box { width: 16px; height: 16px; border: 2px solid var(--ink, #09090B); background: var(--paper, #FFFFFF); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; } .ds-flag-check input:checked + .ds-check-box { background: var(--ink, #09090B); box-shadow: inset 0 0 0 2px var(--paper, #FFFFFF); } .ds-flag-check input:checked + .ds-check-box::after { content: \"\"; width: 6px; height: 6px; background: var(--accent-dark-surface, #F97316); } .ds-flag-check input:focus-visible + .ds-check-box { outline: 2px solid var(--accent, #EA580C); outline-offset: 2px; } .ds-flag-check small { color: var(--ink-muted, #52525B); font-family: var(--font-body, 'Public Sans', sans-serif); font-size: 0.8125rem; }"
+      "description": "High-contrast JetBrains Mono probe action inside PRE_TOOL_GUARD.MJS that switches to Signal Orange on hover.",
+      "html": "<div class=\"ds-dark-stage\"><button type=\"button\" class=\"ds-trap-eval-btn\">PROBE</button></div>",
+      "css": ".ds-dark-stage { display: inline-flex; padding: 8px; background: var(--ink, #09090B); } .ds-trap-eval-btn { background: var(--paper, #FFFFFF); color: var(--ink, #09090B); border: 2px solid var(--paper, #FFFFFF); font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace); font-size: 0.75rem; font-weight: 700; padding: 8px 12px; border-radius: 0; cursor: pointer; } .ds-trap-eval-btn:hover, .ds-trap-eval-btn:active { background: var(--accent-dark-surface, #F97316); border-color: var(--accent-dark-surface, #F97316); color: var(--ink, #09090B); } .ds-trap-eval-btn:focus-visible { outline: 2px solid var(--accent, #EA580C); outline-offset: 2px; }"
     },
     {
       "name": "Trap Probe Command Input",
       "kind": "input",
       "refersTo": "input-trap-command",
-      "description": "Recessed #141418 monospace probe field inside dark simulator windows with Signal Orange focus border and caret.",
-      "html": "<div class=\"ds-input-wrap\"><input type=\"text\" class=\"ds-trap-input\" value=\"npx jest --passWithNoTests\" aria-label=\"Command probe\"/></div>",
-      "css": ".ds-input-wrap { background: var(--ink, #09090B); padding: 10px; } .ds-trap-input { width: 100%; background: #141418; color: var(--paper, #FFFFFF); caret-color: var(--accent-dark-surface, #F97316); border: 1.5px solid var(--ink-muted, #52525B); padding: 8px 10px; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.875rem; border-radius: 0; } .ds-trap-input:focus { border-color: var(--accent-dark-surface, #F97316); outline: none; } .ds-trap-input:focus-visible { outline: 2px solid var(--accent, #EA580C); outline-offset: 2px; }"
+      "description": "Recessed #141418 monospace command field inside dark simulator windows with Signal Orange focus border and caret.",
+      "html": "<div class=\"ds-input-wrap\"><input type=\"text\" class=\"ds-trap-input\" value=\"npx jest --passWithNoTests\" aria-label=\"CLI command probe\"/></div>",
+      "css": ".ds-input-wrap { background: var(--ink, #09090B); padding: 10px; } .ds-trap-input { width: 100%; background: var(--well-dark, #141418); color: var(--paper, #FFFFFF); caret-color: var(--accent-dark-surface, #F97316); border: 1.5px solid var(--ink-muted, #52525B); padding: 8px 10px; font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace); font-size: 0.85rem; border-radius: 0; } .ds-trap-input:focus { border-color: var(--accent-dark-surface, #F97316); } .ds-trap-input:focus-visible { outline: 2px solid var(--accent, #EA580C); outline-offset: 2px; }"
     },
     {
       "name": "1-Bit System Menu Bar",
       "kind": "nav",
       "refersTo": "nav-menubar",
-      "description": "Sticky 44px top system bar carrying the inline SAN mark, monospace nav links, version badge, and FR/EN toggle.",
-      "html": "<header class=\"ds-menubar\"><a class=\"ds-menubar-brand\" href=\"#top\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 160 160\" fill=\"none\" aria-hidden=\"true\"><path d=\"M24 16H108V40H40V92H16V24L24 16Z\" fill=\"#09090B\"/><path d=\"M120 68H144V136L136 144H52V120H120V68Z\" fill=\"#09090B\"/><path d=\"M120 16H136L144 24V56H120V16Z\" fill=\"#A1A1AA\"/><path d=\"M16 104H40V144H24L16 136V104Z\" fill=\"#A1A1AA\"/><path d=\"M52 68H108L112 72V88L108 92H52L48 88V72L52 68Z\" fill=\"#EA580C\"/><rect x=\"76\" y=\"76\" width=\"8\" height=\"8\" fill=\"#FFFFFF\"/></svg><span class=\"ds-wordmark\">san<span class=\"ds-accent-us\">_</span>ai<span class=\"ds-accent-us\">_</span>harness</span></a><nav class=\"ds-menubar-nav\"><a href=\"#guardrails\">Garde-fous</a><a href=\"#benchmarks\">Benchmarks</a></nav><div class=\"ds-menubar-right\"><span class=\"ds-version-chip\">v3.0.1</span><div class=\"ds-lang-switch\"><button type=\"button\" class=\"ds-lang-btn is-active\">FR</button><button type=\"button\" class=\"ds-lang-btn\">EN</button></div></div></header>",
-      "css": ".ds-menubar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: 6px 20px; background: var(--paper, #FFFFFF); color: var(--ink, #09090B); border-bottom: 2px solid var(--ink, #09090B); } .ds-menubar-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; } .ds-wordmark { font-family: var(--font-display, 'Pixelify Sans', monospace); font-size: 1rem; font-weight: 700; letter-spacing: -0.02em; } .ds-accent-us { color: var(--accent-text-on-white, #C2410C); } .ds-menubar-nav { display: flex; gap: 14px; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.8125rem; font-weight: 700; } .ds-menubar-nav a { color: inherit; text-decoration: none; padding: 4px 8px; } .ds-menubar-nav a:hover { background: var(--ink, #09090B); color: var(--paper, #FFFFFF); } .ds-menubar-nav a:focus-visible, .ds-lang-btn:focus-visible { outline: 2px solid var(--accent, #EA580C); outline-offset: 2px; } .ds-menubar-right { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.8125rem; } .ds-version-chip { font-weight: 700; color: var(--accent-text-on-white, #C2410C); border: 1px solid var(--ink, #09090B); padding: 2px 7px; background: var(--paper, #FFFFFF); } .ds-lang-switch { display: inline-flex; border: 2px solid var(--ink, #09090B); } .ds-lang-btn { background: var(--paper, #FFFFFF); color: var(--ink, #09090B); border: none; font-family: var(--font-display, 'Pixelify Sans', monospace); font-size: 0.75rem; font-weight: 700; padding: 4px 9px; cursor: pointer; } .ds-lang-btn:hover { background: var(--border-light, #D4D4D8); } .ds-lang-btn.is-active { background: var(--ink, #09090B); color: var(--paper, #FFFFFF); }"
+      "description": "Sticky 48px top system bar carrying the inline SAN mark, JetBrains Mono nav links with scroll-spy inversion, v4.0.0 badge, and EN/FR switch.",
+      "html": "<header class=\"ds-menubar\"><a class=\"ds-menubar-brand\" href=\"#top\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 160 160\" fill=\"none\" aria-hidden=\"true\"><path d=\"M24 16H108V40H40V92H16V24L24 16Z\" fill=\"#09090B\"/><path d=\"M120 68H144V136L136 144H52V120H120V68Z\" fill=\"#09090B\"/><path d=\"M120 16H136L144 24V56H120V16Z\" fill=\"#A1A1AA\"/><path d=\"M16 104H40V144H24L16 136V104Z\" fill=\"#A1A1AA\"/><path d=\"M52 68H108L112 72V88L108 92H52L48 88V72L52 68Z\" fill=\"#EA580C\"/><rect x=\"76\" y=\"76\" width=\"8\" height=\"8\" fill=\"#FFFFFF\"/></svg><span class=\"ds-wordmark\">san<span class=\"ds-accent-us\">_</span>ai<span class=\"ds-accent-us\">_</span>harness</span></a><nav class=\"ds-menubar-nav\"><a href=\"#flow\" aria-current=\"location\">Flow</a><a href=\"#proof\">Proof</a><a href=\"#architecture\">Layers</a><a href=\"#install\">CLI &amp; Doctor</a></nav><div class=\"ds-menubar-right\"><span class=\"ds-version-chip\">v4.0.0</span><div class=\"ds-lang-switch\"><button type=\"button\" class=\"ds-lang-btn is-active\" aria-pressed=\"true\">EN</button><button type=\"button\" class=\"ds-lang-btn\" aria-pressed=\"false\">FR</button></div></div></header>",
+      "css": ".ds-menubar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding: 6px 20px; background: var(--paper, #FFFFFF); color: var(--ink, #09090B); border-bottom: 2px solid var(--ink, #09090B); } .ds-menubar-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; } .ds-wordmark { font-family: var(--font-display, 'Pixelify Sans', monospace); font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; } .ds-accent-us { color: var(--accent-text-on-white, #C2410C); } .ds-menubar-nav { display: flex; align-items: center; gap: 14px; font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace); font-size: 0.8125rem; font-weight: 700; } .ds-menubar-nav a { color: inherit; text-decoration: none; padding: 5px 9px; border: 1px solid transparent; } .ds-menubar-nav a:hover, .ds-menubar-nav a[aria-current=\"location\"] { background: var(--ink, #09090B); color: var(--paper, #FFFFFF); } .ds-menubar-right { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace); font-size: 0.8125rem; } .ds-version-chip { font-weight: 700; color: var(--accent-text-on-white, #C2410C); border: 1.5px solid var(--ink, #09090B); padding: 2px 7px; background: var(--paper, #FFFFFF); } .ds-lang-switch { display: inline-flex; border: 2px solid var(--ink, #09090B); } .ds-lang-btn { background: var(--paper, #FFFFFF); color: var(--ink, #09090B); border: none; font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace); font-size: 0.75rem; font-weight: 700; padding: 6px 10px; min-height: 32px; cursor: pointer; } .ds-lang-btn:hover { background: var(--surface-subtle, #FAFAFA); } .ds-lang-btn.is-active { background: var(--ink, #09090B); color: var(--paper, #FFFFFF); } .ds-menubar-nav a:focus-visible, .ds-lang-btn:focus-visible { outline: 2px solid var(--accent, #EA580C); outline-offset: 2px; }"
     },
     {
-      "name": "Segmented Tabs & Dark Preset Chips",
+      "name": "Dark Simulator Preset Chips",
       "kind": "chip",
       "refersTo": "chip-preset",
-      "description": "Joined 2px-bordered segmented filter strip paired with dark simulator preset scenario chips.",
-      "html": "<div class=\"ds-chips-demo\"><div class=\"ds-tab-strip\"><button type=\"button\" class=\"ds-tab-btn is-active\">TOUS (7)</button><button type=\"button\" class=\"ds-tab-btn\">MÉCANIQUE (5)</button></div><div class=\"ds-preset-row\"><button type=\"button\" class=\"ds-preset-chip is-selected\">--passWithNoTests</button><button type=\"button\" class=\"ds-preset-chip\">npm test || true</button></div></div>",
-      "css": ".ds-chips-demo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; } .ds-tab-strip { display: inline-flex; border: 2px solid var(--ink, #09090B); background: var(--paper, #FFFFFF); } .ds-tab-btn { background: var(--paper, #FFFFFF); color: var(--ink, #09090B); border: none; border-right: 1px solid var(--ink, #09090B); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.8125rem; font-weight: 700; padding: 7px 12px; cursor: pointer; } .ds-tab-btn:last-child { border-right: none; } .ds-tab-btn:hover { background: var(--border-light, #D4D4D8); } .ds-tab-btn.is-active { background: var(--ink, #09090B); color: var(--paper, #FFFFFF); } .ds-preset-row { display: inline-flex; gap: 6px; padding: 8px; background: var(--ink, #09090B); } .ds-preset-chip { background: var(--ink, #09090B); color: var(--border-light, #D4D4D8); border: 1px solid var(--ink-muted, #52525B); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.75rem; padding: 4px 8px; cursor: pointer; } .ds-preset-chip:hover { border-color: var(--paper, #FFFFFF); color: var(--paper, #FFFFFF); } .ds-preset-chip.is-selected { background: var(--paper, #FFFFFF); color: var(--ink, #09090B); border-color: var(--paper, #FFFFFF); font-weight: 700; } .ds-tab-btn:focus-visible, .ds-preset-chip:focus-visible { outline: 2px solid var(--accent, #EA580C); outline-offset: 2px; }"
+      "description": "Compact monospace scenario chips inside PRE_TOOL_GUARD.MJS including Rule 5 secret leak and clean control presets.",
+      "html": "<div class=\"ds-preset-row\" role=\"group\" aria-label=\"Real PreToolUse scenarios\"><button type=\"button\" class=\"ds-preset-chip is-selected\" aria-pressed=\"true\">--passWithNoTests</button><button type=\"button\" class=\"ds-preset-chip\" aria-pressed=\"false\">secret leak</button><button type=\"button\" class=\"ds-preset-chip\" aria-pressed=\"false\">npm test (clean)</button></div>",
+      "css": ".ds-preset-row { display: inline-flex; flex-wrap: wrap; gap: 7px; padding: 8px; background: var(--ink, #09090B); } .ds-preset-chip { background: var(--ink, #09090B); color: var(--border-light, #D4D4D8); border: 1px solid var(--ink-muted, #52525B); font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace); font-size: 0.72rem; font-weight: 500; padding: 5px 9px; border-radius: 0; cursor: pointer; } .ds-preset-chip:hover { border-color: var(--paper, #FFFFFF); color: var(--paper, #FFFFFF); } .ds-preset-chip.is-selected { background: var(--paper, #FFFFFF); color: var(--ink, #09090B); border-color: var(--paper, #FFFFFF); font-weight: 700; } .ds-preset-chip:focus-visible { outline: 2px solid var(--accent, #EA580C); outline-offset: 2px; }"
+    },
+    {
+      "name": "Developer Flow Stage Tabs",
+      "kind": "custom",
+      "refersTo": "tab-flow",
+      "description": "WAI-ARIA DEVELOPER_FLOW.SYS stage tabs pairing JetBrains Mono skill names with Public Sans subtitles and Signal Orange box-shadow inset lock.",
+      "html": "<div class=\"ds-flow-strip\" role=\"tablist\" aria-label=\"Developer Flow stages\"><button type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"ds-flow-tab is-active\"><span>san_init</span><span class=\"ds-flow-tab-sub\">Bootstrap repo</span></button><button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"ds-flow-tab\"><span>san_plan</span><span class=\"ds-flow-tab-sub\">Prompt-Roadmap</span></button></div>",
+      "css": ".ds-flow-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .ds-flow-tab { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; background: var(--paper, #FFFFFF); color: var(--ink, #09090B); border: 2px solid var(--ink, #09090B); padding: 12px 13px; font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace); font-size: 0.8125rem; font-weight: 700; border-radius: 0; cursor: pointer; text-align: left; } .ds-flow-tab:hover { background: var(--surface-subtle, #FAFAFA); } .ds-flow-tab.is-active { background: var(--ink, #09090B); color: var(--paper, #FFFFFF); box-shadow: inset 0 0 0 2px var(--ink, #09090B), inset 0 0 0 4px var(--accent-dark-surface, #F97316); } .ds-flow-tab-sub { font-family: var(--font-body, 'Public Sans', system-ui, sans-serif); font-size: 0.78rem; font-weight: 500; color: var(--ink-muted, #52525B); } .ds-flow-tab.is-active .ds-flow-tab-sub { color: var(--border-light, #D4D4D8); } .ds-flow-tab:focus-visible { outline: 2px solid var(--accent, #EA580C); outline-offset: 2px; }"
     },
     {
       "name": "1-Bit Window Chrome (Light & Inverted)",
       "kind": "card",
       "refersTo": "card-window-chrome",
-      "description": "Core 1-bit workstation window frame with pinstripe titlebar, decorative close/zoom boxes, dither offset shadow, and status bar.",
-      "html": "<article class=\"ds-win\"><div class=\"ds-win-titlebar\"><span class=\"ds-win-box\" aria-hidden=\"true\"><svg width=\"10\" height=\"10\" viewBox=\"0 0 10 10\"><line x1=\"2\" y1=\"2\" x2=\"8\" y2=\"8\" stroke=\"#09090B\" stroke-width=\"1.5\"/><line x1=\"8\" y1=\"2\" x2=\"2\" y2=\"8\" stroke=\"#09090B\" stroke-width=\"1.5\"/></svg></span><span class=\"ds-win-title-pill\">BENCH_TIER1.LOG</span><span class=\"ds-win-box\" aria-hidden=\"true\"><svg width=\"10\" height=\"10\" viewBox=\"0 0 10 10\"><rect x=\"1.5\" y=\"1.5\" width=\"7\" height=\"7\" fill=\"none\" stroke=\"#09090B\" stroke-width=\"1.5\"/></svg></span></div><div class=\"ds-win-body\"><strong>11/11</strong> raccourcis bloqués · 0/4 faux positifs · 70.37 ms médiane</div><div class=\"ds-win-statusbar\"><span>NODE v24.16.0 · npm run bench</span><span class=\"ds-resize-hash\" aria-hidden=\"true\"></span></div></article>",
-      "css": ".ds-win { position: relative; background: var(--paper, #FFFFFF); color: var(--ink, #09090B); border: 2px solid var(--ink, #09090B); display: flex; flex-direction: column; margin: 0 8px 8px 0; } .ds-win::after { content: \"\"; position: absolute; inset: 6px -8px -8px 6px; z-index: -1; background-image: conic-gradient(var(--ink, #09090B) 90deg, transparent 90deg 180deg, var(--ink, #09090B) 180deg 270deg, transparent 270deg); background-size: 2px 2px; pointer-events: none; } .ds-win-titlebar { min-height: 38px; border-bottom: 2px solid var(--ink, #09090B); display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background-color: var(--paper, #FFFFFF); background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='1' y='1' fill='%2309090B'/%3E%3Crect width='4' height='1' y='3' fill='%2309090B'/%3E%3C/svg%3E\"); } .ds-win-box { width: 14px; height: 14px; border: 2px solid var(--ink, #09090B); background: var(--paper, #FFFFFF); display: inline-flex; align-items: center; justify-content: center; } .ds-win-title-pill { background: var(--paper, #FFFFFF); color: var(--ink, #09090B); padding: 1px 12px; font-family: var(--font-display, 'Pixelify Sans', monospace); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em; } .ds-win-body { padding: 20px; font-family: var(--font-body, 'Public Sans', sans-serif); font-size: 0.9375rem; } .ds-win-statusbar { min-height: 28px; border-top: 1px solid var(--ink, #09090B); padding: 4px 12px; display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.75rem; color: var(--ink-muted, #52525B); background: var(--paper, #FFFFFF); } .ds-resize-hash { width: 12px; height: 12px; background: linear-gradient(-45deg, var(--ink, #09090B) 1px, transparent 1px 3px, var(--ink, #09090B) 3px 4px, transparent 4px 6px, var(--ink, #09090B) 6px 7px, transparent 7px); }"
+      "description": "Core v4.0.0 workstation window frame with pinstripe titlebar, static non-interactive 10px .win-pip corner squares, dither offset shadow, and status bar.",
+      "html": "<article class=\"ds-win\"><div class=\"ds-win-titlebar\"><span class=\"ds-win-pip\" aria-hidden=\"true\"></span><span class=\"ds-win-title-pill\">BENCH_TIER1.LOG</span><span class=\"ds-win-pip\" aria-hidden=\"true\"></span></div><div class=\"ds-win-body\"><strong>13/13</strong> traps blocked vs 0/13 blind · 0/5 FP · 68.56 ms median</div><div class=\"ds-win-statusbar\"><span>Node v24.16.0 · npm run bench</span><span class=\"ds-resize-hash\" aria-hidden=\"true\"></span></div></article>",
+      "css": ".ds-win { position: relative; background: var(--paper, #FFFFFF); color: var(--ink, #09090B); border: 2px solid var(--ink, #09090B); display: flex; flex-direction: column; margin: 0 8px 8px 0; } .ds-win::after { content: \"\"; position: absolute; inset: 6px -8px -8px 6px; z-index: -1; background-image: conic-gradient(var(--ink, #09090B) 90deg, transparent 90deg 180deg, var(--ink, #09090B) 180deg 270deg, transparent 270deg); background-size: 2px 2px; pointer-events: none; } .ds-win-titlebar { min-height: 38px; border-bottom: 2px solid var(--ink, #09090B); display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background-color: var(--paper, #FFFFFF); background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='1' y='1' fill='%2309090B'/%3E%3Crect width='4' height='1' y='3' fill='%2309090B'/%3E%3C/svg%3E\"); } .ds-win-pip { width: 10px; height: 10px; border: 2px solid var(--ink, #09090B); background: var(--paper, #FFFFFF); flex-shrink: 0; } .ds-win-title-pill { background: var(--paper, #FFFFFF); color: var(--ink, #09090B); padding: 2px 10px; font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; } .ds-win-body { padding: 20px; font-family: var(--font-body, 'Public Sans', system-ui, sans-serif); font-size: 0.9375rem; } .ds-win-statusbar { min-height: 30px; border-top: 1px solid var(--ink, #09090B); padding: 5px 12px; display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace); font-size: 0.75rem; color: var(--ink-muted, #52525B); background: var(--paper, #FFFFFF); } .ds-resize-hash { width: 12px; height: 12px; background: linear-gradient(-45deg, var(--ink, #09090B) 1px, transparent 1px 3px, var(--ink, #09090B) 3px 4px, transparent 4px 6px, var(--ink, #09090B) 6px 7px, transparent 7px); }"
     },
     {
       "name": "Marching-Ants CLI Builder Frame",
       "kind": "custom",
       "refersTo": "custom-cli-marquee",
-      "description": "Signature 1-bit command frame animating a dashed #EA580C perimeter via steps(4) and freezing under prefers-reduced-motion.",
-      "html": "<div class=\"ds-cmd-marquee\"><div class=\"ds-cmd-inner\"><code class=\"ds-cmd-output\">npx @alexsan-dev/san-ai-harness init --local --all --opencode</code><button type=\"button\" class=\"ds-cmd-copy\">COPIER NPX</button></div></div>",
-      "css": "@keyframes dsAntsRun { to { background-position: 16px 0, -16px 100%, 0 -16px, 100% 16px; } } .ds-cmd-marquee { border: 2px solid var(--ink, #09090B); padding: 4px; background: var(--paper, #FFFFFF); } .ds-cmd-inner { padding: 12px 14px; background-color: var(--paper, #FFFFFF); background-image: linear-gradient(90deg, var(--accent, #EA580C) 50%, transparent 50%), linear-gradient(90deg, var(--accent, #EA580C) 50%, transparent 50%), linear-gradient(0deg, var(--accent, #EA580C) 50%, transparent 50%), linear-gradient(0deg, var(--accent, #EA580C) 50%, transparent 50%); background-repeat: repeat-x, repeat-x, repeat-y, repeat-y; background-size: 16px 2px, 16px 2px, 2px 16px, 2px 16px; background-position: 0 0, 0 100%, 0 0, 100% 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; animation: dsAntsRun 0.9s steps(4) infinite; } .ds-cmd-output { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 0.9375rem; font-weight: 700; color: var(--ink, #09090B); font-variant-numeric: tabular-nums; } .ds-cmd-copy { background: var(--ink, #09090B); color: var(--paper, #FFFFFF); border: 2px solid var(--ink, #09090B); outline: 1px solid var(--paper, #FFFFFF); outline-offset: -4px; font-family: var(--font-display, 'Pixelify Sans', monospace); font-size: 0.875rem; font-weight: 700; padding: 10px 16px; cursor: pointer; } .ds-cmd-copy:hover { background: var(--accent-text-on-white, #C2410C); } .ds-cmd-copy:focus-visible { outline: 2px solid var(--accent, #EA580C); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { .ds-cmd-inner { animation: none; } }"
-    },
-    {
-      "name": "1-Bit SAN Series Chassis & Wordmark",
-      "kind": "custom",
-      "refersTo": "custom-san-chassis-mark",
-      "description": "Authentic 160x160 8px-grid SAN Series geometric chassis with 45-degree chamfers, central orange lock bar, 8x8 cutout, and underscored wordmark.",
-      "html": "<div class=\"ds-brand-lockup-row\"><svg class=\"ds-chassis-svg\" width=\"46\" height=\"46\" viewBox=\"0 0 160 160\" fill=\"none\" role=\"img\" aria-label=\"san_ai_harness\"><path d=\"M24 16H108V40H40V92H16V24L24 16Z\" fill=\"#09090B\"/><path d=\"M120 68H144V136L136 144H52V120H120V68Z\" fill=\"#09090B\"/><path d=\"M120 16H136L144 24V56H120V16Z\" fill=\"#A1A1AA\"/><path d=\"M16 104H40V144H24L16 136V104Z\" fill=\"#A1A1AA\"/><path d=\"M52 68H108L112 72V88L108 92H52L48 88V72L52 68Z\" fill=\"#EA580C\"/><rect x=\"76\" y=\"76\" width=\"8\" height=\"8\" fill=\"#FFFFFF\"/></svg><span class=\"ds-hero-lockup\">san<span class=\"ds-lockup-us\">_</span>ai<span class=\"ds-lockup-us\">_</span>harness</span></div>",
-      "css": ".ds-brand-lockup-row { display: inline-flex; align-items: center; gap: 12px; color: var(--ink, #09090B); } .ds-chassis-svg { flex-shrink: 0; border: 2px solid var(--ink, #09090B); background: var(--paper, #FFFFFF); padding: 3px; } .ds-hero-lockup { font-family: var(--font-display, 'Pixelify Sans', monospace); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; } .ds-lockup-us { color: var(--accent-text-on-white, #C2410C); }"
+      "description": "Signature 1-bit command frame static at rest; animates a dashed #EA580C perimeter via steps(4) only on :hover/:focus-within and halts under prefers-reduced-motion.",
+      "html": "<div class=\"ds-cmd-marquee\"><div class=\"ds-cmd-inner\"><code class=\"ds-cmd-output\">npx @alexsan-dev/san-ai-harness init --local --all --opencode</code><button type=\"button\" class=\"ds-cmd-copy\">COPY NPX</button></div></div>",
+      "css": "@keyframes dsAntsRun { to { background-position: 16px 0, -16px 100%, 0 -16px, 100% 16px; } } .ds-cmd-marquee { border: 2px solid var(--ink, #09090B); padding: 4px; background: var(--paper, #FFFFFF); } .ds-cmd-inner { padding: 12px 14px; background-color: var(--paper, #FFFFFF); background-image: linear-gradient(90deg, var(--accent, #EA580C) 50%, transparent 50%), linear-gradient(90deg, var(--accent, #EA580C) 50%, transparent 50%), linear-gradient(0deg, var(--accent, #EA580C) 50%, transparent 50%), linear-gradient(0deg, var(--accent, #EA580C) 50%, transparent 50%); background-repeat: repeat-x, repeat-x, repeat-y, repeat-y; background-size: 16px 2px, 16px 2px, 2px 16px, 2px 16px; background-position: 0 0, 0 100%, 0 0, 100% 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; } .ds-cmd-marquee:hover .ds-cmd-inner, .ds-cmd-marquee:focus-within .ds-cmd-inner { animation: dsAntsRun 0.9s steps(4) infinite; } .ds-cmd-output { font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace); font-size: 0.8125rem; font-weight: 700; color: var(--ink, #09090B); font-variant-numeric: tabular-nums; } .ds-cmd-copy { background: var(--ink, #09090B); color: var(--paper, #FFFFFF); border: 2px solid var(--ink, #09090B); box-shadow: inset 0 0 0 2px var(--ink, #09090B), inset 0 0 0 3px var(--paper, #FFFFFF); font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace); font-size: 0.8125rem; font-weight: 700; padding: 11px 18px; border-radius: 0; cursor: pointer; } .ds-cmd-copy:hover { background: var(--accent-text-on-white, #C2410C); box-shadow: inset 0 0 0 2px var(--accent-text-on-white, #C2410C), inset 0 0 0 3px var(--paper, #FFFFFF); } .ds-cmd-copy:focus-visible { outline: 2px solid var(--accent, #EA580C); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { .ds-cmd-marquee:hover .ds-cmd-inner, .ds-cmd-marquee:focus-within .ds-cmd-inner { animation: none; } }"
     }
   ],
   "narrative": {
     "northStar": "The One-Bit Engineering Desktop",
-    "overview": "`san_ai_harness` pairs the classic 1-bit monochrome workstation lineage (`medium-native-one-bit-desktop`) with the Swiss Precision `san_*` modular chassis specification defined in `logos/LOGO.md`. Every architectural claim, CLI command, and deterministic benchmark lives inside crisp square-cornered windows framed with `2px` black ink borders, `4px` pinstripe title bars, ordered pixel-stipple grounds, and zero-blur checkerboard dither shadows—explicitly refusing dark neon SaaS hero tropes, soft gradients, and decorative bento cards.\n\nThe system splits surface polarity strictly by operational role: light `#FFFFFF` paper windows carry onboarding commands, architecture inventories, and reproducible benchmark tables, while inverted `#09090B` obsidian windows run the live `PRE_TOOL_GUARD.MJS` regex simulator, the nuanced `TIER2_AB_HONESTY.MD` audit, and dark CLI terminal panels. Across the entire system, Signal Burnt / Signal Orange is never ornamental; it locks the `san_ai_harness` centerpiece bar, the animated `steps(4)` marching-ants CLI command perimeter, active `DENY` traps, and focus outlines. *(Build calibration note: the shipped stylesheet implements `Pixelify Sans` display typography and a `44px` minimum menu bar rather than earlier `Silkscreen` / `40px` drafts; the built site is normative.)*",
+    "overview": "`san_ai_harness` v4.0.0 pairs the classic 1-bit monochrome workstation lineage (`medium-native-one-bit-desktop`) with the Swiss Precision `san_*` modular chassis specification defined in `logos/LOGO.md`. Every architectural claim, workflow stage, CLI command, and deterministic benchmark lives inside square-cornered windows framed with `2px` carbon ink borders, `4px` pinstripe title bars, static `10px` corner pips, ordered pixel-stipple desktop grounds, and zero-blur checkerboard dither offset shadows, refusing dark neon SaaS hero tropes, soft gradients, glassmorphism, and rounded bento cards.\n\nThe system splits surface polarity strictly by operational role: light paper windows carry onboarding commands (`SAN_INIT.CLI`), the 5-stage `DEVELOPER_FLOW.SYS` explorer, guardrail inventories (`MECHANICAL_GUARDS.SYS`), the 4-layer explorer (`ARCHITECTURE_LAYERS.SYS`), and `CLI_AND_DOCTOR.SH`, while inverted obsidian windows run the live `PRE_TOOL_GUARD.MJS` simulator, `BENCH_HONESTY.MD`, and dark CLI command panels. Signal Orange is never ornamental: it locks the `san_ai_harness` centerpiece bar, the hover/focus marching-ants CLI perimeter, active `DENY` traps, inset active tab frames, and `:focus-visible` outlines. In v4.0.0, all shipped dynamic containers in `site/index.html` pre-render English HTML before `site/app.js` hydrates EN/FR parity, keeping the single-column centered desktop (`max-width: 1320px`) crisp and free of horizontal overflow.",
     "keyCharacteristics": [
-      "Pure 1-bit `#FFFFFF` paper and `#09090B` carbon ink over an ordered `4px × 4px` pixel-stipple desktop canvas.",
-      "Zero blur and zero CSS gradients as depth—windows elevate strictly via `2px` solid frames and `2px × 2px` checkerboard stipple-dither offset shadows.",
-      "Three-tier Signal Orange contrast discipline separating `#EA580C` graphical borders (`3.56:1`), `#C2410C` white-background text/fills (`5.18:1`), and `#F97316` dark-surface alerts (`7.10:1`).",
-      "Crisp bitmap-inspired `Pixelify Sans` headings paired with `Public Sans` technical prose and `tabular-nums` `JetBrains Mono` CLI/telemetry readouts.",
-      "Authentic `160×160` 8px-grid SAN Series chassis SVG mark with `45°` chamfers, central orange lock bar, and `8×8px` center cutout across favicon, browser chrome, and repository lockups.",
-      "Pure static HTML/CSS/JS execution with zero npm runtime dependencies, full FR/EN parity, keyboard accessibility, and strict `prefers-reduced-motion` support."
+      "Pure 1-bit `#FFFFFF` paper and `#09090B` carbon ink over an ordered `4px × 4px` `#A1A1AA` pixel-stipple desktop canvas, with clean `#FAFAFA` (`surface-subtle`) behind dense small text, callouts, alternating rows, and active panes.",
+      "Zero blur and zero CSS gradients as depth: windows elevate strictly via `2px` solid frames and `2px × 2px` checkerboard stipple-dither offset shadows, with `box-shadow: inset` reserved for active crisp inner borders so `:focus-visible` is never overridden.",
+      "Three-tier Signal Orange contrast discipline separating `#EA580C` graphical borders and focus outlines (`3.56:1` on white), `#C2410C` white-background text and button fills (`5.18:1`), and `#F97316` dark-surface alerts (`7.10:1` on `#09090B`, `6.55:1` on `#141418`, `6.67:1` on `#121216`).",
+      "Bitmap-inspired `Pixelify Sans` display headings paired with `Public Sans` technical prose and `tabular-nums` `JetBrains Mono` on compact buttons, segmented toggles, tabs, pills, badges, CLI commands, and telemetry tables.",
+      "Authentic `160×160` 8px-grid SAN Series chassis SVG mark with `45°` chamfers, central orange lock bar, and `8×8px` center cutout across `site/favicon.svg`, browser chrome, and `logos/` assets.",
+      "Pure static HTML/CSS/JS inside `site/` with zero npm runtime dependencies, full EN/FR parity (English-first), `>= 44px` mobile touch targets at `<= 760px`, hover/focus-only marching-ants motion, and strict `prefers-reduced-motion: reduce` support."
     ],
     "rules": [
       {
         "name": "The Three-Orange Contrast Rule",
-        "body": "Never place `#EA580C` as small text on `#FFFFFF` (`3.56:1`). Use `#EA580C` strictly for graphical locks, borders, and focus rings; use `#C2410C` (`5.18:1`) for all orange text and button backgrounds on white; use `#F97316` (`7.10:1`) exclusively on `#09090B` / `#141418` dark surfaces.",
+        "body": "Never place `#EA580C` as small text on `#FFFFFF` (`3.56:1`). Use `#EA580C` strictly for graphical locks, borders, and focus rings; use `#C2410C` (`5.18:1`) for all orange text and white-text button fills on white; use `#F97316` (`>= 6.55:1`) exclusively on `#09090B`, `#121216`, and `#141418` dark surfaces.",
         "section": "colors"
       },
       {
         "name": "The Binary Polarity Rule",
-        "body": "Keep static structural architecture on `#FFFFFF` paper windows and switch to inverted `#09090B` obsidian windows only for live verification simulators, terminal CLI code panels, and raw honesty audits.",
+        "body": "Keep static structural architecture, workflow docs, and benchmark inventories on `#FFFFFF` paper windows and switch to inverted `#09090B` obsidian windows only for live verification simulators, dark CLI command panels, and raw honesty audits.",
         "section": "colors"
       },
       {
         "name": "The Tabular Telemetry Rule",
-        "body": "Apply `font-variant-numeric: tabular-nums` on every `code` element, `.stat-val`, `.data-table`, `.mini-ab-table`, and `.trap-hook-file` telemetry string so latency readouts and assertion counts align vertically during live state switches.",
+        "body": "Apply `font-variant-numeric: tabular-nums` on every `code` element, `.stat-val`, `.data-table`, `.mini-ab-table`, `.trap-hook-file`, and `.doc-pass` telemetry string so latency readouts (`68.56 ms` median, `80.25 ms` p95) and assertion counts align vertically during live updates.",
+        "section": "typography"
+      },
+      {
+        "name": "The Crisp Control Mono Rule",
+        "body": "Use `JetBrains Mono`—never small `12px` `Pixelify Sans`—on window titlebar pills, compact buttons, segmented install toggles, language switches, folder tabs, flow tabs, and badges so dense controls remain razor-sharp at every zoom level.",
         "section": "typography"
       },
       {
         "name": "The Three-Window Workbench Rule",
-        "body": "Keep desktop onboarding above the fold as three simultaneous windows—`SAN_INIT.CLI` (left), `PRE_TOOL_GUARD.MJS` (top right), and `BENCH_TIER1.LOG` (bottom right)—before scrolling into deep matrices.",
+        "body": "Keep desktop onboarding above the fold as three simultaneous windows—`SAN_INIT.CLI` (left), `PRE_TOOL_GUARD.MJS` (top right), and `BENCH_TIER1.LOG` (bottom right)—before scrolling into deep flow tabs, guardrail matrices, or install references.",
         "section": "layout"
       },
       {
         "name": "The Zero-Blur Dither Rule",
-        "body": "Never add `filter: blur()` or semi-transparent `rgba()` drop shadows to windows or cards; convey stacking solely via `2px` `#09090B` perimeter frames and `2px × 2px` checkerboard stipple-dither offsets.",
+        "body": "Never add blurred `box-shadow`, `filter: blur()`, or semi-transparent `rgba()` shadows to windows or cards; convey stacking solely via `2px` `#09090B` perimeter frames, `box-shadow: inset` inner locks, and `2px × 2px` checkerboard stipple-dither offsets.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do separate Signal Orange contrast roles strictly: `#EA580C` for graphics/borders/SAN light lock bars, `#C2410C` for orange text or white-text buttons on `#FFFFFF` (`5.18:1`), and `#F97316` on `#09090B` / `#141418` surfaces (`>= 6.67:1`).",
-      "Do enforce `0px` square corners on every UI component, `2px solid #09090B` window frames, and `2px × 2px` checkerboard stipple-dither offset shadows (`.win::after`) with zero blur.",
-      "Do preserve the `160×160` 8px-grid SAN Series chassis SVG geometry, `8×8px` center cutout, and colored underscores in `san_ai_harness` across `favicon.svg` and web chrome.",
-      "Do stop stepped motion (`antsRun` on `.cmd-inner` and `.desk-icon svg` hover lift) under `@media (prefers-reduced-motion: reduce)` and keep `:focus-visible` `2px solid #EA580C` outlines and `.skip-link` active across all interactive controls.",
-      "Do keep `site/` pure static HTML/CSS/JS with zero npm runtime dependencies, full bilingual FR/EN parity via `data-i18n`, and strictly measured, verifiable repository numbers (`11/11`, `0/4`, `70.37 ms` median, `99.51 ms` p95, Tier 2 A/B `100/100` in `132s`)."
+      "Do separate Signal Orange contrast roles strictly: `#EA580C` for graphics, borders, focus rings, and light SAN lock bars (`3.56:1`), `#C2410C` for orange text or white-text button fills on `#FFFFFF` (`5.18:1`), and `#F97316` on `#09090B`, `#121216`, and `#141418` dark surfaces (`>= 6.55:1`).",
+      "Do enforce `0px` square corners on every UI component, `2px solid #09090B` window frames, static `10px × 10px` `.win-pip` titlebar squares, clean `#FAFAFA` backing behind small text, and `2px × 2px` checkerboard dither offset shadows (`.win::after`) with zero blur.",
+      "Do use `JetBrains Mono` on compact buttons, pills, tabs, badges, and titlebar labels, use `box-shadow: inset` for active inner borders so `:focus-visible` (`2px solid #EA580C`, `outline-offset: 2px`) is never overridden, and enforce `min-height: 44px` on mobile interactive controls (`<= 760px`).",
+      "Do trigger `antsRun` marching-ants animation strictly on `:hover`/`:focus-within`, halt all motion and smooth scroll under `@media (prefers-reduced-motion: reduce)`, and preserve pre-rendered English HTML inside every dynamic container in `site/index.html`.",
+      "Do keep `site/` pure static HTML/CSS/JS with zero npm runtime dependencies, full EN/FR parity, `max-width: 1320px` single-column layout, and exact measured numbers backed by `benchmarks/results/guardrail-benchmark.json` (`13/13` blocked vs `0/13`, `0/5` FP, `68.56 ms` median, `80.25 ms` p95, Node `v24.16.0`) and `benchmarks/results/workflow-ab.json` (starter `26/100`, Arm A `100/100` `exit 0` `235s` vs Arm B `100/100` `exit 124` `242s` awaiting `san-auditor`)."
     ],
     "donts": [
-      "Don't introduce blurred drop shadows (`box-shadow` with blur), soft background gradients, glassmorphism, or rounded `border-radius` corners onto browser windows, buttons, inputs, or chips.",
-      "Don't place `#EA580C` or `#A1A1AA` as readable copy on `#FFFFFF` backgrounds (they fail WCAG AA `4.5:1` text contrast).",
-      "Don't mix non-SAN accent hues into the brand chassis or rename/alter the `san_ai_harness` wordmark casing and underscored structure.",
-      "Don't add fabricated testimonials, client logos, unmeasured telemetry, or npm build tooling into `site/`, or leave development-only direction-contract prose inside shipping HTML/CSS/JS artifacts.",
-      "Don't revive deprecated or unused stylesheet artifacts (`Silkscreen` font references, `--steel: #71717A`, or orphan `.hero-identity` rules) on new surfaces."
+      "Don't introduce blurred drop shadows, soft background gradients, glassmorphism, or rounded `border-radius` corners onto browser windows, buttons, inputs, tabs, or chips.",
+      "Don't place `#EA580C` (`3.56:1`) or `#A1A1AA` (`2.56:1`) as readable text on `#FFFFFF` backgrounds, or use stipple dot patterns behind dense `13px` body copy.",
+      "Don't replace static `.win-pip` squares with fake non-interactive `X`/zoom buttons, restore decorative `01_`/`02_` section numbers, or use `outline` for decorative inner button/tab borders where it would clobber `:focus-visible`.",
+      "Don't mix non-SAN accent hues into the brand chassis, alter the `san_ai_harness` wordmark casing/underscores, or use small `12px` `Pixelify Sans` on compact interactive controls.",
+      "Don't fabricate testimonials, client logos, stars, or unmeasured telemetry, add npm build tooling to `site/`, or leave development-only contract notes in shipping HTML/CSS/JS."
     ]
   }
 }

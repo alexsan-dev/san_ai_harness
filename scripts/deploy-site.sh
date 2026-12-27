@@ -5,6 +5,17 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 SITE_DIR="${ROOT_DIR}/site"
 ENV_FILE="${ROOT_DIR}/.env.deploy"
+DOCS_URL="https://github.com/alexsan-dev/san_ai_harness/blob/main/docs/TROUBLESHOOTING.md#err-site-deploy"
+
+die_deploy() {
+  local message="$1"
+  local fix="$2"
+  local exit_code="${3:-1}"
+  echo "[ERR_SITE_DEPLOY] ${message}" >&2
+  echo "-> Fix: ${fix}" >&2
+  echo "-> Docs: ${DOCS_URL}" >&2
+  exit "${exit_code}"
+}
 
 DRY_RUN=false
 
@@ -41,9 +52,8 @@ for arg in "$@"; do
       exit 0
       ;;
     *)
-      echo "[deploy-site] Unknown option: ${arg}" >&2
       usage >&2
-      exit 2
+      die_deploy "Unknown option: ${arg}" "Run 'bash scripts/deploy-site.sh --help' to inspect valid options." 2
       ;;
   esac
 done
@@ -74,15 +84,13 @@ fi
 # Local static asset pre-flight checks
 for asset in index.html styles.css app.js favicon.svg og-card.png; do
   if [ ! -s "${SITE_DIR}/${asset}" ]; then
-    echo "[deploy-site] Missing or empty required static asset: site/${asset}" >&2
-    exit 1
+    die_deploy "Missing or empty required static asset: site/${asset}" "Restore site/${asset} (run 'npm run site:og' for og-card.png) and retry."
   fi
 done
 
 for bin in rsync ssh; do
   if ! command -v "${bin}" >/dev/null 2>&1; then
-    echo "[deploy-site] Required binary not found in PATH: ${bin}" >&2
-    exit 1
+    die_deploy "Required binary not found in PATH: ${bin}" "Install ${bin} (e.g. apt-get install -y ${bin}) and retry."
   fi
 done
 
@@ -94,24 +102,20 @@ for req_var in DEPLOY_SSH_HOST DEPLOY_SSH_USER DEPLOY_REMOTE_PATH; do
   fi
 done
 if [ "${#missing_vars[@]}" -gt 0 ]; then
-  echo "[deploy-site] Missing required environment variable(s): ${missing_vars[*]}" >&2
-  exit 1
+  die_deploy "Missing required environment variable(s): ${missing_vars[*]}" "Set them in .env.deploy (local) or GitHub Secrets (CI)."
 fi
 
 DEPLOY_SSH_PORT="${DEPLOY_SSH_PORT:-22}"
 if ! [[ "${DEPLOY_SSH_PORT}" =~ ^[0-9]+$ ]] || [ "${DEPLOY_SSH_PORT}" -lt 1 ] || [ "${DEPLOY_SSH_PORT}" -gt 65535 ]; then
-  echo "[deploy-site] Invalid DEPLOY_SSH_PORT: ${DEPLOY_SSH_PORT}" >&2
-  exit 1
+  die_deploy "Invalid DEPLOY_SSH_PORT: ${DEPLOY_SSH_PORT}" "Set DEPLOY_SSH_PORT to an integer between 1 and 65535."
 fi
 
 if [[ "${DEPLOY_SSH_HOST}" =~ [[:space:]] ]] || ! [[ "${DEPLOY_SSH_HOST}" =~ ^[A-Za-z0-9._:-]+$ ]]; then
-  echo "[deploy-site] Invalid DEPLOY_SSH_HOST." >&2
-  exit 1
+  die_deploy "Invalid DEPLOY_SSH_HOST." "Set DEPLOY_SSH_HOST to a clean hostname or IP address without spaces."
 fi
 
 if [[ "${DEPLOY_SSH_USER}" =~ [[:space:]] ]] || ! [[ "${DEPLOY_SSH_USER}" =~ ^[A-Za-z0-9._-]+$ ]]; then
-  echo "[deploy-site] Invalid DEPLOY_SSH_USER." >&2
-  exit 1
+  die_deploy "Invalid DEPLOY_SSH_USER." "Set DEPLOY_SSH_USER to a valid SSH username without spaces."
 fi
 
 # Strip trailing slashes (except root '/') and validate safe remote directory
@@ -121,21 +125,18 @@ while [ "${#REMOTE_PATH}" -gt 1 ] && [[ "${REMOTE_PATH}" == */ ]]; do
 done
 
 if [[ "${REMOTE_PATH}" != /* ]] || [[ "${REMOTE_PATH}" =~ [[:space:]] ]] || [[ "${REMOTE_PATH}" == *".."* ]] || ! [[ "${REMOTE_PATH}" =~ ^/[A-Za-z0-9._/@:+-]+$ ]]; then
-  echo "[deploy-site] Unsafe DEPLOY_REMOTE_PATH: must be a clean absolute path without spaces, '..', or shell metacharacters." >&2
-  exit 1
+  die_deploy "Unsafe DEPLOY_REMOTE_PATH." "Use a clean absolute path without spaces, '..', or shell metacharacters."
 fi
 
 # Block dangerous root or top-level system parents before rsync --delete
 IFS='/' read -r -a path_parts <<< "${REMOTE_PATH#/}"
 if [ "${#path_parts[@]}" -lt 2 ]; then
-  echo "[deploy-site] Refusing unsafe DEPLOY_REMOTE_PATH (${REMOTE_PATH}): require at least 2 path segments (e.g. /home/user/htdocs/site)." >&2
-  exit 1
+  die_deploy "Refusing unsafe DEPLOY_REMOTE_PATH (${REMOTE_PATH})." "Use an absolute web root with at least 2 path segments (e.g. /home/user/htdocs/site)."
 fi
 
 case "${REMOTE_PATH}" in
   /|/bin|/boot|/dev|/etc|/home|/lib|/lib64|/mnt|/opt|/proc|/root|/run|/sbin|/srv|/sys|/tmp|/usr|/var|/var/www)
-    echo "[deploy-site] Refusing protected system directory for DEPLOY_REMOTE_PATH: ${REMOTE_PATH}" >&2
-    exit 1
+    die_deploy "Refusing protected system directory for DEPLOY_REMOTE_PATH: ${REMOTE_PATH}" "Point DEPLOY_REMOTE_PATH to your dedicated site web root directory."
     ;;
 esac
 
@@ -144,16 +145,14 @@ SSH_OPTS=(-p "${DEPLOY_SSH_PORT}" -o BatchMode=yes -o ConnectTimeout=15)
 
 if [ -n "${DEPLOY_SSH_KEY_FILE:-}" ]; then
   if [ ! -f "${DEPLOY_SSH_KEY_FILE}" ] || [ ! -r "${DEPLOY_SSH_KEY_FILE}" ]; then
-    echo "[deploy-site] DEPLOY_SSH_KEY_FILE is missing or unreadable: ${DEPLOY_SSH_KEY_FILE}" >&2
-    exit 1
+    die_deploy "DEPLOY_SSH_KEY_FILE is missing or unreadable: ${DEPLOY_SSH_KEY_FILE}" "Verify the key file path and chmod 600 permissions."
   fi
   SSH_OPTS+=(-i "${DEPLOY_SSH_KEY_FILE}" -o IdentitiesOnly=yes)
 fi
 
 if [ -n "${DEPLOY_SSH_KNOWN_HOSTS_FILE:-}" ]; then
   if [ ! -f "${DEPLOY_SSH_KNOWN_HOSTS_FILE}" ] || [ ! -r "${DEPLOY_SSH_KNOWN_HOSTS_FILE}" ]; then
-    echo "[deploy-site] DEPLOY_SSH_KNOWN_HOSTS_FILE is missing or unreadable: ${DEPLOY_SSH_KNOWN_HOSTS_FILE}" >&2
-    exit 1
+    die_deploy "DEPLOY_SSH_KNOWN_HOSTS_FILE is missing or unreadable: ${DEPLOY_SSH_KNOWN_HOSTS_FILE}" "Verify the known_hosts file path and read permissions."
   fi
   SSH_OPTS+=(-o StrictHostKeyChecking=yes -o "UserKnownHostsFile=${DEPLOY_SSH_KNOWN_HOSTS_FILE}")
 else
@@ -180,8 +179,7 @@ SITE_BASE_URL=""
 if [ -n "${DEPLOY_SITE_URL:-}" ]; then
   SITE_BASE_URL="${DEPLOY_SITE_URL%/}"
   if ! [[ "${SITE_BASE_URL}" =~ ^https?://[A-Za-z0-9._:-]+(/[A-Za-z0-9._/~%-]*)?$ ]]; then
-    echo "[deploy-site] Invalid DEPLOY_SITE_URL: must be a clean http:// or https:// URL without spaces or special HTML/shell characters." >&2
-    exit 1
+    die_deploy "Invalid DEPLOY_SITE_URL." "Use a clean http:// or https:// URL without spaces or special HTML/shell characters."
   fi
 fi
 

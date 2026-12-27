@@ -15,20 +15,60 @@ export const AGENTS_SRC_DIR = path.resolve(FRAMEWORK_ROOT, 'src', 'agents');
 export const HOOKS_SRC_DIR = path.resolve(FRAMEWORK_ROOT, 'src', 'hooks');
 export const OPENCODE_SRC_DIR = path.resolve(FRAMEWORK_ROOT, 'src', 'opencode');
 export const PLUGIN_SRC_DIR = path.resolve(FRAMEWORK_ROOT, 'src', 'plugin');
-export const TEMPLATES_DIR = path.resolve(FRAMEWORK_ROOT, 'src', 'skills', 'san_init', 'templates');
+export const TEMPLATES_DIR = path.resolve(FRAMEWORK_ROOT, 'src', 'skills', 'san_ai', 'templates');
 export const RULES_TEMPLATES_DIR = path.resolve(TEMPLATES_DIR, 'rules');
 
+export const CANONICAL_VERBS = [
+  'init',
+  'sync',
+  'plan',
+  'build',
+  'verify',
+  'ship',
+  'handover'
+];
+
 export const CANONICAL_RULES = [
-  { template: 'BRAND_TEMPLATE.md', target: 'BRAND.md' },
-  { template: 'PRODUCT_TEMPLATE.md', target: 'PRODUCT.md' },
   { template: 'PROJECT_TEMPLATE.md', target: 'PROJECT.md' },
-  { template: 'API_TEMPLATE.md', target: 'API.md' },
-  { template: 'LOGO_TEMPLATE.md', target: 'LOGO.md' }
+  { template: 'PRODUCT_TEMPLATE.md', target: 'PRODUCT.md' },
+  { template: 'API_TEMPLATE.md', target: 'API.md' }
 ];
 
 export const CANONICAL_AGENTS = [
-  'san-researcher.md',
+  'san-explorer.md',
   'san-architect.md',
+  'san-builder.md',
+  'san-auditor.md'
+];
+
+export const OBSOLETE_SKILLS = [
+  'san_cartographer',
+  'san_transcriber',
+  'san_brainstorming',
+  'san_planner',
+  'san_executer',
+  'san_subagent_manager',
+  'san_designer',
+  'san_design_tokens',
+  'san_exporter',
+  'san_ux_ui_expert',
+  'san_backend_expert',
+  'san_qa_security_expert',
+  'san_devops_expert',
+  'san_store_legal_expert',
+  'san_searcher',
+  'san_copywriter',
+  'san_growth_expert',
+  'san_doc_keeper',
+  'san_init',
+  'san_plan',
+  'san_build',
+  'san_verify',
+  'san_ship'
+];
+
+export const OBSOLETE_AGENTS = [
+  'san-researcher.md',
   'san-designer-worker.md',
   'san-coder-back.md',
   'san-coder-front.md',
@@ -36,6 +76,32 @@ export const CANONICAL_AGENTS = [
   'san-ops-devops.md',
   'san-growth-legal.md'
 ];
+
+export const LEGACY_SKILL_ALIASES = {
+  san_cartographer: 'san_ai',
+  san_transcriber: 'san_ai',
+  san_brainstorming: 'san_ai',
+  san_planner: 'san_ai',
+  san_executer: 'san_ai',
+  san_subagent_manager: 'san_ai',
+  san_qa_security_expert: 'san_ai',
+  san_backend_expert: 'san_ai',
+  san_ux_ui_expert: 'san_ai',
+  san_designer: 'san_ai',
+  san_design_tokens: 'san_ai',
+  san_exporter: 'san_ai',
+  san_devops_expert: 'san_ai',
+  san_doc_keeper: 'san_ai',
+  san_searcher: 'san_ai',
+  san_copywriter: 'san_ai',
+  san_growth_expert: 'san_ai',
+  san_store_legal_expert: 'san_ai',
+  san_init: 'san_ai',
+  san_plan: 'san_ai',
+  san_build: 'san_ai',
+  san_verify: 'san_ai',
+  san_ship: 'san_ai'
+};
 
 export const CANONICAL_HOOK_SCRIPTS = [
   'session_start.mjs',
@@ -60,9 +126,9 @@ export const DEFAULT_MODELS_CONFIG = {
 };
 
 const READONLY_OPENCODE_AGENTS = new Set([
-  'san-researcher',
+  'san-explorer',
   'san-architect',
-  'san-qa-auditor'
+  'san-auditor'
 ]);
 
 export function getFrameworkVersion() {
@@ -73,7 +139,7 @@ export function getFrameworkVersion() {
       if (pkg.version) return pkg.version;
     }
   } catch {}
-  return '3.0.0';
+  return '4.0.0';
 }
 
 function normalizeTargetOptions(targetDirOrOptions, maybeOptions = {}) {
@@ -242,12 +308,16 @@ export function resolveSkillList(skillsInput, availableSkills = getAvailableSkil
   for (const raw of list) {
     const s = raw.trim();
     if (!s) continue;
+    const prefixed = s.startsWith('san_') ? s : `san_${s}`;
     if (availableSkills.includes(s)) {
       resolved.push(s);
-    } else if (availableSkills.includes(`san_${s}`)) {
-      resolved.push(`san_${s}`);
+    } else if (availableSkills.includes(prefixed)) {
+      resolved.push(prefixed);
+    } else if (LEGACY_SKILL_ALIASES[prefixed] && availableSkills.includes(LEGACY_SKILL_ALIASES[prefixed])) {
+      console.log(`${colors.gray}[alias] Legacy skill "${s}" mapped to "${LEGACY_SKILL_ALIASES[prefixed]}".${colors.reset}`);
+      resolved.push(LEGACY_SKILL_ALIASES[prefixed]);
     } else {
-      console.warn(`${colors.yellow}[!] Attention : Skill "${s}" introuvable dans le catalogue.${colors.reset}`);
+      console.warn(`${colors.yellow}[!] Warning: Skill "${s}" not found in catalog.${colors.reset}`);
     }
   }
   return [...new Set(resolved)];
@@ -513,29 +583,13 @@ export function generateAgentsContext(projectRoot, { skills = [], dryRun = false
   }
 
   const SHORT_DESCRIPTIONS = {
-    san_backend_expert: 'API, transactions DB et idempotence.',
-    san_brainstorming: 'Idéation produit et scoring matriciel.',
-    san_copywriter: 'Rédaction UX et micro-copies 5 états.',
-    san_design_tokens: 'Tokens BRAND vers CSS, Tailwind et TS.',
-    san_designer: 'Design UI 100% code et canvas stores.',
-    san_devops_expert: 'Docker, CI/CD, Nginx et backups testés.',
-    san_doc_keeper: 'SemVer, CHANGELOG et intégrité doc.',
-    san_executer: 'Delivery full-stack et Quality Gate.',
-    san_exporter: 'Capture Playwright et export PNG/PDF.',
-    san_growth_expert: 'SEO local, acquisition et tracking.',
-    san_init: 'Cadrage initial, règles et isolation Git.',
-    san_planner: 'Découpage cartésien et gouvernance roadmaps.',
-    san_qa_security_expert: 'Audit OWASP, tests E2E et validation.',
-    san_searcher: 'Documentation officielle et Context Shielding.',
-    san_store_legal_expert: 'Conformité stores App/Play et RGPD.',
-    san_subagent_manager: 'Calibrage des sous-agents hermétiques.',
-    san_ux_ui_expert: 'Composants front/mobile, 5 états et 60 fps.'
+    san_ai: 'Unified 7-verb developer flow (init, sync, plan, build, verify, ship, handover) — visual HTML/SVG plans, living context sync, fail-closed gates & handover PDF.'
   };
 
   const skillLines = (skills.length ? skills : getAvailableSkills())
-    .map((s) => `* **${s}** — ${SHORT_DESCRIPTIONS[s] || getSkillDescription(s) || 'Compétence du harnais san_*.'}`)
+    .map((s) => `* **${s}** — ${SHORT_DESCRIPTIONS[s] || getSkillDescription(s) || 'SAN AI Harness workflow skill.'}`)
     .join('\n');
-  content = content.replace('{{SKILLS_LIST}}', skillLines || '* (aucune compétence)');
+  content = content.replace('{{SKILLS_LIST}}', skillLines || '* (none)');
 
   if (!dryRun) {
     fs.writeFileSync(dest, content, 'utf8');
@@ -773,28 +827,29 @@ export function mergeOpencodeConfig(projectRoot, optionsOrDryRun = {}) {
   config.commands = {
     ...existingCommands,
     'san-board': {
-      description: 'Afficher le tableau de bord SAN Swarm et le résumé du workflow',
-      template: 'Appelle l\'outil san_swarm(action: "board") et affiche le tableau de bord complet du workflow à l\'utilisateur.'
+      description: 'Show the SAN Swarm Board table and workflow summary',
+      template: 'Call san_swarm(action: "board") and display the full Swarm Board table and Workflow Summary.'
     },
     'san-swarm': {
-      description: 'Orchestrer une vague parallèle de workers san-* avec vue tableau',
-      template: 'Orchestre cette demande avec san_swarm(action: "dispatch", ...) en respectant .agents/rules/ et affiche le Swarm Board final : $ARGUMENTS'
+      description: 'Dispatch a parallel wave of san-* workers with a live Swarm Board',
+      template: 'Orchestrate this request with san_swarm(action: "dispatch", ...) following .agents/rules/ and show the final Swarm Board: $ARGUMENTS'
     }
   };
 
   const orchestratorPrompt = [
-    '# `san-orchestrator` — Orchestrateur Principal SAN AI Harness v3.0',
+    '# `san-orchestrator` — Primary Orchestrator (SAN AI Harness v4.0)',
     '',
-    'Tu utilises le modèle choisi par l’utilisateur via `/model` (ne jamais demander ou forcer un autre modèle d’orchestration).',
-    '- **Tâches simples / mono-couche :** le cycle natif `Plan → Execute` est autorisé directement après respect des règles `.agents/rules/*.md`.',
-    '- **Features multi-couches, Studio Duel UI, ou audit contradictoire (`san-qa-auditor`) :** privilégie `san_swarm(action: "dispatch", waveTitle: "...", tasks: [...])` pour alimenter le Swarm Board en direct. Les 8 workers `san-*` sont déjà liés à `opencode.executor` dans `opencode.json` / `.agents/models.json` (y compris en appel `subagent` natif — ne jamais prétendre qu’ils basculent sur le modèle principal).',
-    '- **Vue Tableau Obligatoire :** Dès que `san_swarm` est invoqué (ou sur `/san-board`, qui trace aussi les sous-agents natifs), affiche intégralement le tableau Markdown Swarm Board et le Workflow Summary retournés dans ta réponse finale à l’utilisateur.',
-    '- **Alignement Socratique :** Pose tes questions structurantes (`question`) et inspecte les URLs d’inspiration avant de déléguer une roadmap ou une refonte UI.'
+    'You inherit the user\'s active `/model` (never demand or hardcode another orchestration model).',
+    '- **Developer Flow:** `/san_ai [init|sync|plan|build|verify|ship|handover]`.',
+    '- **Small / single-layer tasks:** use native `Plan -> Execute` directly after reading `.agents/rules/*.md`.',
+    '- **Multi-layer features, disjoint waves, or adversarial audits (`san-auditor`):** prefer `san_swarm(action: "dispatch", waveTitle: "...", tasks: [...])` to populate the Swarm Board. The 4 `san-*` workers are bound to `opencode.executor` in `opencode.json` / `.agents/models.json`.',
+    '- **External Skills:** honor installed companion skills (such as `impeccable` for UI/UX) alongside `san_*` runbooks.',
+    '- **Swarm Board:** whenever `san_swarm` runs (or on `/san-board`), display the full Markdown Swarm Board table and Workflow Summary.'
   ].join('\n');
 
   const generatedAgents = {
     'san-orchestrator': {
-      description: 'Orchestrateur principal SAN AI Harness (Plan->Execute simple, Swarm parallèle multi-couches avec vue tableau)',
+      description: 'Primary SAN AI Harness orchestrator (7-verb /san_ai flow, direct Plan->Execute or parallel san_swarm)',
       mode: 'primary',
       system: orchestratorPrompt
     }
@@ -820,8 +875,11 @@ export function mergeOpencodeConfig(projectRoot, optionsOrDryRun = {}) {
 
   const existingAgents =
     config.agents && typeof config.agents === 'object' && !Array.isArray(config.agents)
-      ? config.agents
+      ? { ...config.agents }
       : {};
+  for (const obsoleteFile of OBSOLETE_AGENTS) {
+    delete existingAgents[obsoleteFile.replace(/\.md$/i, '')];
+  }
   config.agents = {
     ...existingAgents,
     ...generatedAgents
@@ -913,33 +971,33 @@ export function configureModels(targetDirOrOptions = {}, maybeOptions = {}) {
     const ocExists = fs.existsSync(ocPath);
     console.log('');
     console.log(`${colors.cyan}============================================================${colors.reset}`);
-    console.log(`${colors.bold}${colors.brightCyan}  GOUVERNANCE MODÈLES DUAL-HARNESS — SAN AI HARNESS v${getFrameworkVersion()}${colors.reset}`);
+    console.log(`${colors.bold}${colors.brightCyan}  DUAL-HARNESS MODEL CONFIG — SAN AI HARNESS v${getFrameworkVersion()}${colors.reset}`);
     console.log(`${colors.cyan}============================================================${colors.reset}`);
-    console.log(`  ${colors.bold}Projet${colors.reset}        : ${projectRoot}`);
-    console.log(`  ${colors.bold}Profil${colors.reset}        : ${colors.cyan}${config.profile}${colors.reset}`);
-    console.log(`  ${colors.bold}Compaction${colors.reset}    : ${colors.cyan}${config.compaction.targetTokens} tokens${colors.reset}`);
-    console.log(`  ${colors.bold}models.json${colors.reset}   : ${state.path} ${colors.gray}(${modelsStatus})${colors.reset}`);
+    console.log(`  ${colors.bold}Project${colors.reset}     : ${projectRoot}`);
+    console.log(`  ${colors.bold}Profile${colors.reset}     : ${colors.cyan}${config.profile}${colors.reset}`);
+    console.log(`  ${colors.bold}Compaction${colors.reset}  : ${colors.cyan}${config.compaction.targetTokens} tokens${colors.reset}`);
+    console.log(`  ${colors.bold}models.json${colors.reset} : ${state.path} ${colors.gray}(${modelsStatus})${colors.reset}`);
     if (dryRun) {
-      console.log(`  ${colors.yellow}${colors.bold}[DRY-RUN]${colors.reset} Mode simulation actif — aucun fichier écrit.`);
+      console.log(`  ${colors.yellow}${colors.bold}[DRY-RUN]${colors.reset} Simulation mode active — zero files written.`);
     }
     console.log('');
-    console.log(`  ${colors.bold}Google Antigravity (agy / swarm) :${colors.reset}`);
-    console.log(`    • orchestrator : ${colors.cyan}${config.agy.orchestrator}${colors.reset} ${colors.gray}(géré via /model)${colors.reset}`);
+    console.log(`  ${colors.bold}Google Antigravity (agy / swarm):${colors.reset}`);
+    console.log(`    • orchestrator : ${colors.cyan}${config.agy.orchestrator}${colors.reset} ${colors.gray}(follows /model)${colors.reset}`);
     console.log(`    • executor     : ${colors.brightGreen}${config.agy.executor}${colors.reset}`);
-    console.log(`  ${colors.bold}OpenCode V2.3 (opencode.json / san_swarm) :${colors.reset}`);
-    console.log(`    • orchestrator : ${colors.cyan}${config.opencode.orchestrator}${colors.reset} ${colors.gray}(géré via /model)${colors.reset}`);
+    console.log(`  ${colors.bold}OpenCode V2.3 (opencode.json / san_swarm):${colors.reset}`);
+    console.log(`    • orchestrator : ${colors.cyan}${config.opencode.orchestrator}${colors.reset} ${colors.gray}(follows /model)${colors.reset}`);
     console.log(`    • executor     : ${colors.brightGreen}${config.opencode.executor}${colors.reset}`);
 
     if (opencodeMerge) {
       console.log('');
       if (opencodeMerge.status === 'skipped-invalid') {
-        console.log(`  ${colors.yellow}[!] opencode.json ignoré (JSON existant invalide).${colors.reset}`);
+        console.log(`  ${colors.yellow}[!] opencode.json skipped (invalid existing JSON).${colors.reset}`);
       } else {
-        console.log(`  ${colors.green}✔${colors.reset} ${colors.bold}opencode.json${colors.reset} resynchronisé (${opencodeMerge.status}, ${opencodeMerge.agentsCount} agents -> ${colors.brightGreen}${opencodeMerge.model}${colors.reset})`);
+        console.log(`  ${colors.green}✔${colors.reset} ${colors.bold}opencode.json${colors.reset} synced (${opencodeMerge.status}, ${opencodeMerge.agentsCount} agents -> ${colors.brightGreen}${opencodeMerge.model}${colors.reset})`);
       }
     } else if (ocExists) {
       console.log('');
-      console.log(`  ${colors.green}✔${colors.reset} ${colors.bold}opencode.json${colors.reset} détecté à la racine`);
+      console.log(`  ${colors.green}✔${colors.reset} ${colors.bold}opencode.json${colors.reset} detected at project root`);
     }
     console.log(`${colors.cyan}============================================================${colors.reset}\n`);
   }
@@ -1020,10 +1078,16 @@ export function purgeObsoleteArtifacts(agentsDir, { dryRun = false } = {}) {
     { path: path.join(agentsDir, 'cache'), label: '.agents/cache' },
     { path: path.join(agentsDir, 'hooks', 'scripts', 'post_tool_indexer.mjs'), label: '.agents/hooks/scripts/post_tool_indexer.mjs' },
     { path: path.join(agentsDir, 'hooks', 'scripts', 'stop_guard.mjs'), label: '.agents/hooks/scripts/stop_guard.mjs' },
-    { path: path.join(agentsDir, 'skills', 'san_cartographer'), label: '.agents/skills/san_cartographer' },
-    { path: path.join(agentsDir, 'skills', 'san_transcriber'), label: '.agents/skills/san_transcriber' },
     { path: path.join(agentsDir, 'AGENTS.md'), label: '.agents/AGENTS.md' },
-    { path: path.join(agentsDir, 'rules.json'), label: '.agents/rules.json' }
+    { path: path.join(agentsDir, 'rules.json'), label: '.agents/rules.json' },
+    ...OBSOLETE_SKILLS.map((sk) => ({
+      path: path.join(agentsDir, 'skills', sk),
+      label: `.agents/skills/${sk}`
+    })),
+    ...OBSOLETE_AGENTS.map((ag) => ({
+      path: path.join(agentsDir, 'agents', ag),
+      label: `.agents/agents/${ag}`
+    }))
   ];
 
   for (const t of targets) {
@@ -1079,24 +1143,23 @@ export function migrateLegacyModelRoutingInProjectRule(content) {
     return { content, migrated: false };
   }
 
-  const buildV3Section = (headingNum = '3') => `## ${headingNum}. DOCTRINE DUAL-HARNESS & PROFIL EXÉCUTEUR UNIFIÉ (\`.agents/models.json\`)
+  const buildV4Section = (headingNum = '3') => `## ${headingNum}. DUAL-HARNESS ROUTING (\`.agents/models.json\`)
 
-> **Orchestration Libre (\`/model\`) & Délégation Adaptative :** L'orchestrateur principal hérite du \`/model\` choisi par l'utilisateur (\`inherit-user-model\`).
-> - **Tâches simples / mono-couche :** le cycle natif \`Plan → Execute\` est autorisé en direct dans le respect des règles \`.agents/rules/*.md\`.
-> - **Features multi-couches, Studio Duel UI & Audit \`san-qa-auditor\` :** délégation parallèle pilotée par \`.agents/models.json\` (\`san-harness models\`) via \`swarm(action: "add", model: "<agy.executor>")\` sous Antigravity ou \`san_swarm\` / \`subagent\` (\`<opencode.executor>\`) sous OpenCode V2.3.
+Orchestrator inherits your active \`/model\` (\`inherit-user-model\`). Configure workers with \`san-harness models\`.
+- **Small / single-layer task:** direct \`Plan -> Execute\`.
+- **Multi-layer / parallel waves:** \`swarm(action: "add", model: "<agy.executor>")\` (Antigravity) or \`san_swarm\` / \`subagent\` (\`<opencode.executor>\`, OpenCode V2.3).
 
-| Rôle / Worker (\`san-*\`) | Exécuteur Unifié (\`.agents/models.json\`) | Périmètre & Responsabilité |
-| :--- | :--- | :--- |
-| **Orchestrateur** | \`/model\` utilisateur (\`inherit-user-model\`) | Alignement préalable, Plan→Execute simple ou pilotage parallèle \`swarm\` / \`san_swarm\`. |
-| **\`san-architect\` / \`san-researcher\`** | \`agy.executor\` \| \`opencode.executor\` | Investigation, Contract-First (OpenAPI/Zod), Fitness Functions, Pre-Mortem. |
-| **\`san-qa-auditor\`** | \`agy.executor\` \| \`opencode.executor\` | Inquisiteur lecture seule, substance des tests, OWASP, audit DOM/PNG. |
-| **\`san-coder-back\` / \`san-coder-front\`** | \`agy.executor\` \| \`opencode.executor\` | Backend ACID & Frontend 5 états UI (< 220 lignes/fichier), tests réels. |
-| **\`san-designer-worker\` / \`san-ops-devops\` / \`san-growth-legal\`** | \`agy.executor\` \| \`opencode.executor\` | Studio Duel UI (\`export_png.mjs\`), CI/CD rollback < 30s, conformité stores/RGPD. |`;
+| Worker | Access | Executor Source | Primary Responsibility |
+| :--- | :--- | :--- | :--- |
+| \`san-explorer\` | Read-only (\`sandbox\`) | \`agy.executor\` \| \`opencode.executor\` | Codebase recon (\`file:line\`), security checks, 2+ options |
+| \`san-architect\` | Read-only (\`off\`) | \`agy.executor\` \| \`opencode.executor\` | Pre-Mortem, Contract-First schemas, disjoint waves, ADR |
+| \`san-builder\` | Write (\`auto\`) | \`agy.executor\` \| \`opencode.executor\` | Modular code, ACID DB, real tests, DevOps, external skills |
+| \`san-auditor\` | Read-only (\`auto\`) | \`agy.executor\` \| \`opencode.executor\` | OWASP/BOLA/secrets, test substance, DOM/PNG, \`PASS | REWORK\` |`;
 
   let next = content;
-  const secMatch = next.match(/##\s*([23])\.\s*(?:ROUTAGE STRICT DES MOD[ÈE]LES ANTIGRAVITY|DOCTRINE D'ORCHESTRATION SOUVERAINE|DOCTRINE DUAL-HARNESS[^\r\n]*)[\s\S]*?(?=\r?\n---\r?\n|\r?\n##\s*[34]\.|$)/i);
+  const secMatch = next.match(/##\s*([234])\.\s*(?:ROUTAGE STRICT DES MOD[ÈE]LES ANTIGRAVITY|DOCTRINE D'ORCHESTRATION SOUVERAINE|DOCTRINE DUAL-HARNESS[^\r\n]*)[\s\S]*?(?=\r?\n---\r?\n|\r?\n##\s*[345]\.|$)/i);
   if (secMatch) {
-    next = next.replace(secMatch[0], buildV3Section(secMatch[1]));
+    next = next.replace(secMatch[0], buildV4Section(secMatch[1]));
   }
 
   next = next
@@ -1350,19 +1413,19 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
     opencodeDetected: false,
     allPassed: false,
     pillars: {
-      governance: { title: '1. Gouvernance souveraine (<root>/AGENTS.md)', passed: false, checks: [] },
-      rules: { title: '2. Règles normatives (.agents/rules/*.md)', passed: false, checks: [] },
-      agents: { title: '3. Sous-agents natifs (.agents/agents/*.md)', passed: false, checks: [] },
-      hooks: { title: '4. Garde-fous mécaniques & Compaction 120k (3 hooks, zéro cache)', passed: false, checks: [] },
-      skills: { title: `5. Catalogue des ${expectedSkills.length} skills (.agents/skills/ | skills.json <= 130 lignes)`, passed: false, checks: [] },
-      gitHygiene: { title: '6. Étanchéité Git (.gitignore ou .git/info/exclude)', passed: false, checks: [] }
+      governance: { title: '1. Governance & Models (<root>/AGENTS.md + models.json)', passed: false, checks: [] },
+      rules: { title: '2. Project Rules (.agents/rules/*.md)', passed: false, checks: [] },
+      agents: { title: `3. Native Workers (${CANONICAL_AGENTS.length} agents, 3 read-only)`, passed: false, checks: [] },
+      hooks: { title: '4. Mechanical Hooks & 120k Compaction (3 hooks, zero cache)', passed: false, checks: [] },
+      skills: { title: `5. Unified Workflow Skill (${expectedSkills.length} skill: san_ai, 7 verbs, <= 130 lines)`, passed: false, checks: [] },
+      gitHygiene: { title: '6. Git Isolation (.gitignore or .git/info/exclude)', passed: false, checks: [] }
     }
   };
 
-  // Pilier 1 : Gouvernance souveraine (<root>/AGENTS.md, .agents/models.json, cohérence OpenCode optionnelle)
+  // Pillar 1: Governance
   const agentsMdPath = path.join(projectRoot, 'AGENTS.md');
   if (!fs.existsSync(agentsMdPath)) {
-    report.pillars.governance.checks.push({ ok: false, msg: 'Fichier AGENTS.md absent à la racine du projet' });
+    report.pillars.governance.checks.push({ ok: false, msg: 'AGENTS.md missing at project root' });
   } else {
     try {
       const content = fs.readFileSync(agentsMdPath, 'utf8');
@@ -1370,18 +1433,18 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
       const startsWithYaml = content.trimStart().startsWith('---');
 
       if (startsWithYaml) {
-        report.pillars.governance.checks.push({ ok: false, msg: 'AGENTS.md ne doit PAS posséder de frontmatter YAML (always_on natif)' });
+        report.pillars.governance.checks.push({ ok: false, msg: 'AGENTS.md must NOT contain YAML frontmatter (native always_on)' });
       } else {
-        report.pillars.governance.checks.push({ ok: true, msg: 'AGENTS.md sans frontmatter YAML (always_on natif)' });
+        report.pillars.governance.checks.push({ ok: true, msg: 'AGENTS.md has no YAML frontmatter' });
       }
 
       if (size >= 4096) {
-        report.pillars.governance.checks.push({ ok: false, msg: `AGENTS.md taille excessive : ${size} octets (doit être < 4096 octets)` });
+        report.pillars.governance.checks.push({ ok: false, msg: `AGENTS.md too large: ${size} bytes (max < 4096 bytes)` });
       } else {
-        report.pillars.governance.checks.push({ ok: true, msg: `AGENTS.md taille compacte : ${size} octets (< 4096 octets)` });
+        report.pillars.governance.checks.push({ ok: true, msg: `AGENTS.md compact: ${size} bytes (< 4096 bytes)` });
       }
     } catch (e) {
-      report.pillars.governance.checks.push({ ok: false, msg: `Erreur lecture AGENTS.md : ${e.message}` });
+      report.pillars.governance.checks.push({ ok: false, msg: `Failed to read AGENTS.md: ${e.message}` });
     }
   }
 
@@ -1389,7 +1452,7 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
   if (!fs.existsSync(modelsJsonPath)) {
     report.pillars.governance.checks.push({
       ok: false,
-      msg: '.agents/models.json absent — exécutez "san-harness update"'
+      msg: '.agents/models.json missing — run "san-harness update"'
     });
   } else {
     try {
@@ -1397,7 +1460,7 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
       if (!modelsParsed || typeof modelsParsed !== 'object' || Array.isArray(modelsParsed)) {
         report.pillars.governance.checks.push({
           ok: false,
-          msg: '.agents/models.json invalide (objet JSON requis) — exécutez "san-harness update"'
+          msg: '.agents/models.json invalid (JSON object required) — run "san-harness update"'
         });
       } else {
         const installedVersion = typeof modelsParsed.version === 'string' && modelsParsed.version.trim()
@@ -1408,12 +1471,12 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
         if (installedVersion !== expectedVersion) {
           report.pillars.governance.checks.push({
             ok: false,
-            msg: `.agents/models.json version désalignée (dépôt: ${installedVersion || 'absente'}, CLI: ${expectedVersion}) — exécutez "san-harness update"`
+            msg: `.agents/models.json version mismatch (repo: ${installedVersion || 'missing'}, CLI: ${expectedVersion}) — run "san-harness update"`
           });
         } else {
           report.pillars.governance.checks.push({
             ok: true,
-            msg: `.agents/models.json version conforme (v${expectedVersion})`
+            msg: `.agents/models.json version aligned (v${expectedVersion})`
           });
         }
 
@@ -1424,19 +1487,19 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
         if (!hasOrchestratorLocks) {
           report.pillars.governance.checks.push({
             ok: false,
-            msg: '.agents/models.json invalide (orchestrator inherit-user-model & compaction >= 10000 requis) — exécutez "san-harness update"'
+            msg: '.agents/models.json invalid (inherit-user-model & compaction >= 10000 required) — run "san-harness update"'
           });
         } else {
           report.pillars.governance.checks.push({
             ok: true,
-            msg: '.agents/models.json routage libre (inherit-user-model) & compaction configurés'
+            msg: '.agents/models.json free orchestrator routing & compaction configured'
           });
         }
       }
     } catch (e) {
       report.pillars.governance.checks.push({
         ok: false,
-        msg: `.agents/models.json JSON invalide (${e.message}) — exécutez "san-harness update"`
+        msg: `.agents/models.json invalid JSON (${e.message}) — run "san-harness update"`
       });
     }
   }
@@ -1448,7 +1511,7 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
     if (!fs.existsSync(opencodeJsonPath)) {
       report.pillars.governance.checks.push({
         ok: false,
-        msg: 'Dossier .agents/opencode/ présent sans opencode.json à la racine — exécutez "san-harness update --opencode"'
+        msg: '.agents/opencode/ present without opencode.json at root — run "san-harness update --opencode"'
       });
     } else {
       try {
@@ -1463,18 +1526,18 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
         if (!ocValid) {
           report.pillars.governance.checks.push({
             ok: false,
-            msg: 'opencode.json désynchronisé (default_agent san-orchestrator, plugin ./.agents/opencode ou compaction.auto manquant) — exécutez "san-harness update --opencode"'
+            msg: 'opencode.json out of sync (default_agent san-orchestrator, plugin ./.agents/opencode, or compaction.auto missing) — run "san-harness update --opencode"'
           });
         } else {
           report.pillars.governance.checks.push({
             ok: true,
-            msg: 'opencode.json conforme (san-orchestrator, plugin & compaction auto)'
+            msg: 'opencode.json valid (san-orchestrator, plugin & auto compaction)'
           });
         }
       } catch (e) {
         report.pillars.governance.checks.push({
           ok: false,
-          msg: `opencode.json JSON invalide : ${e.message}`
+          msg: `opencode.json invalid JSON: ${e.message}`
         });
       }
     }
@@ -1486,38 +1549,38 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
     if (!deployedPluginHash || (sourcePluginHash && deployedPluginHash !== sourcePluginHash)) {
       report.pillars.governance.checks.push({
         ok: false,
-        msg: `.agents/opencode/san-harness-plugin.mjs désynchronisé avec la CLI v${expectedVersion} — exécutez "san-harness update --opencode"`
+        msg: `.agents/opencode/san-harness-plugin.mjs out of sync with CLI v${expectedVersion} — run "san-harness update --opencode"`
       });
     } else {
       report.pillars.governance.checks.push({
         ok: true,
-        msg: `.agents/opencode/san-harness-plugin.mjs synchronisé (SHA-256 CLI v${expectedVersion})`
+        msg: `.agents/opencode/san-harness-plugin.mjs synced (SHA-256 CLI v${expectedVersion})`
       });
     }
   }
 
   report.pillars.governance.passed = report.pillars.governance.checks.length > 0 && report.pillars.governance.checks.every(c => c.ok);
 
-  // Pilier 2 : Règles normatives (.agents/rules/*.md)
+  // Pillar 2: Rules
   const rulesDir = path.join(agentsDir, 'rules');
   const obsoleteRulesJson = path.join(agentsDir, 'rules.json');
   if (fs.existsSync(obsoleteRulesJson)) {
-    report.pillars.rules.checks.push({ ok: false, msg: 'Fichier obsolète .agents/rules.json détecté (doit être supprimé)' });
+    report.pillars.rules.checks.push({ ok: false, msg: 'Obsolete .agents/rules.json detected — run "san-harness update"' });
   }
 
   const expectedRules = CANONICAL_RULES.map(r => r.target);
   if (!fs.existsSync(rulesDir)) {
-    report.pillars.rules.checks.push({ ok: false, msg: 'Répertoire .agents/rules/ absent' });
+    report.pillars.rules.checks.push({ ok: false, msg: '.agents/rules/ directory missing' });
   } else {
     for (const r of expectedRules) {
       const rPath = path.join(rulesDir, r);
       if (!fs.existsSync(rPath)) {
-        report.pillars.rules.checks.push({ ok: false, msg: `Règle obligatoire manquante : ${r}` });
+        report.pillars.rules.checks.push({ ok: false, msg: `Required rule missing: ${r}` });
       } else {
         try {
           const content = fs.readFileSync(rPath, 'utf8');
           if (!hasTriggerFrontmatter(content)) {
-            report.pillars.rules.checks.push({ ok: false, msg: `Règle ${r} sans frontmatter YAML valide (trigger:)` });
+            report.pillars.rules.checks.push({ ok: false, msg: `Rule ${r} missing YAML trigger frontmatter` });
           } else if (
             r === 'PROJECT.md' &&
             (/ROUTAGE STRICT DES MOD[ÈE]LES ANTIGRAVITY|DOCTRINE D'ORCHESTRATION SOUVERAINE/i.test(content) ||
@@ -1526,74 +1589,82 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
           ) {
             report.pillars.rules.checks.push({
               ok: false,
-              msg: 'Règle PROJECT.md contient encore un routage/cache legacy (v2.x) — exécutez "san-harness update"'
+              msg: 'PROJECT.md still contains legacy routing/cache references — run "san-harness update"'
             });
           } else {
-            report.pillars.rules.checks.push({ ok: true, msg: `Règle ${r} avec frontmatter YAML valide (trigger:)` });
+            report.pillars.rules.checks.push({ ok: true, msg: `Rule ${r} valid (trigger frontmatter)` });
           }
         } catch (e) {
-          report.pillars.rules.checks.push({ ok: false, msg: `Erreur lecture ${r} : ${e.message}` });
+          report.pillars.rules.checks.push({ ok: false, msg: `Failed to read ${r}: ${e.message}` });
         }
       }
     }
   }
   report.pillars.rules.passed = report.pillars.rules.checks.length >= expectedRules.length && report.pillars.rules.checks.every(c => c.ok);
 
-  // Pilier 3 : Sous-agents natifs (.agents/agents/*.md)
+  // Pillar 3: Workers
   const agentsSubDir = path.join(agentsDir, 'agents');
   const expectedAgents = CANONICAL_AGENTS;
   if (!fs.existsSync(agentsSubDir)) {
-    report.pillars.agents.checks.push({ ok: false, msg: 'Répertoire .agents/agents/ absent' });
+    report.pillars.agents.checks.push({ ok: false, msg: '.agents/agents/ directory missing' });
   } else {
     for (const a of expectedAgents) {
       const aPath = path.join(agentsSubDir, a);
       if (!fs.existsSync(aPath)) {
-        report.pillars.agents.checks.push({ ok: false, msg: `Sous-agent manquant : ${a}` });
+        report.pillars.agents.checks.push({ ok: false, msg: `Worker missing: ${a}` });
       } else {
         try {
           const content = fs.readFileSync(aPath, 'utf8');
           if (!content.trimStart().startsWith('---') || !content.includes('name:')) {
-            report.pillars.agents.checks.push({ ok: false, msg: `Sous-agent ${a} invalide (frontmatter YAML manquant)` });
+            report.pillars.agents.checks.push({ ok: false, msg: `Worker ${a} invalid (YAML frontmatter missing)` });
           } else if (
             /gemini-3\.8-flash-high|gemini-3\.1-pro-high|gemini-4-hydrogen-xhigh|\bREPO_MAP\.md\b|\.agents\/cache/i.test(content) ||
-            (!content.includes('models.json') && !content.includes('san-harness models') && !content.includes('san-framework models'))
+            (!content.includes('models.json') && !content.includes('san-harness models'))
           ) {
             report.pillars.agents.checks.push({
               ok: false,
-              msg: `Sous-agent ${a} contient un modèle hardcodé ou du cache obsolète — exécutez "san-harness update"`
+              msg: `Worker ${a} contains legacy hardcoded model or cache reference — run "san-harness update"`
             });
           } else {
-            report.pillars.agents.checks.push({ ok: true, msg: `Sous-agent ${a} présent et valide (v3.0 Dual-Harness)` });
+            report.pillars.agents.checks.push({ ok: true, msg: `Worker ${a} valid (v4.0 Dual-Harness)` });
           }
         } catch (e) {
-          report.pillars.agents.checks.push({ ok: false, msg: `Erreur lecture ${a} : ${e.message}` });
+          report.pillars.agents.checks.push({ ok: false, msg: `Failed to read ${a}: ${e.message}` });
         }
+      }
+    }
+    for (const obs of OBSOLETE_AGENTS) {
+      if (fs.existsSync(path.join(agentsSubDir, obs))) {
+        report.pillars.agents.checks.push({
+          ok: false,
+          msg: `Obsolete v3 worker present: ${obs} — run "san-harness update"`
+        });
       }
     }
   }
   report.pillars.agents.passed = report.pillars.agents.checks.length >= expectedAgents.length && report.pillars.agents.checks.every(c => c.ok);
 
-  // Pilier 4 : Garde-fous mécaniques (.agents/hooks.json & scripts) + Purge .agents/cache + Intégrité SHA-256
+  // Pillar 4: Hooks + zero cache + SHA-256
   const hooksJsonPath = path.join(agentsDir, 'hooks.json');
   const hooksScriptsDir = path.join(agentsDir, 'hooks', 'scripts');
   if (!fs.existsSync(hooksJsonPath)) {
-    report.pillars.hooks.checks.push({ ok: false, msg: 'Fichier .agents/hooks.json absent' });
+    report.pillars.hooks.checks.push({ ok: false, msg: '.agents/hooks.json missing' });
   } else {
     try {
       JSON.parse(fs.readFileSync(hooksJsonPath, 'utf8'));
-      report.pillars.hooks.checks.push({ ok: true, msg: '.agents/hooks.json présent et syntaxiquement valide' });
+      report.pillars.hooks.checks.push({ ok: true, msg: '.agents/hooks.json valid JSON' });
       const hooksHash = sha256File(hooksJsonPath);
       const srcHooksHash = sha256File(path.join(HOOKS_SRC_DIR, 'hooks.json'));
       if (srcHooksHash && hooksHash !== srcHooksHash) {
         report.pillars.hooks.checks.push({
           ok: false,
-          msg: `Hook .agents/hooks.json désynchronisé avec la CLI v${expectedVersion} — exécutez "san-harness update"`
+          msg: `.agents/hooks.json out of sync with CLI v${expectedVersion} — run "san-harness update"`
         });
       } else {
-        report.pillars.hooks.checks.push({ ok: true, msg: '.agents/hooks.json synchronisé (SHA-256 CLI)' });
+        report.pillars.hooks.checks.push({ ok: true, msg: '.agents/hooks.json synced (SHA-256 CLI)' });
       }
     } catch (e) {
-      report.pillars.hooks.checks.push({ ok: false, msg: `.agents/hooks.json JSON invalide : ${e.message}` });
+      report.pillars.hooks.checks.push({ ok: false, msg: `.agents/hooks.json invalid JSON: ${e.message}` });
     }
   }
 
@@ -1601,7 +1672,7 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
   for (const s of expectedScripts) {
     const sPath = path.join(hooksScriptsDir, s);
     if (!fs.existsSync(sPath)) {
-      report.pillars.hooks.checks.push({ ok: false, msg: `Script de hook manquant : ${s}` });
+      report.pillars.hooks.checks.push({ ok: false, msg: `Hook script missing: ${s}` });
     } else {
       let isExec = false;
       try {
@@ -1609,9 +1680,9 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
         isExec = (stats.mode & 0o111) !== 0;
       } catch {}
       if (!isExec) {
-        report.pillars.hooks.checks.push({ ok: false, msg: `Script ${s} non exécutable (chmod +x requis)` });
+        report.pillars.hooks.checks.push({ ok: false, msg: `Hook script ${s} not executable (chmod +x required)` });
       } else {
-        report.pillars.hooks.checks.push({ ok: true, msg: `Script ${s} présent et exécutable` });
+        report.pillars.hooks.checks.push({ ok: true, msg: `Hook script ${s} executable` });
       }
 
       const deployedScriptHash = sha256File(sPath);
@@ -1619,10 +1690,10 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
       if (srcScriptHash && deployedScriptHash !== srcScriptHash) {
         report.pillars.hooks.checks.push({
           ok: false,
-          msg: `Hook hooks/scripts/${s} désynchronisé avec la CLI v${expectedVersion} — exécutez "san-harness update"`
+          msg: `Hook hooks/scripts/${s} out of sync with CLI v${expectedVersion} — run "san-harness update"`
         });
       } else {
-        report.pillars.hooks.checks.push({ ok: true, msg: `Hook ${s} synchronisé (SHA-256 CLI)` });
+        report.pillars.hooks.checks.push({ ok: true, msg: `Hook ${s} synced (SHA-256 CLI)` });
       }
     }
   }
@@ -1631,31 +1702,39 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
   if (fs.existsSync(legacyCacheDir)) {
     report.pillars.hooks.checks.push({
       ok: false,
-      msg: 'Dossier obsolète .agents/cache/ encore présent — exécutez "san-harness update" pour le purger'
+      msg: 'Obsolete .agents/cache/ directory present — run "san-harness update" to purge it'
     });
   } else {
-    report.pillars.hooks.checks.push({ ok: true, msg: 'Zéro .agents/cache/ (compaction 120k active)' });
+    report.pillars.hooks.checks.push({ ok: true, msg: 'Zero .agents/cache/ (120k compaction active)' });
   }
   report.pillars.hooks.passed = report.pillars.hooks.checks.length >= (2 + expectedScripts.length) && report.pillars.hooks.checks.every(c => c.ok);
 
-  // Pilier 5 : Catalogue des skills (.agents/skills/ ou .agents/skills.json <= 130 lignes)
+  // Pillar 5: Skills
   const skillsSubDir = path.join(agentsDir, 'skills');
   const skillsJsonPath = path.join(agentsDir, 'skills.json');
 
   const validateSkillInDir = (baseDir, skillName, sourceLabel) => {
     const skMd = path.join(baseDir, skillName, 'SKILL.md');
     if (!fs.existsSync(skMd)) {
-      return { ok: false, msg: `Skill manquant ou sans SKILL.md (${sourceLabel}) : ${skillName}` };
+      return { ok: false, msg: `Skill missing or lacking SKILL.md (${sourceLabel}): ${skillName}` };
     }
     try {
       const content = fs.readFileSync(skMd, 'utf8');
       const lineCount = content.split('\n').length;
       if (lineCount > 130) {
-        return { ok: false, msg: `Skill ${skillName}/SKILL.md trop long : ${lineCount} lignes (max: 130)` };
+        return { ok: false, msg: `Skill ${skillName}/SKILL.md too long: ${lineCount} lines (max: 130)` };
       }
-      return { ok: true, msg: `Skill ${skillName} valide (${lineCount} lignes <= 130 via ${sourceLabel})` };
+      if (skillName === 'san_ai') {
+        const missingVerbs = CANONICAL_VERBS.filter(
+          (v) => !fs.existsSync(path.join(baseDir, skillName, 'references', `${v}.md`))
+        );
+        if (missingVerbs.length > 0) {
+          return { ok: false, msg: `Skill san_ai missing verb playbook(s): ${missingVerbs.join(', ')}` };
+        }
+      }
+      return { ok: true, msg: `Skill ${skillName} valid (${lineCount} lines <= 130, 7 verb playbooks via ${sourceLabel})` };
     } catch (e) {
-      return { ok: false, msg: `Erreur lecture ${skillName} : ${e.message}` };
+      return { ok: false, msg: `Failed to read ${skillName}: ${e.message}` };
     }
   };
 
@@ -1664,13 +1743,13 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
       const parsed = JSON.parse(fs.readFileSync(skillsJsonPath, 'utf8'));
       const rawInherits = Array.isArray(parsed?.inherits) ? parsed.inherits : [];
       if (rawInherits.length === 0) {
-        report.pillars.skills.checks.push({ ok: false, msg: '.agents/skills.json ne déclare aucun chemin dans "inherits"' });
+        report.pillars.skills.checks.push({ ok: false, msg: '.agents/skills.json declares zero paths in "inherits"' });
       } else {
         const validInheritedDirs = [];
         for (const entry of rawInherits) {
           const rawPath = typeof entry === 'string' ? entry : entry?.path;
           if (!rawPath || typeof rawPath !== 'string') {
-            report.pillars.skills.checks.push({ ok: false, msg: 'Entrée "inherits" invalide dans .agents/skills.json' });
+            report.pillars.skills.checks.push({ ok: false, msg: 'Invalid "inherits" entry in .agents/skills.json' });
             continue;
           }
           const expanded = rawPath.startsWith('~/')
@@ -1680,10 +1759,10 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
             ? expanded
             : path.resolve(projectRoot, expanded);
           if (!fs.existsSync(resolvedDir)) {
-            report.pillars.skills.checks.push({ ok: false, msg: `Chemin hérité introuvable dans .agents/skills.json : ${resolvedDir}` });
+            report.pillars.skills.checks.push({ ok: false, msg: `Inherited path not found in .agents/skills.json: ${resolvedDir}` });
           } else {
             validInheritedDirs.push(resolvedDir);
-            report.pillars.skills.checks.push({ ok: true, msg: `Mode léger (.agents/skills.json) : héritage valide depuis ${resolvedDir}` });
+            report.pillars.skills.checks.push({ ok: true, msg: `Light mode (.agents/skills.json) inherits from ${resolvedDir}` });
           }
         }
 
@@ -1701,7 +1780,7 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
               }
             }
             if (!foundDir) {
-              report.pillars.skills.checks.push({ ok: false, msg: `Skill manquant dans les chemins hérités (.agents/skills.json) : ${sk}` });
+              report.pillars.skills.checks.push({ ok: false, msg: `Skill missing in inherited paths (.agents/skills.json): ${sk}` });
             } else {
               report.pillars.skills.checks.push(validateSkillInDir(foundDir, sk, foundDir === skillsSubDir ? '.agents/skills' : 'inherits'));
             }
@@ -1709,18 +1788,26 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
         }
       }
     } catch (e) {
-      report.pillars.skills.checks.push({ ok: false, msg: `.agents/skills.json JSON invalide : ${e.message}` });
+      report.pillars.skills.checks.push({ ok: false, msg: `.agents/skills.json invalid JSON: ${e.message}` });
     }
   } else if (!fs.existsSync(skillsSubDir)) {
-    report.pillars.skills.checks.push({ ok: false, msg: 'Répertoire .agents/skills/ (et .agents/skills.json) absent' });
+    report.pillars.skills.checks.push({ ok: false, msg: '.agents/skills/ (and .agents/skills.json) missing' });
   } else {
     for (const sk of expectedSkills) {
       report.pillars.skills.checks.push(validateSkillInDir(skillsSubDir, sk, '.agents/skills'));
     }
+    for (const obs of OBSOLETE_SKILLS) {
+      if (fs.existsSync(path.join(skillsSubDir, obs))) {
+        report.pillars.skills.checks.push({
+          ok: false,
+          msg: `Obsolete skill present: ${obs} — run "san-harness update"`
+        });
+      }
+    }
   }
   report.pillars.skills.passed = report.pillars.skills.checks.length >= expectedSkills.length && report.pillars.skills.checks.every(c => c.ok);
 
-  // Pilier 6 : Étanchéité Git (.gitignore ou .git/info/exclude)
+  // Pillar 6: Git isolation
   const gitignorePath = path.join(projectRoot, '.gitignore');
   let excludePath = null;
   try {
@@ -1749,13 +1836,13 @@ export function runDoctor(targetDirOrOptions = {}, maybeOptions = {}) {
   if (gitignoreHasAgents || excludeHasAgents) {
     report.pillars.gitHygiene.checks.push({
       ok: true,
-      msg: `Isolation Git active (${gitignoreHasAgents ? '.gitignore' : ''}${gitignoreHasAgents && excludeHasAgents ? ' & ' : ''}${excludeHasAgents ? '.git/info/exclude' : ''})`
+      msg: `Git isolation active (${gitignoreHasAgents ? '.gitignore' : ''}${gitignoreHasAgents && excludeHasAgents ? ' & ' : ''}${excludeHasAgents ? '.git/info/exclude' : ''})`
     });
     report.pillars.gitHygiene.passed = true;
   } else {
     report.pillars.gitHygiene.checks.push({
       ok: false,
-      msg: "Ni .gitignore ni .git/info/exclude ne contient d'isolation hermétique pour /.agents/"
+      msg: 'Neither .gitignore nor .git/info/exclude isolates /.agents/'
     });
     report.pillars.gitHygiene.passed = false;
   }
@@ -1771,12 +1858,12 @@ export function printDoctorReport(report) {
   const version = getFrameworkVersion();
   console.log('');
   console.log(`${colors.cyan}============================================================${colors.reset}`);
-  console.log(`${colors.bold}${colors.brightCyan}  DIAGNOSTIC DE SANTÉ SAN AI HARNESS v${version} (DOCTOR)${colors.reset}`);
+  console.log(`${colors.bold}${colors.brightCyan}  SAN AI HARNESS v${version} HEALTH CHECK (DOCTOR)${colors.reset}`);
   console.log(`${colors.cyan}============================================================${colors.reset}`);
-  console.log(`  ${colors.bold}Cible${colors.reset}    : ${report.projectRoot}`);
-  console.log(`  ${colors.bold}Version${colors.reset}  : CLI v${version} | Dépôt ${report.installedVersion ? `v${report.installedVersion}` : 'non versionné'}`);
-  console.log(`  ${colors.bold}OpenCode${colors.reset} : ${report.opencodeDetected ? 'Actif (opencode.json + plugin)' : 'Non configuré (optionnel)'}`);
-  console.log(`  ${colors.bold}Verdict${colors.reset}  : ${report.allPassed ? `${colors.green}${colors.bold}CONFORME (6/6 PILIERS AU VERT)${colors.reset}` : `${colors.red}${colors.bold}NON CONFORME (DÉFAUTS DÉTECTÉS)${colors.reset}`}`);
+  console.log(`  ${colors.bold}Target${colors.reset}   : ${report.projectRoot}`);
+  console.log(`  ${colors.bold}Version${colors.reset}  : CLI v${version} | Repo ${report.installedVersion ? `v${report.installedVersion}` : 'unversioned'}`);
+  console.log(`  ${colors.bold}OpenCode${colors.reset} : ${report.opencodeDetected ? 'Active (opencode.json + plugin)' : 'Not configured (optional)'}`);
+  console.log(`  ${colors.bold}Verdict${colors.reset}  : ${report.allPassed ? `${colors.green}${colors.bold}PASS (6/6 PILLARS GREEN)${colors.reset}` : `${colors.red}${colors.bold}FAIL (ISSUES DETECTED)${colors.reset}`}`);
   console.log('');
 
   for (const [, pillar] of Object.entries(report.pillars)) {
@@ -1792,9 +1879,10 @@ export function printDoctorReport(report) {
 
   console.log('');
   if (report.allPassed) {
-    console.log(`${colors.brightGreen}${colors.bold}✔ Félicitations ! Votre environnement respecte à 100% l'architecture san_ai_harness v${version}.${colors.reset}`);
+    console.log(`${colors.brightGreen}${colors.bold}✔ Repository matches san_ai_harness v${version} cleanly.${colors.reset}`);
   } else {
-    console.log(`${colors.brightYellow}ℹ Conseil : Exécutez "san-harness update" ou "san-harness init --local --all" pour réparer automatiquement les piliers défaillants.${colors.reset}`);
+    console.log(`${colors.brightYellow}ℹ Tip: Run "san-harness update" (or preview with "--dry-run") to repair failing pillars.${colors.reset}`);
+    console.log('-> Docs: https://github.com/alexsan-dev/san_ai_harness/blob/main/docs/TROUBLESHOOTING.md#err-doctor-failed');
   }
   console.log(`${colors.cyan}============================================================${colors.reset}\n`);
 }
@@ -1852,11 +1940,11 @@ export async function updateFramework(targetDirOrOptions = {}, maybeOptions = {}
   } else if (fs.existsSync(geminiMdDest)) {
     try {
       const existingGemini = fs.readFileSync(geminiMdDest, 'utf8');
-      if (/Argon|Carbon|gemini-4-hydrogen-xhigh|REPO_MAP|\.agents\/cache|san_cartographer|san_transcriber/i.test(existingGemini)) {
+      if (/Argon|Carbon|gemini-4-hydrogen-xhigh|REPO_MAP|\.agents\/cache|san_cartographer|san_transcriber|\bsan_init\b|\bsan_plan\b|\bsan_build\b|\bsan_verify\b|\bsan_ship\b/i.test(existingGemini)) {
         if (!dryRun && fs.existsSync(geminiTemplate)) {
           fs.copyFileSync(geminiTemplate, geminiMdDest);
         }
-        geminiStatus = 'migrated-v3.0';
+        geminiStatus = 'migrated-v4.0';
       }
     } catch {}
   }
@@ -1887,56 +1975,58 @@ export async function updateFramework(targetDirOrOptions = {}, maybeOptions = {}
   // Bilan récapitulatif
   console.log('');
   console.log(`${colors.cyan}============================================================${colors.reset}`);
-  console.log(`${colors.bold}${colors.brightCyan}  MIGRATION & MISE À JOUR v${currentVersion} — SAN AI HARNESS${colors.reset}`);
+  console.log(`${colors.bold}${colors.brightCyan}  UPGRADE & MIGRATION v${currentVersion} — SAN AI HARNESS${colors.reset}`);
   console.log(`${colors.cyan}============================================================${colors.reset}`);
-  console.log(`  ${colors.bold}Projet${colors.reset}        : ${projectRoot}`);
+  console.log(`  ${colors.bold}Project${colors.reset}       : ${projectRoot}`);
   const hasAgents = fs.existsSync(agentsDir);
-  console.log(`  ${colors.bold}Déploiement${colors.reset}   : ${hasAgents ? `${colors.green}Détecté (.agents/)${colors.reset}` : `${colors.yellow}Absent (aucun .agents/)${colors.reset}`}`);
+  console.log(`  ${colors.bold}Deployment${colors.reset}    : ${hasAgents ? `${colors.green}Detected (.agents/)${colors.reset}` : `${colors.yellow}Missing (no .agents/)${colors.reset}`}`);
   if (light) {
-    console.log(`  ${colors.bold}Skills (--light)${colors.reset}: .agents/skills.json (héritage -> ${SKILLS_SRC_DIR})`);
+    console.log(`  ${colors.bold}Skills (--light)${colors.reset}: .agents/skills.json (inherits -> ${SKILLS_SRC_DIR})`);
   } else {
-    console.log(`  ${colors.bold}Skills resync${colors.reset} : ${skillsInstalled.length}/${availableSkills.length}`);
+    console.log(`  ${colors.bold}Skills synced${colors.reset} : ${skillsInstalled.length}/${availableSkills.length}`);
   }
-  console.log(`  ${colors.bold}Sous-agents${colors.reset}   : ${agentsStatus.length} installés (.agents/agents/)`);
-  console.log(`  ${colors.bold}Hooks natifs${colors.reset}  : ${hooksStatus.length} fichiers (.agents/hooks.json & scripts/)`);
+  console.log(`  ${colors.bold}Workers${colors.reset}       : ${agentsStatus.length} installed (.agents/agents/)`);
+  console.log(`  ${colors.bold}Hooks${colors.reset}         : ${hooksStatus.length} files (.agents/hooks.json & scripts/)`);
   if (purgedArtifacts.length > 0) {
-    console.log(`  ${colors.bold}Purge v2→v3${colors.reset}   : ${colors.green}${purgedArtifacts.join(', ')}${colors.reset}`);
+    console.log(`  ${colors.bold}Purged legacy${colors.reset} : ${colors.green}${purgedArtifacts.length} obsolete artifact(s) removed${colors.reset}`);
   }
   if (dryRun) {
-    console.log(`  ${colors.yellow}${colors.bold}[DRY-RUN]${colors.reset} Mode simulation actif — aucun octet écrit.`);
+    console.log(`  ${colors.yellow}${colors.bold}[DRY-RUN]${colors.reset} Simulation mode active — zero bytes written.`);
   }
 
   console.log('');
-  console.log(`${colors.bold}🛡️ Smart Merge Frontmatter (Règles normatives) :${colors.reset}`);
+  console.log(`${colors.bold}Rules Smart Merge (custom rules preserved):${colors.reset}`);
   for (const r of rulesStatus) {
     const badge = r.status === 'merged-frontmatter'
-      ? `${colors.green}[MERGED FRONTMATTER]${colors.reset} (Frontmatter officiel injecté, texte client 100% préservé)`
+      ? `${colors.green}[MERGED FRONTMATTER]${colors.reset} (YAML trigger injected, custom body preserved)`
       : r.status === 'preserved'
-        ? `${colors.yellow}[PRÉSERVÉ]${colors.reset} (Règle avec frontmatter valide conservée)`
-        : `${colors.green}[CRÉÉ]${colors.reset} (Instancié depuis gabarit v${currentVersion})`;
+        ? `${colors.yellow}[PRESERVED]${colors.reset} (valid frontmatter kept)`
+        : r.status === 'migrated-v2.1'
+          ? `${colors.green}[MIGRATED]${colors.reset} (routing updated to v4.0, custom rules preserved)`
+          : `${colors.green}[CREATED]${colors.reset} (instantiated from v${currentVersion} template)`;
     console.log(`  • ${r.file.padEnd(14)} : ${badge}`);
   }
 
   console.log('');
-  console.log(`${colors.bold}📜 Gouvernance & Constitution racine :${colors.reset}`);
-  console.log(`  • ${'AGENTS.md'.padEnd(14)} : ${agentsContext.status === 'preserved' ? `${colors.yellow}[PRÉSERVÉ]${colors.reset}` : `${colors.green}[SYNCHRONISÉ]${colors.reset}`}`);
-  console.log(`  • ${'GEMINI.md'.padEnd(14)} : ${geminiStatus === 'preserved' ? `${colors.yellow}[PRÉSERVÉ]${colors.reset}` : `${colors.green}[SYNCHRONISÉ]${colors.reset}`}`);
+  console.log(`${colors.bold}Root Governance:${colors.reset}`);
+  console.log(`  • ${'AGENTS.md'.padEnd(14)} : ${agentsContext.status === 'preserved' ? `${colors.yellow}[PRESERVED]${colors.reset}` : `${colors.green}[SYNCED]${colors.reset}`}`);
+  console.log(`  • ${'GEMINI.md'.padEnd(14)} : ${geminiStatus === 'preserved' ? `${colors.yellow}[PRESERVED]${colors.reset}` : `${colors.green}[SYNCED]${colors.reset}`}`);
   console.log(`  • ${'models.json'.padEnd(14)} : ${colors.green}[${modelsStatus.status.toUpperCase()}]${colors.reset} (compaction: ${modelsStatus.config.compaction.targetTokens} | agy: ${modelsStatus.config.agy.executor} | opencode: ${modelsStatus.config.opencode.executor})`);
   if (opencodeMerge) {
-    console.log(`  • ${'opencode.json'.padEnd(14)} : ${colors.green}[${opencodeMerge.status.toUpperCase()}]${colors.reset} (${opencodeMerge.agentsCount ?? 9} agents + plugin san_swarm -> ${opencodeMerge.model})`);
+    console.log(`  • ${'opencode.json'.padEnd(14)} : ${colors.green}[${opencodeMerge.status.toUpperCase()}]${colors.reset} (${opencodeMerge.agentsCount ?? 5} agents + san_swarm plugin -> ${opencodeMerge.model})`);
   }
 
   if (hygiene.backupDir) {
     console.log('');
-    console.log(`${colors.bold}📦 Hygiène réversible :${colors.reset}`);
-    console.log(`  ${colors.green}✔${colors.reset} Anciennes configurations sauvegardées dans : ${hygiene.backupDir}`);
+    console.log(`${colors.bold}Reversible Backup:${colors.reset}`);
+    console.log(`  ${colors.green}✔${colors.reset} Legacy third-party configs backed up to: ${hygiene.backupDir}`);
   }
 
   console.log('');
   console.log(formatWhatsNewTerminal(currentVersion));
 
   console.log('');
-  console.log(`${colors.brightCyan}✔ Codebase migrée en v${currentVersion}. Tapez "san-harness doctor" pour valider l'intégrité.${colors.reset}`);
+  console.log(`${colors.brightCyan}✔ Upgraded to v${currentVersion}. Run "san-harness doctor" to verify, or "san-harness flow" for the cheat sheet.${colors.reset}`);
   console.log(`${colors.cyan}============================================================${colors.reset}\n`);
 
   return {
@@ -1993,18 +2083,18 @@ export async function installFramework(options = {}) {
 
     console.log('');
     console.log(`${colors.cyan}============================================================${colors.reset}`);
-    console.log(`${colors.bold}${colors.brightCyan}  PACKAGING PLUGIN GLOBAL — SAN AI HARNESS (v${currentVersion})${colors.reset}`);
+    console.log(`${colors.bold}${colors.brightCyan}  GLOBAL PLUGIN PACKAGING — SAN AI HARNESS (v${currentVersion})${colors.reset}`);
     console.log(`${colors.cyan}============================================================${colors.reset}`);
     for (const r of pluginReports) {
-      console.log(`  ${colors.green}✔${colors.reset} Plugin assemblé dans : ${r.targetDir}`);
-      console.log(`    ↳ Manifeste  : plugin.json (avec assets/logo.svg)`);
-      console.log(`    ↳ Sous-agents: ${r.agentsCount} agents natifs (.md)`);
-      console.log(`    ↳ Skills     : ${r.skillsCount} skills canoniques`);
-      console.log(`    ↳ Règles     : ${r.rulesCount} règles avec frontmatter YAML`);
-      console.log(`    ↳ Hooks      : hooks.json + ${CANONICAL_HOOK_SCRIPTS.length} scripts exécutables`);
+      console.log(`  ${colors.green}✔${colors.reset} Plugin assembled at: ${r.targetDir}`);
+      console.log(`    ↳ Manifest : plugin.json (with assets/logo.svg)`);
+      console.log(`    ↳ Workers  : ${r.agentsCount} native agents (.md)`);
+      console.log(`    ↳ Skills   : ${r.skillsCount} core workflow skills`);
+      console.log(`    ↳ Rules    : ${r.rulesCount} rules with YAML frontmatter`);
+      console.log(`    ↳ Hooks    : hooks.json + ${CANONICAL_HOOK_SCRIPTS.length} executable scripts`);
     }
     if (dryRun) {
-      console.log(`\n  ${colors.yellow}${colors.bold}[DRY-RUN]${colors.reset} Mode simulation actif.`);
+      console.log(`\n  ${colors.yellow}${colors.bold}[DRY-RUN]${colors.reset} Simulation mode active.`);
     }
     console.log(`${colors.cyan}============================================================${colors.reset}\n`);
 
@@ -2078,90 +2168,78 @@ export async function installFramework(options = {}) {
     ? [agentsContext, opencodeMerge].filter(Boolean)
     : [];
 
-  // Bilan récapitulatif
+  // Summary
   console.log('');
   console.log(`${colors.cyan}============================================================${colors.reset}`);
-  console.log(`${colors.bold}${colors.brightCyan}  INSTALLATION DE SAN AI HARNESS (san_*) RÉUSSIE !${colors.reset}`);
+  console.log(`${colors.bold}${colors.brightCyan}  SAN AI HARNESS v${currentVersion} INSTALLED!${colors.reset}`);
   console.log(`${colors.cyan}============================================================${colors.reset}`);
-  console.log(`  ${colors.bold}Mode${colors.reset}        : ${light ? 'Local léger (.agents/ + skills.json inherits)' : 'Local (.agents/)'}`);
+  console.log(`  ${colors.bold}Mode${colors.reset}        : ${light ? 'Light (.agents/ + skills.json inherits)' : 'Local (.agents/)'}`);
   console.log(`  ${colors.bold}Destination${colors.reset} : ${agentsDir}`);
-  console.log(`  ${colors.bold}Couche 1${colors.reset}    : ${light ? `${installedSkills.length}/${availableSkills.length} skills hérités (.agents/skills.json)` : `${installedSkills.length}/${availableSkills.length} skills configurés (.agents/skills/)`}`);
-  console.log(`  ${colors.bold}Couche 2${colors.reset}    : ${agentsStatus.length} sous-agents déployés (.agents/agents/)`);
-  console.log(`  ${colors.bold}Couche 3${colors.reset}    : ${rulesStatus.length} règles normatives YAML (.agents/rules/)`);
-  console.log(`  ${colors.bold}Couche 4${colors.reset}    : ${hooksStatus.length} fichiers de cycle de vie (.agents/hooks.json & 3 scripts/)`);
+  console.log(`  ${colors.bold}Layer 1${colors.reset}     : ${light ? `${installedSkills.length}/${availableSkills.length} inherited skills (.agents/skills.json)` : `${installedSkills.length}/${availableSkills.length} workflow skills (.agents/skills/)`}`);
+  console.log(`  ${colors.bold}Layer 2${colors.reset}     : ${agentsStatus.length} native workers (.agents/agents/)`);
+  console.log(`  ${colors.bold}Layer 3${colors.reset}     : ${rulesStatus.length} YAML rules (.agents/rules/)`);
+  console.log(`  ${colors.bold}Layer 4${colors.reset}     : ${hooksStatus.length} lifecycle hook files (.agents/hooks.json & scripts/)`);
   if (purgedArtifacts.length > 0) {
-    console.log(`  ${colors.bold}Purge v2→v3${colors.reset} : ${colors.green}${purgedArtifacts.join(', ')}${colors.reset}`);
+    console.log(`  ${colors.bold}Purged${colors.reset}      : ${colors.green}${purgedArtifacts.length} obsolete artifact(s) removed${colors.reset}`);
   }
   if (dryRun) {
-    console.log(`  ${colors.yellow}${colors.bold}[DRY-RUN]${colors.reset} Mode simulation actif — aucun octet écrit sur le disque.`);
+    console.log(`  ${colors.yellow}${colors.bold}[DRY-RUN]${colors.reset} Simulation mode active — zero bytes written.`);
   }
 
   console.log('');
   if (light) {
-    console.log(`${colors.bold}📦 Skills hérités via .agents/skills.json (${installedSkills.length}) :${colors.reset}`);
+    console.log(`${colors.bold}Inherited skills via .agents/skills.json (${installedSkills.length}):${colors.reset}`);
     console.log(`  ${colors.green}✔${colors.reset} inherits -> ${colors.cyan}${SKILLS_SRC_DIR}${colors.reset}`);
   } else {
-    console.log(`${colors.bold}📦 Skills installés (${installedSkills.length}) :${colors.reset}`);
+    console.log(`${colors.bold}Installed skills (${installedSkills.length}):${colors.reset}`);
     for (const s of installedSkills) {
       console.log(`  ${colors.green}✔${colors.reset} ${colors.cyan}${s}${colors.reset}`);
     }
   }
 
   console.log('');
-  console.log(`${colors.bold}🛡️ Smart Merge Frontmatter (Règles normatives & Table de routage) :${colors.reset}`);
+  console.log(`${colors.bold}Rules Smart Merge:${colors.reset}`);
   for (const r of rulesStatus) {
     const badge = r.status === 'preserved'
-      ? `${colors.yellow}[PRÉSERVÉ]${colors.reset} (Fichier existant avec frontmatter valide conservé)`
+      ? `${colors.yellow}[PRESERVED]${colors.reset} (valid frontmatter kept)`
       : r.status === 'merged-frontmatter'
-        ? `${colors.green}[MERGED FRONTMATTER]${colors.reset} (Frontmatter officiel injecté, texte client 100% préservé)`
-        : `${colors.green}[CRÉÉ]${colors.reset} (Instancié depuis gabarit officiel)`;
+        ? `${colors.green}[MERGED FRONTMATTER]${colors.reset} (YAML trigger injected, custom body preserved)`
+        : `${colors.green}[CREATED]${colors.reset} (from v${currentVersion} template)`;
     console.log(`  • ${r.file.padEnd(14)} : ${badge}`);
   }
   const geminiBadge = geminiStatus === 'preserved'
-    ? `${colors.yellow}[PRÉSERVÉ]${colors.reset} (Index maître existant)`
-    : `${colors.green}[CRÉÉ]${colors.reset} (Index maître .agents/GEMINI.md déployé)`;
+    ? `${colors.yellow}[PRESERVED]${colors.reset}`
+    : `${colors.green}[CREATED]${colors.reset} (.agents/GEMINI.md)`;
   console.log(`  • ${'GEMINI.md'.padEnd(14)} : ${geminiBadge}`);
 
   if (agentsContext) {
     const agentsBadge = agentsContext.status === 'preserved'
-      ? `${colors.yellow}[PRÉSERVÉ]${colors.reset} (Index souverain AGENTS.md scrupuleusement conservé)`
-      : `${colors.green}[CRÉÉ]${colors.reset} (Index souverain AGENTS.md déployé à la racine)`;
+      ? `${colors.yellow}[PRESERVED]${colors.reset} (custom AGENTS.md kept)`
+      : `${colors.green}[CREATED]${colors.reset} (root AGENTS.md)`;
     console.log(`  • ${'AGENTS.md'.padEnd(14)} : ${agentsBadge}`);
   }
   console.log(`  • ${'models.json'.padEnd(14)} : ${colors.green}[${modelsStatus.status.toUpperCase()}]${colors.reset} (compaction: ${modelsStatus.config.compaction.targetTokens} | agy: ${modelsStatus.config.agy.executor} | opencode: ${modelsStatus.config.opencode.executor})`);
   if (opencodeMerge) {
-    console.log(`  • ${'opencode.json'.padEnd(14)} : ${colors.green}[${opencodeMerge.status.toUpperCase()}]${colors.reset} (${opencodeMerge.agentsCount ?? 9} agents + plugin san_swarm -> ${opencodeMerge.model})`);
+    console.log(`  • ${'opencode.json'.padEnd(14)} : ${colors.green}[${opencodeMerge.status.toUpperCase()}]${colors.reset} (${opencodeMerge.agentsCount ?? 5} agents + san_swarm plugin -> ${opencodeMerge.model})`);
   }
 
   console.log('');
-  console.log(`${colors.bold}🧹 Hygiène & Isolation Git Réversible :${colors.reset}`);
-  if (hygiene.isGit) {
-    if (hygiene.backupDir) {
-      console.log(`  ${colors.green}✔${colors.reset} Anciennes configurations sauvegardées dans : ${hygiene.backupDir}`);
-    }
-    if (hygiene.purgedFiles.length > 0 || hygiene.purgedDirs.length > 0) {
-      console.log(`  ${colors.green}✔${colors.reset} Résidus tiers archivés : ${[...hygiene.purgedFiles, ...hygiene.purgedDirs].join(', ')}`);
-    } else {
-      console.log(`  ${colors.green}✔${colors.reset} Aucun résidu tiers détecté sur le disque`);
-    }
-    console.log(`  ${colors.green}✔${colors.reset} Cache Git désindexé pour .agents/ et résidus`);
-    console.log(`  ${colors.green}✔${colors.reset} Isolation hermétique vérifiée (.gitignore & .git/info/exclude)`);
-  } else {
-    if (hygiene.backupDir) {
-      console.log(`  ${colors.green}✔${colors.reset} Anciennes configurations sauvegardées dans : ${hygiene.backupDir}`);
-    }
-    if (hygiene.purgedFiles.length > 0 || hygiene.purgedDirs.length > 0) {
-      console.log(`  ${colors.green}✔${colors.reset} Résidus tiers archivés : ${[...hygiene.purgedFiles, ...hygiene.purgedDirs].join(', ')}`);
-    }
-    console.log(`  ${colors.green}✔${colors.reset} Isolation hermétique appliquée (.gitignore configuré)`);
+  console.log(`${colors.bold}Git Isolation:${colors.reset}`);
+  if (hygiene.backupDir) {
+    console.log(`  ${colors.green}✔${colors.reset} Legacy third-party configs backed up to: ${hygiene.backupDir}`);
   }
+  if (hygiene.purgedFiles.length > 0 || hygiene.purgedDirs.length > 0) {
+    console.log(`  ${colors.green}✔${colors.reset} Archived legacy configs: ${[...hygiene.purgedFiles, ...hygiene.purgedDirs].join(', ')}`);
+  }
+  console.log(`  ${colors.green}✔${colors.reset} .agents/ and GEMINI.md isolated via .gitignore${hygiene.isGit ? ' & .git/info/exclude' : ''}`);
 
   console.log('');
-  console.log(`${colors.bold}🚀 Prochaines étapes recommandées :${colors.reset}`);
-  console.log(`  ${colors.brightCyan}1.${colors.reset} ${colors.bold}san-harness doctor${colors.reset}     : Contrôler les 6 piliers de santé v${currentVersion}`);
-  console.log(`  ${colors.brightCyan}2.${colors.reset} ${colors.bold}san_init${colors.reset}               : Initialiser et cadrer chirurgicalement le projet`);
-  console.log(`  ${colors.brightCyan}3.${colors.reset} ${colors.bold}san_brainstorming${colors.reset}      : Cadrer les idées produit et valider la proposition de valeur`);
-  console.log(`  ${colors.brightCyan}4.${colors.reset} ${colors.bold}san_planner${colors.reset}            : Planifier les phases d'ingénierie et roadmaps d'exécution`);
+  console.log(`${colors.bold}Next steps (/san_ai 7-verb flow):${colors.reset}`);
+  console.log(`  ${colors.brightCyan}1.${colors.reset} ${colors.bold}san-harness doctor${colors.reset}   : Verify all 6 health pillars`);
+  console.log(`  ${colors.brightCyan}2.${colors.reset} ${colors.bold}/san_ai init${colors.reset}         : Bootstrap rules, tests & external skills (e.g. impeccable)`);
+  console.log(`  ${colors.brightCyan}3.${colors.reset} ${colors.bold}/san_ai sync${colors.reset}         : Map evolving stack, CI/CD, integrations & host CLIs`);
+  console.log(`  ${colors.brightCyan}4.${colors.reset} ${colors.bold}/san_ai plan${colors.reset}         : Build Prompt-Roadmap + Visual HTML/SVG Executive Plan`);
+  console.log(`  ${colors.brightCyan}5.${colors.reset} ${colors.bold}san-harness flow${colors.reset}     : View all 7 verbs incl. verify, ship & handover PDF`);
   console.log(`${colors.cyan}============================================================${colors.reset}\n`);
 
   return {

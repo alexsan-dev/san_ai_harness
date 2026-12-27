@@ -50,7 +50,8 @@ jobs:
 
           if [ "${#missing[@]}" -gt 0 ]; then
             if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
-              echo "::error::Missing required GitHub Secrets: ${missing[*]}"
+              DOCS_URL="https://github.com/alexsan-dev/san_ai_harness/blob/main/docs/TROUBLESHOOTING.md#err-ci-missing-secret"
+              echo "::error title=[ERR_CI_MISSING_SECRET]::Missing required GitHub Secrets: ${missing[*]}. -> Fix: Configure them in Settings > Secrets and variables > Actions. -> Docs: ${DOCS_URL}"
               exit 1
             fi
             echo "::notice::VPS deploy secrets not configured yet (${missing[*]}) — skipping deployment."

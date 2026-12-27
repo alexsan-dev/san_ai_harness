@@ -15,10 +15,10 @@ NC='\033[0m'
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FRAMEWORK_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
-QA_SECURITY_GATE="${FRAMEWORK_ROOT}/src/skills/san_qa_security_expert/scripts/qa_security_gate.sh"
-BACKEND_GATE="${FRAMEWORK_ROOT}/src/skills/san_backend_expert/scripts/backend_quality_gate.sh"
-FRONT_GATE="${FRAMEWORK_ROOT}/src/skills/san_ux_ui_expert/scripts/front_quality_gate.sh"
-E2E_GATE="${FRAMEWORK_ROOT}/src/skills/san_executer/scripts/e2e_verification_gate.sh"
+QA_SECURITY_GATE="${FRAMEWORK_ROOT}/src/skills/san_ai/scripts/qa_security_gate.sh"
+BACKEND_GATE="${FRAMEWORK_ROOT}/src/skills/san_ai/scripts/backend_quality_gate.sh"
+FRONT_GATE="${FRAMEWORK_ROOT}/src/skills/san_ai/scripts/front_quality_gate.sh"
+E2E_GATE="${FRAMEWORK_ROOT}/src/skills/san_ai/scripts/e2e_verification_gate.sh"
 
 ASSERTION_COUNT_DIR="$(mktemp -d)"
 touch "${ASSERTION_COUNT_DIR}/passed" "${ASSERTION_COUNT_DIR}/failed"

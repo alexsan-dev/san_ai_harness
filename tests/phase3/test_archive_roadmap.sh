@@ -5,7 +5,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FRAMEWORK_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
-ARCHIVE_SCRIPT="${FRAMEWORK_ROOT}/src/skills/san_planner/scripts/archive_roadmap.sh"
+ARCHIVE_SCRIPT="${FRAMEWORK_ROOT}/src/skills/san_ai/scripts/archive_roadmap.sh"
 
 echo "============================================================"
 echo "TEST SUITE : archive_roadmap.sh"

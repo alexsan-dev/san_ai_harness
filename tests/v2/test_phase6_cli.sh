@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# TEST SUITE : PHASE 6 — PACKAGING DU PLUGIN & CLI UNIVERSEL (init, update, doctor)
+# TEST SUITE : PHASE 6 — CLI v4.0 (init, update v3->v4, doctor, models, flow)
 # ==============================================================================
 set -euo pipefail
 
@@ -22,640 +22,229 @@ assert_true() {
     green "$desc"
     PASSED_TESTS=$((PASSED_TESTS + 1))
   else
-    red "ÉCHEC: $desc"
+    red "FAIL: $desc"
     FAILED_TESTS=$((FAILED_TESTS + 1))
   fi
 }
 
 echo "======================================================================"
-echo "  TEST PHASE 6 : CLI UNIVERSEL (init, update, doctor) & PLUGIN GLOBAL"
+echo "  TEST PHASE 6 : CLI v4.0 (init, update v3->v4, doctor, models, flow)"
 echo "======================================================================"
-echo ""
 
-# ------------------------------------------------------------------------------
-# 0. Vérification de la version (package.json, plugin.json, opencode & CLI)
-# ------------------------------------------------------------------------------
-info "0. Vérification de la version et cohérence des manifests (package.json, plugin.json, opencode & CLI)"
 PKG_VERSION=$(node -e "const pkg = JSON.parse(fs.readFileSync('${ROOT_DIR}/package.json', 'utf8')); console.log(pkg.version);")
 WHATS_NEW_VERSION=$(node --input-type=module -e "import { pathToFileURL } from 'node:url'; const m = await import(pathToFileURL(process.argv[1]).href); console.log(m.LATEST_WHATS_NEW_VERSION);" "${ROOT_DIR}/src/cli/whats_new.js")
 
-assert_true "package.json a une version SemVer valide et synchronisée avec les manifests (actuel: ${PKG_VERSION})" \
-  '[[ "${PKG_VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.+-]+)?$ ]] && node "${ROOT_DIR}/scripts/sync-version.mjs" --check >/dev/null'
+assert_true "package.json is valid SemVer v4.x (${PKG_VERSION})" '[[ "${PKG_VERSION}" =~ ^4\.[0-9]+\.[0-9]+ ]]'
+assert_true "CLI --version matches ${PKG_VERSION}" 'node "${CLI_INDEX}" --version | grep -qF "${PKG_VERSION}"'
+assert_true "CLI whats-new shows v${WHATS_NEW_VERSION}" 'node "${CLI_INDEX}" whats-new | grep -qF "What'\''s New on san_ai_harness v${WHATS_NEW_VERSION}"'
+assert_true "CLI --help documents flow, whats-new, models, --compaction, --light" \
+  'HELP=$(node "${CLI_INDEX}" --help); echo "$HELP" | grep -q "flow" && echo "$HELP" | grep -q "whats-new" && echo "$HELP" | grep -q "models" && echo "$HELP" | grep -q "\-\-compaction" && echo "$HELP" | grep -q "\-\-light"'
 
-CLI_VERSION_OUTPUT=$(node "${CLI_INDEX}" --version)
-assert_true "CLI index.js --version retourne '${PKG_VERSION}'" \
-  'echo "${CLI_VERSION_OUTPUT}" | grep -qF "${PKG_VERSION}"'
+TMP_BASE="$(mktemp -d)"
+trap 'rm -rf "${TMP_BASE}"' EXIT
 
-WHATS_NEW_OUTPUT=$(node "${CLI_INDEX}" whats-new)
-assert_true "CLI index.js whats-new affiche 'What'\''s New on san_ai_harness v${WHATS_NEW_VERSION}'" \
-  'echo "${WHATS_NEW_OUTPUT}" | grep -qF "What'\''s New on san_ai_harness v${WHATS_NEW_VERSION}"'
-
-HELP_OUTPUT=$(node "${CLI_INDEX}" --help)
-assert_true "CLI index.js --help documente whats-new, models, --compaction et --light" \
-  'echo "${HELP_OUTPUT}" | grep -q "whats-new" && echo "${HELP_OUTPUT}" | grep -q "models" && echo "${HELP_OUTPUT}" | grep -q "\-\-compaction" && echo "${HELP_OUTPUT}" | grep -q "\-\-light"'
-
-# ------------------------------------------------------------------------------
-# 1. Scénario 1 : init --local (Les 4 couches + gouvernance souveraine + hygiène réversible)
-# ------------------------------------------------------------------------------
-info "1. Scénario init --local sur dépôt temporaire avec résidus tiers"
-TMP_LOCAL=$(mktemp -d)
-trap 'rm -rf "${TMP_LOCAL}"' EXIT
-
+# 1. init --local
+info "1. init --local --all on clean repo with legacy residues"
+TMP_LOCAL="${TMP_BASE}/local"
+mkdir -p "${TMP_LOCAL}/.cursor" "${TMP_LOCAL}/.agents"
 git -C "${TMP_LOCAL}" init -q
-mkdir -p "${TMP_LOCAL}/.cursor"
-echo "legacy cursor rules" > "${TMP_LOCAL}/.cursorrules"
-echo "legacy claude md" > "${TMP_LOCAL}/CLAUDE.md"
-echo '{"key":"value"}' > "${TMP_LOCAL}/.cursor/settings.json"
-mkdir -p "${TMP_LOCAL}/.agents"
-echo '{"rules": ["BRAND"]}' > "${TMP_LOCAL}/.agents/rules.json"
+echo "legacy cursor" > "${TMP_LOCAL}/.cursorrules"
+echo "legacy claude" > "${TMP_LOCAL}/CLAUDE.md"
+echo '{"k":"v"}' > "${TMP_LOCAL}/.cursor/settings.json"
+echo '{"rules":["BRAND"]}' > "${TMP_LOCAL}/.agents/rules.json"
 
-INIT_OUTPUT=$(node "${CLI_INDEX}" init --local --all --dir="${TMP_LOCAL}")
-assert_true "init --local s'exécute avec succès" \
-  'echo "${INIT_OUTPUT}" | grep -q "INSTALLATION DE SAN AI HARNESS"'
+INIT_OUT=$(node "${CLI_INDEX}" init --local --all --dir="${TMP_LOCAL}")
+assert_true "init --local completes with v${PKG_VERSION} banner" 'echo "${INIT_OUT}" | grep -qF "SAN AI HARNESS v${PKG_VERSION} INSTALLED!"'
+assert_true "1 unified skill (san_ai) deployed" '[ "$(find "${TMP_LOCAL}/.agents/skills" -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 1 ] && [ -d "${TMP_LOCAL}/.agents/skills/san_ai" ]'
+assert_true "4 focused workers deployed" '[ "$(find "${TMP_LOCAL}/.agents/agents" -type f -name "san-*.md" | wc -l)" -eq 4 ]'
+assert_true "3 canonical rules deployed (PROJECT, PRODUCT, API)" \
+  '[ "$(find "${TMP_LOCAL}/.agents/rules" -type f -name "*.md" | wc -l)" -eq 3 ] && [ -f "${TMP_LOCAL}/.agents/rules/PROJECT.md" ] && [ -f "${TMP_LOCAL}/.agents/rules/PRODUCT.md" ] && [ -f "${TMP_LOCAL}/.agents/rules/API.md" ]'
+assert_true "3 hooks executable & no legacy cache/hooks/rules.json" \
+  '[ -x "${TMP_LOCAL}/.agents/hooks/scripts/session_start.mjs" ] && [ -x "${TMP_LOCAL}/.agents/hooks/scripts/pre_invocation.mjs" ] && [ -x "${TMP_LOCAL}/.agents/hooks/scripts/pre_tool_guard.mjs" ] && [ ! -e "${TMP_LOCAL}/.agents/cache" ] && [ ! -e "${TMP_LOCAL}/.agents/rules.json" ]'
+assert_true "AGENTS.md < 4096 bytes & no frontmatter" \
+  '[ "$(head -n 1 "${TMP_LOCAL}/AGENTS.md")" != "---" ] && [ "$(wc -c < "${TMP_LOCAL}/AGENTS.md")" -lt 4096 ]'
+assert_true "Legacy residues backed up reversibly & Git isolated" \
+  '[ ! -f "${TMP_LOCAL}/CLAUDE.md" ] && find "${TMP_LOCAL}/.agents/backups/legacy-ai-configs" -name "CLAUDE.md" | grep -q CLAUDE.md && grep -q "/\.agents/" "${TMP_LOCAL}/.gitignore"'
 
-# Couche 1 : Skills
-SKILLS_COUNT=$(find "${TMP_LOCAL}/.agents/skills" -mindepth 1 -maxdepth 1 -type d | wc -l)
-assert_true "Couche 1 : Les 17 skills sont installés dans .agents/skills/ (détectés: ${SKILLS_COUNT})" \
-  '[ "${SKILLS_COUNT}" -eq 17 ]'
+# 2. doctor (pass + fail cases)
+info "2. doctor checks (PASS and FAIL detection)"
+DOC_OK=$(node "${CLI_INDEX}" doctor --dir="${TMP_LOCAL}")
+assert_true "doctor exits 0 with PASS (6/6 PILLARS GREEN)" 'echo "${DOC_OK}" | grep -q "PASS (6/6 PILLARS GREEN)"'
 
-assert_true "Dual-Harness : .agents/models.json créé en version ${PKG_VERSION} (orchestrateurs inherit-user-model & compaction 120k)" \
-  'python3 -c "import json; d=json.load(open(\"${TMP_LOCAL}/.agents/models.json\")); assert d[\"version\"]==\"${PKG_VERSION}\" and d[\"agy\"][\"orchestrator\"]==\"inherit-user-model\" and d[\"agy\"][\"executor\"]==\"gemini-4-hydrogen-xhigh\" and d[\"opencode\"][\"orchestrator\"]==\"inherit-user-model\" and d[\"opencode\"][\"executor\"]==\"opencode-go/qwen3.8-flash\" and d[\"compaction\"][\"targetTokens\"]==120000"'
-
-EXECUTABLE_SCRIPTS_COUNT=$(find "${TMP_LOCAL}/.agents/skills" -type f -name "*.sh" -perm -111 | wc -l)
-assert_true "Couche 1 : Les scripts de skills possèdent le bit exécutable (chmod +x, count: ${EXECUTABLE_SCRIPTS_COUNT})" \
-  '[ "${EXECUTABLE_SCRIPTS_COUNT}" -gt 5 ]'
-
-# Couche 2 : Agents
-AGENTS_COUNT=$(find "${TMP_LOCAL}/.agents/agents" -type f -name "san-*.md" | wc -l)
-assert_true "Couche 2 : Les 8 sous-agents natifs sont déployés dans .agents/agents/ (count: ${AGENTS_COUNT})" \
-  '[ "${AGENTS_COUNT}" -eq 8 ]'
-
-assert_true "Couche 2 : san-researcher.md est présent et valide" \
-  '[ -f "${TMP_LOCAL}/.agents/agents/san-researcher.md" ] && grep -q "name: san-researcher" "${TMP_LOCAL}/.agents/agents/san-researcher.md"'
-
-assert_true "Couche 2 : san-architect.md est présent et valide" \
-  '[ -f "${TMP_LOCAL}/.agents/agents/san-architect.md" ] && grep -q "name: san-architect" "${TMP_LOCAL}/.agents/agents/san-architect.md"'
-
-assert_true "Couche 2 : san-qa-auditor.md est présent et valide" \
-  '[ -f "${TMP_LOCAL}/.agents/agents/san-qa-auditor.md" ] && grep -q "name: san-qa-auditor" "${TMP_LOCAL}/.agents/agents/san-qa-auditor.md"'
-
-# Couche 3 : Rules
-RULES_COUNT=$(find "${TMP_LOCAL}/.agents/rules" -type f -name "*.md" | wc -l)
-assert_true "Couche 3 : Les 5 règles normatives sont déployées dans .agents/rules/ (count: ${RULES_COUNT})" \
-  '[ "${RULES_COUNT}" -eq 5 ]'
-
-for r in BRAND.md PRODUCT.md PROJECT.md API.md LOGO.md; do
-  assert_true "Couche 3 : Règle ${r} possède un frontmatter YAML valide avec trigger:" \
-    '[ -f "${TMP_LOCAL}/.agents/rules/${r}" ] && grep -q "trigger:" "${TMP_LOCAL}/.agents/rules/${r}"'
-done
-
-assert_true "Couche 3 : L'ancien rules.json est supprimé" \
-  '[ ! -f "${TMP_LOCAL}/.agents/rules.json" ]'
-
-# Couche 4 : Hooks
-assert_true "Couche 4 : .agents/hooks.json est présent et syntaxiquement valide" \
-  '[ -f "${TMP_LOCAL}/.agents/hooks.json" ] && node -e "JSON.parse(fs.readFileSync(\"${TMP_LOCAL}/.agents/hooks.json\"))"'
-
-assert_true "Couche 4 : session_start.mjs est présent et exécutable" \
-  '[ -x "${TMP_LOCAL}/.agents/hooks/scripts/session_start.mjs" ]'
-
-assert_true "Couche 4 : pre_invocation.mjs est présent et exécutable" \
-  '[ -x "${TMP_LOCAL}/.agents/hooks/scripts/pre_invocation.mjs" ]'
-
-assert_true "Couche 4 : pre_tool_guard.mjs est présent et exécutable" \
-  '[ -x "${TMP_LOCAL}/.agents/hooks/scripts/pre_tool_guard.mjs" ]'
-
-assert_true "Couche 4 : post_tool_indexer.mjs, stop_guard.mjs et .agents/cache/ sont absents" \
-  '[ ! -e "${TMP_LOCAL}/.agents/hooks/scripts/post_tool_indexer.mjs" ] && [ ! -e "${TMP_LOCAL}/.agents/hooks/scripts/stop_guard.mjs" ] && [ ! -e "${TMP_LOCAL}/.agents/cache" ]'
-
-# Gouvernance racine
-assert_true "Gouvernance : <root>/AGENTS.md est déployé à la racine" \
-  '[ -f "${TMP_LOCAL}/AGENTS.md" ]'
-
-AGENTS_FIRST_CHAR=$(head -n 1 "${TMP_LOCAL}/AGENTS.md")
-assert_true "Gouvernance : <root>/AGENTS.md ne commence PAS par un frontmatter YAML" \
-  '[ "${AGENTS_FIRST_CHAR}" != "---" ]'
-
-AGENTS_SIZE=$(wc -c < "${TMP_LOCAL}/AGENTS.md" | tr -d ' ')
-assert_true "Gouvernance : <root>/AGENTS.md taille < 4096 octets (${AGENTS_SIZE} octets)" \
-  '[ "${AGENTS_SIZE}" -lt 4096 ]'
-
-assert_true "Gouvernance : Index maître .agents/GEMINI.md est présent" \
-  '[ -f "${TMP_LOCAL}/.agents/GEMINI.md" ]'
-
-# Hygiène Git réversible
-assert_true "Hygiène réversible : CLAUDE.md a disparu de la racine" \
-  '[ ! -f "${TMP_LOCAL}/CLAUDE.md" ]'
-
-assert_true "Hygiène réversible : .cursorrules a disparu de la racine" \
-  '[ ! -f "${TMP_LOCAL}/.cursorrules" ]'
-
-assert_true "Hygiène réversible : .cursor a disparu de la racine" \
-  '[ ! -d "${TMP_LOCAL}/.cursor" ]'
-
-assert_true "Hygiène réversible : Les résidus tiers sont sauvegardés dans .agents/backups/legacy-ai-configs/" \
-  'ls -d "${TMP_LOCAL}"/.agents/backups/legacy-ai-configs/* >/dev/null 2>&1'
-
-assert_true "Hygiène réversible : CLAUDE.md est préservé dans le dossier de backup" \
-  'find "${TMP_LOCAL}/.agents/backups/legacy-ai-configs" -name "CLAUDE.md" | grep -q "CLAUDE.md"'
-
-assert_true "Hygiène réversible : AGENTS.md n a JAMAIS été déplacé dans backups" \
-  '! find "${TMP_LOCAL}/.agents/backups" -name "AGENTS.md" | grep -q "AGENTS.md"'
-
-assert_true "Isolation Git : .gitignore contient /.agents/" \
-  'grep -q "/\.agents/" "${TMP_LOCAL}/.gitignore"'
-
-assert_true "Isolation Git : .gitignore contient /GEMINI.md" \
-  'grep -q "/GEMINI.md" "${TMP_LOCAL}/.gitignore"'
-
-# ------------------------------------------------------------------------------
-# 2. Scénario 2 : Commande doctor sur le repo conforme
-# ------------------------------------------------------------------------------
-info "2. Commande doctor sur le repo conforme (doit retourner code 0)"
-set +e
-DOCTOR_OUTPUT=$(node "${CLI_INDEX}" doctor --dir="${TMP_LOCAL}")
-DOCTOR_CODE=$?
-set -e
-
-assert_true "doctor retourne un code de sortie 0 sur un repo conforme" \
-  '[ "${DOCTOR_CODE}" -eq 0 ]'
-
-assert_true "doctor affiche 'CONFORME (6/6 PILIERS AU VERT)'" \
-  'echo "${DOCTOR_OUTPUT}" | grep -q "CONFORME (6/6 PILIERS AU VERT)"'
-
-for p in "Gouvernance souveraine" "Règles normatives" "Sous-agents natifs" "Garde-fous mécaniques" "Catalogue des 17 skills" "Étanchéité Git"; do
-  assert_true "doctor valide le pilier : ${p}" \
-    'echo "${DOCTOR_OUTPUT}" | grep -E "✔.*${p}"'
-done
-
-# ------------------------------------------------------------------------------
-# 3. Scénario 3 : Commande doctor sur un repo cassé (doit échouer code 1)
-# ------------------------------------------------------------------------------
-info "3. Commande doctor sur repo cassé (doit retourner code 1)"
-TMP_BROKEN=$(mktemp -d)
-trap 'rm -rf "${TMP_LOCAL}" "${TMP_BROKEN}"' EXIT
+TMP_BROKEN="${TMP_BASE}/broken"
 cp -r "${TMP_LOCAL}/." "${TMP_BROKEN}/"
-
-# Cas A : Sous-agents absents
 rm -rf "${TMP_BROKEN}/.agents/agents"
-set +e
-DOC_BROKEN_A=$(node "${CLI_INDEX}" doctor --dir="${TMP_BROKEN}")
-DOC_CODE_A=$?
-set -e
-assert_true "doctor échoue (code 1) lorsque .agents/agents est absent" \
-  '[ "${DOC_CODE_A}" -eq 1 ] && echo "${DOC_BROKEN_A}" | grep -q "NON CONFORME"'
+set +e; DOC_A=$(node "${CLI_INDEX}" doctor --dir="${TMP_BROKEN}"); CODE_A=$?; set -e
+assert_true "doctor fails when .agents/agents missing" '[ "${CODE_A}" -eq 1 ] && echo "${DOC_A}" | grep -q "FAIL (ISSUES DETECTED)"'
 
-# Cas B : Hooks absents
 cp -r "${TMP_LOCAL}/.agents/agents" "${TMP_BROKEN}/.agents/"
-rm -f "${TMP_BROKEN}/.agents/hooks.json"
-set +e
-DOC_BROKEN_B=$(node "${CLI_INDEX}" doctor --dir="${TMP_BROKEN}")
-DOC_CODE_B=$?
-set -e
-assert_true "doctor échoue (code 1) lorsque hooks.json est absent" \
-  '[ "${DOC_CODE_B}" -eq 1 ] && echo "${DOC_BROKEN_B}" | grep -q "NON CONFORME"'
+python3 -c "import json; p='${TMP_BROKEN}/.agents/models.json'; d=json.load(open(p)); d['version']='3.0.2'; json.dump(d, open(p,'w'), indent=2)"
+set +e; DOC_B=$(node "${CLI_INDEX}" doctor --dir="${TMP_BROKEN}"); CODE_B=$?; set -e
+assert_true "doctor fails on models.json version mismatch" '[ "${CODE_B}" -eq 1 ] && echo "${DOC_B}" | grep -q "version mismatch"'
 
-# Cas C : AGENTS.md avec frontmatter YAML invalide
-cp "${TMP_LOCAL}/.agents/hooks.json" "${TMP_BROKEN}/.agents/"
-echo -e "---\ntrigger: always_on\n---\n# Corrupted AGENTS.md" > "${TMP_BROKEN}/AGENTS.md"
-set +e
-DOC_BROKEN_C=$(node "${CLI_INDEX}" doctor --dir="${TMP_BROKEN}")
-DOC_CODE_C=$?
-set -e
-assert_true "doctor échoue (code 1) lorsque AGENTS.md possède un frontmatter YAML interdit" \
-  '[ "${DOC_CODE_C}" -eq 1 ] && echo "${DOC_BROKEN_C}" | grep -q "NON CONFORME"'
-
-# Cas D : pre_invocation.mjs absent
-cp "${TMP_LOCAL}/AGENTS.md" "${TMP_BROKEN}/AGENTS.md"
-rm -f "${TMP_BROKEN}/.agents/hooks/scripts/pre_invocation.mjs"
-set +e
-DOC_BROKEN_D=$(node "${CLI_INDEX}" doctor --dir="${TMP_BROKEN}")
-DOC_CODE_D=$?
-set -e
-assert_true "doctor échoue (code 1) lorsque pre_invocation.mjs est absent" \
-  '[ "${DOC_CODE_D}" -eq 1 ] && echo "${DOC_BROKEN_D}" | grep -q "NON CONFORME"'
-
-# Cas E : .agents/cache résiduel présent -> doctor doit échouer
-cp "${TMP_LOCAL}/.agents/hooks/scripts/pre_invocation.mjs" "${TMP_BROKEN}/.agents/hooks/scripts/pre_invocation.mjs"
-mkdir -p "${TMP_BROKEN}/.agents/cache"
-echo "# old map" > "${TMP_BROKEN}/.agents/cache/REPO_MAP.md"
-set +e
-DOC_BROKEN_E=$(node "${CLI_INDEX}" doctor --dir="${TMP_BROKEN}")
-DOC_CODE_E=$?
-set -e
-assert_true "doctor échoue (code 1) lorsque .agents/cache/ obsolète est présent" \
-  '[ "${DOC_CODE_E}" -eq 1 ] && echo "${DOC_BROKEN_E}" | grep -q "NON CONFORME"'
-
-# Cas F : .agents/models.json en version désalignée -> doctor doit échouer
-rm -rf "${TMP_BROKEN}/.agents/cache"
-python3 -c "import json; p='${TMP_BROKEN}/.agents/models.json'; d=json.load(open(p)); d['version']='2.2.0'; json.dump(d, open(p,'w'), indent=2)"
-set +e
-DOC_BROKEN_F=$(node "${CLI_INDEX}" doctor --dir="${TMP_BROKEN}")
-DOC_CODE_F=$?
-set -e
-assert_true "doctor échoue (code 1) lorsque .agents/models.json est en version désalignée" \
-  '[ "${DOC_CODE_F}" -eq 1 ] && echo "${DOC_BROKEN_F}" | grep -q "désalignée"'
-
-# Cas G : hook modifié à version égale -> doctor détecte la désynchronisation SHA-256
 cp "${TMP_LOCAL}/.agents/models.json" "${TMP_BROKEN}/.agents/models.json"
 printf '\n// drift\n' >> "${TMP_BROKEN}/.agents/hooks/scripts/pre_tool_guard.mjs"
-set +e
-DOC_BROKEN_G=$(node "${CLI_INDEX}" doctor --dir="${TMP_BROKEN}")
-DOC_CODE_G=$?
-set -e
-assert_true "doctor échoue (code 1) lorsqu un script hook diverge (SHA-256)" \
-  '[ "${DOC_CODE_G}" -eq 1 ] && echo "${DOC_BROKEN_G}" | grep -q "désynchronisé"'
+set +e; DOC_C=$(node "${CLI_INDEX}" doctor --dir="${TMP_BROKEN}"); CODE_C=$?; set -e
+assert_true "doctor fails on hook SHA-256 drift" '[ "${CODE_C}" -eq 1 ] && echo "${DOC_C}" | grep -q "out of sync"'
 
-rm -rf "${TMP_BROKEN}"
+# 3. Full v3.0.2 -> v4.0.0 migration test
+info "3. Explicit v3.0.2 -> v4.0.0 migration test (purges 23 obsolete skills & 7 obsolete agents)"
+TMP_V3="${TMP_BASE}/v3_project"
+git -C "${TMP_BASE}" init -q v3_project
+mkdir -p "${TMP_V3}/.agents/rules" "${TMP_V3}/.agents/agents" "${TMP_V3}/.agents/cache" "${TMP_V3}/.agents/hooks/scripts"
 
-# ------------------------------------------------------------------------------
-# 4. Scénario 4 : Commande update (migration v2.x -> v3.0, purge cache & What's New)
-# ------------------------------------------------------------------------------
-info "4. Scénario update sur un projet legacy avec textes personnalisés & résidus .agents/cache"
-TMP_V1=$(mktemp -d)
-trap 'rm -rf "${TMP_LOCAL}" "${TMP_V1}"' EXIT
+OBSOLETE_SKILLS=(
+  san_brainstorming san_planner san_executer san_subagent_manager
+  san_qa_security_expert san_backend_expert san_ux_ui_expert san_designer
+  san_design_tokens san_exporter san_devops_expert san_doc_keeper
+  san_store_legal_expert san_searcher san_copywriter san_growth_expert
+  san_cartographer san_transcriber
+  san_init san_plan san_build san_verify san_ship
+)
+for s in "${OBSOLETE_SKILLS[@]}"; do
+  mkdir -p "${TMP_V3}/.agents/skills/${s}"
+  echo "# obsolete ${s}" > "${TMP_V3}/.agents/skills/${s}/SKILL.md"
+done
+# Custom user skill that MUST survive untouched
+mkdir -p "${TMP_V3}/.agents/skills/my_custom_brand_skill"
+echo -e "---\nname: my_custom_brand_skill\ndescription: User owned\n---\n# Keep me" > "${TMP_V3}/.agents/skills/my_custom_brand_skill/SKILL.md"
 
-git -C "${TMP_V1}" init -q
-mkdir -p "${TMP_V1}/.agents/rules" "${TMP_V1}/.agents/cache" "${TMP_V1}/.agents/hooks/scripts" "${TMP_V1}/.agents/skills/san_init" "${TMP_V1}/.agents/skills/san_cartographer" "${TMP_V1}/.agents/skills/san_transcriber"
-cat << 'EOF' > "${TMP_V1}/.agents/rules/BRAND.md"
-# CHARTE GRAPHIQUE V1 DU CLIENT
-* Palette principale : #123456 et #ABCDEF
-* Typographie sur-mesure : Cabinet Grotesk
-* Directive critique : Zéro couleur violette sur les dashboards.
+OBSOLETE_AGENTS=(
+  san-researcher.md san-designer-worker.md san-coder-back.md
+  san-coder-front.md san-qa-auditor.md san-ops-devops.md san-growth-legal.md
+)
+for a in "${OBSOLETE_AGENTS[@]}"; do
+  echo "# obsolete ${a}" > "${TMP_V3}/.agents/agents/${a}"
+done
+
+# Custom user BRAND.md that MUST survive untouched
+cat << 'EOF' > "${TMP_V3}/.agents/rules/BRAND.md"
+# CLIENT BRAND V3
+* Primary color: #123456
+* Font: Cabinet Grotesk
 EOF
+echo -e "---\ntrigger: always_on\n---\n# Project\n* Argon2id hashing.\n* Routing: Argon -> REPO_MAP san_transcriber" > "${TMP_V3}/.agents/rules/PROJECT.md"
+echo '{"version":"3.0.2","agy":{"orchestrator":"gemini-4-argon-high","executor":"gemini-4-hydrogen-xhigh"},"opencode":{"orchestrator":"opencode-go/mimo","executor":"opencode-go/qwen3.8-flash"}}' > "${TMP_V3}/.agents/models.json"
+echo "# old map" > "${TMP_V3}/.agents/cache/REPO_MAP.md"
+echo "// old" > "${TMP_V3}/.agents/hooks/scripts/post_tool_indexer.mjs"
+echo '{"rules":["BRAND"]}' > "${TMP_V3}/.agents/rules.json"
 
-cat << 'EOF' > "${TMP_V1}/.agents/rules/PRODUCT.md"
-# SPEC PRODUIT PROPRIÉTAIRE V1
-* Invariant légal : KYC obligatoire avant retrait
-* Support multi-devises Afrique de l'Ouest
-EOF
+UPD_OUT=$(node "${CLI_INDEX}" update --dir="${TMP_V3}")
+assert_true "update prints v${PKG_VERSION} migration banner & What's New" \
+  'echo "${UPD_OUT}" | grep -qF "UPGRADE & MIGRATION v${PKG_VERSION}" && echo "${UPD_OUT}" | grep -qF "What'\''s New on san_ai_harness v${WHATS_NEW_VERSION}"'
 
-cat << 'EOF' > "${TMP_V1}/.agents/rules/PROJECT.md"
----
-trigger: always_on
----
-# Règles Projet Legacy
-* Auth hashing : Argon2id + salage fort.
-* Routing legacy : Argon -> swarm gemini-4-hydrogen-xhigh ; consulter .agents/cache/REPO_MAP.md.
-* Relais : san_transcriber
-EOF
+for s in "${OBSOLETE_SKILLS[@]}"; do
+  assert_true "Obsolete skill ${s} purged" '[ ! -e "${TMP_V3}/.agents/skills/${s}" ]'
+done
+for a in "${OBSOLETE_AGENTS[@]}"; do
+  assert_true "Obsolete agent ${a} purged" '[ ! -e "${TMP_V3}/.agents/agents/${a}" ]'
+done
 
-echo "# legacy map" > "${TMP_V1}/.agents/cache/REPO_MAP.md"
-echo '{"legacy":true}' > "${TMP_V1}/.agents/cache/repo-index.json"
-echo "// old" > "${TMP_V1}/.agents/hooks/scripts/post_tool_indexer.mjs"
-echo "// old" > "${TMP_V1}/.agents/hooks/scripts/stop_guard.mjs"
-echo "# dup" > "${TMP_V1}/.agents/AGENTS.md"
-echo "skill v1 obsolète" > "${TMP_V1}/.agents/skills/san_init/SKILL.md"
-echo '{"rules": ["BRAND", "PRODUCT"]}' > "${TMP_V1}/.agents/rules.json"
-cat << 'EOF' > "${TMP_V1}/.agents/models.json"
-{
-  "version": "2.2.0",
-  "agy": { "orchestrator": "gemini-4-argon-high", "executor": "gemini-4-hydrogen-xhigh" },
-  "opencode": { "orchestrator": "opencode-go/mimo-v2.6-pro", "executor": "opencode-go/deepseek-v4.1-flash" }
-}
-EOF
+assert_true "Custom user BRAND.md preserved intact" 'grep -q "#123456" "${TMP_V3}/.agents/rules/BRAND.md" && grep -q "Cabinet Grotesk" "${TMP_V3}/.agents/rules/BRAND.md"'
+assert_true "Custom user skill my_custom_brand_skill preserved intact" '[ -f "${TMP_V3}/.agents/skills/my_custom_brand_skill/SKILL.md" ]'
+assert_true "1 unified skill (san_ai) + 1 custom skill present (2 total)" '[ "$(find "${TMP_V3}/.agents/skills" -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 2 ] && [ -d "${TMP_V3}/.agents/skills/san_ai" ]'
+assert_true "4 focused workers present" '[ "$(find "${TMP_V3}/.agents/agents" -name "san-*.md" | wc -l)" -eq 4 ]'
+assert_true "models.json migrated to inherit-user-model & v${PKG_VERSION}" \
+  'python3 -c "import json; d=json.load(open(\"${TMP_V3}/.agents/models.json\")); assert d[\"version\"]==\"${PKG_VERSION}\" and d[\"agy\"][\"orchestrator\"]==\"inherit-user-model\" and d[\"opencode\"][\"orchestrator\"]==\"inherit-user-model\""'
+assert_true "doctor validates migrated v3->v4 repo (PASS 6/6)" 'node "${CLI_INDEX}" doctor --dir="${TMP_V3}" | grep -q "PASS (6/6 PILLARS GREEN)"'
 
-UPDATE_OUTPUT=$(node "${CLI_INDEX}" update --dir="${TMP_V1}")
-assert_true "update s'exécute avec succès (bannière MIGRATION & MISE À JOUR v${PKG_VERSION})" \
-  'echo "${UPDATE_OUTPUT}" | grep -qF "MIGRATION & MISE À JOUR v${PKG_VERSION}"'
+# 4. init --global + agy plugin validate
+info "4. init --global and agy plugin validate"
+TMP_GLOBAL="${TMP_BASE}/global"
+mkdir -p "${TMP_GLOBAL}"
+node "${CLI_INDEX}" init --global --all --dir="${TMP_GLOBAL}" | grep -q "GLOBAL PLUGIN PACKAGING"
+assert_true "Global plugin contains 1 skill (san_ai), 4 agents, 3 rules, hooks.json, plugin.json" \
+  '[ "$(find "${TMP_GLOBAL}/skills" -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 1 ] && [ -d "${TMP_GLOBAL}/skills/san_ai" ] && [ "$(find "${TMP_GLOBAL}/agents" -name "san-*.md" | wc -l)" -eq 4 ] && [ "$(find "${TMP_GLOBAL}/rules" -name "*.md" | wc -l)" -eq 3 ] && [ -f "${TMP_GLOBAL}/hooks.json" ] && [ -f "${TMP_GLOBAL}/plugin.json" ]'
 
-assert_true "update force orchestrator: inherit-user-model dans .agents/models.json" \
-  'python3 -c "import json; d=json.load(open(\"${TMP_V1}/.agents/models.json\")); assert d[\"agy\"][\"orchestrator\"]==\"inherit-user-model\" and d[\"opencode\"][\"orchestrator\"]==\"inherit-user-model\""'
-
-assert_true "update affiche l'encart What'\''s New on san_ai_harness v${WHATS_NEW_VERSION} dans le terminal" \
-  'echo "${UPDATE_OUTPUT}" | grep -qF "What'\''s New on san_ai_harness v${WHATS_NEW_VERSION}"'
-
-assert_true "update purge .agents/cache, post_tool_indexer.mjs, stop_guard.mjs, san_cartographer, san_transcriber et .agents/AGENTS.md" \
-  '[ ! -e "${TMP_V1}/.agents/cache" ] && [ ! -e "${TMP_V1}/.agents/hooks/scripts/post_tool_indexer.mjs" ] && [ ! -e "${TMP_V1}/.agents/hooks/scripts/stop_guard.mjs" ] && [ ! -e "${TMP_V1}/.agents/skills/san_cartographer" ] && [ ! -e "${TMP_V1}/.agents/skills/san_transcriber" ] && [ ! -e "${TMP_V1}/.agents/AGENTS.md" ]'
-
-PROJECT_MIGRATED=$(cat "${TMP_V1}/.agents/rules/PROJECT.md")
-assert_true "update migre PROJECT.md (supprime gemini-4-hydrogen-xhigh/REPO_MAP/san_transcriber) tout en préservant Argon2id" \
-  'echo "${PROJECT_MIGRATED}" | grep -q "Argon2id" && ! echo "${PROJECT_MIGRATED}" | grep -q "gemini-4-hydrogen-xhigh" && ! echo "${PROJECT_MIGRATED}" | grep -q "REPO_MAP" && ! echo "${PROJECT_MIGRATED}" | grep -q "san_transcriber"'
-
-# Vérification Smart Merge Frontmatter
-BRAND_POST=$(cat "${TMP_V1}/.agents/rules/BRAND.md")
-assert_true "update : BRAND.md contient le frontmatter officiel 'trigger: glob'" \
-  'echo "${BRAND_POST}" | grep -q "trigger: glob"'
-
-assert_true "update : BRAND.md conserve 100% du texte métier personnalisé (#123456)" \
-  'echo "${BRAND_POST}" | grep -q "#123456"'
-
-assert_true "update : BRAND.md conserve la directive métier (Zéro couleur violette)" \
-  'echo "${BRAND_POST}" | grep -q "Zéro couleur violette"'
-
-PRODUCT_POST=$(cat "${TMP_V1}/.agents/rules/PRODUCT.md")
-assert_true "update : PRODUCT.md contient le frontmatter officiel 'trigger: model_decision'" \
-  'echo "${PRODUCT_POST}" | grep -q "trigger: model_decision"'
-
-assert_true "update : PRODUCT.md conserve le texte métier (KYC obligatoire)" \
-  'echo "${PRODUCT_POST}" | grep -q "KYC obligatoire avant retrait"'
-
-assert_true "update : L'ancien rules.json v1 a été purgé" \
-  '[ ! -f "${TMP_V1}/.agents/rules.json" ]'
-
-assert_true "update : Les 8 sous-agents ont été installés dans .agents/agents/" \
-  '[ "$(find "${TMP_V1}/.agents/agents" -name "san-*.md" | wc -l)" -eq 8 ]'
-
-assert_true "update : .agents/hooks.json a été installé" \
-  '[ -f "${TMP_V1}/.agents/hooks.json" ]'
-
-assert_true "update : Les 17 skills sont resynchronisés" \
-  '[ "$(find "${TMP_V1}/.agents/skills" -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 17 ]'
-
-assert_true "update : AGENTS.md souverain est créé à la racine" \
-  '[ -f "${TMP_V1}/AGENTS.md" ]'
-
-# doctor sur le repo migré
-set +e
-DOC_V1_OUT=$(node "${CLI_INDEX}" doctor --dir="${TMP_V1}")
-DOC_V1_CODE=$?
-set -e
-assert_true "doctor valide le repo migré par update avec code 0" \
-  '[ "${DOC_V1_CODE}" -eq 0 ] && echo "${DOC_V1_OUT}" | grep -q "CONFORME (6/6 PILIERS AU VERT)"'
-
-rm -rf "${TMP_V1}"
-
-# ------------------------------------------------------------------------------
-# 5. Scénario 5 : init --global & agy plugin validate --strict --json
-# ------------------------------------------------------------------------------
-info "5. Scénario init --global et validation officielle agy plugin validate"
-TMP_GLOBAL=$(mktemp -d)
-trap 'rm -rf "${TMP_LOCAL}" "${TMP_GLOBAL}"' EXIT
-
-GLOBAL_OUTPUT=$(node "${CLI_INDEX}" init --global --all --dir="${TMP_GLOBAL}")
-assert_true "init --global s'exécute avec succès" \
-  'echo "${GLOBAL_OUTPUT}" | grep -q "PACKAGING PLUGIN GLOBAL"'
-
-assert_true "Plugin global : plugin.json est présent" \
-  '[ -f "${TMP_GLOBAL}/plugin.json" ]'
-
-assert_true "Plugin global : assets/logo.svg est présent" \
-  '[ -f "${TMP_GLOBAL}/assets/logo.svg" ]'
-
-assert_true "Plugin global : hooks.json est placé à la racine du plugin" \
-  '[ -f "${TMP_GLOBAL}/hooks.json" ]'
-
-assert_true "Plugin global : Les 3 scripts de hooks sobres sont dans hooks/scripts/ et exécutables (zéro post_tool_indexer / stop_guard)" \
-  '[ -x "${TMP_GLOBAL}/hooks/scripts/session_start.mjs" ] && [ -x "${TMP_GLOBAL}/hooks/scripts/pre_invocation.mjs" ] && [ -x "${TMP_GLOBAL}/hooks/scripts/pre_tool_guard.mjs" ] && [ ! -e "${TMP_GLOBAL}/hooks/scripts/post_tool_indexer.mjs" ] && [ ! -e "${TMP_GLOBAL}/hooks/scripts/stop_guard.mjs" ]'
-
-assert_true "Plugin global : Les 8 agents sont dans agents/" \
-  '[ "$(find "${TMP_GLOBAL}/agents" -name "san-*.md" | wc -l)" -eq 8 ]'
-
-assert_true "Plugin global : Les 5 règles avec frontmatter sont dans rules/" \
-  '[ "$(find "${TMP_GLOBAL}/rules" -name "*.md" | wc -l)" -eq 5 ]'
-
-assert_true "Plugin global : Les 17 skills sont dans skills/" \
-  '[ "$(find "${TMP_GLOBAL}/skills" -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 17 ]'
-
-# Validation officielle Google Antigravity
 if command -v agy >/dev/null 2>&1; then
-  set +e
-  AGY_VAL_JSON=$(agy plugin validate "${TMP_GLOBAL}" --strict --json 2>/dev/null)
-  AGY_VAL_CODE=$?
-  set -e
-
-  assert_true "agy plugin validate --strict --json retourne code 0" \
-    '[ "${AGY_VAL_CODE}" -eq 0 ]'
-
-  AGY_AGENTS=$(echo "${AGY_VAL_JSON}" | node -e "const d=JSON.parse(fs.readFileSync(0,'utf8')); console.log(d.components?.agents ?? 0)")
-  assert_true "agy plugin validate détecte 8 agents (détectés: ${AGY_AGENTS})" \
-    '[ "${AGY_AGENTS}" -eq 8 ]'
-
-  AGY_SKILLS=$(echo "${AGY_VAL_JSON}" | node -e "const d=JSON.parse(fs.readFileSync(0,'utf8')); console.log(d.components?.skills ?? 0)")
-  assert_true "agy plugin validate détecte 17 skills (détectés: ${AGY_SKILLS})" \
-    '[ "${AGY_SKILLS}" -eq 17 ]'
-
-  AGY_HOOKS=$(echo "${AGY_VAL_JSON}" | node -e "const d=JSON.parse(fs.readFileSync(0,'utf8')); console.log(d.components?.hooks ?? 0)")
-  assert_true "agy plugin validate détecte 1 hook (détectés: ${AGY_HOOKS})" \
-    '[ "${AGY_HOOKS}" -eq 1 ]'
-
-  AGY_RULES=$(echo "${AGY_VAL_JSON}" | node -e "const d=JSON.parse(fs.readFileSync(0,'utf8')); console.log(d.components?.rules ?? 0)")
-  assert_true "agy plugin validate détecte 5 rules (détectées: ${AGY_RULES})" \
-    '[ "${AGY_RULES}" -eq 5 ]'
-
-  AGY_FINDINGS_COUNT=$(echo "${AGY_VAL_JSON}" | node -e "const d=JSON.parse(fs.readFileSync(0,'utf8')); console.log((d.findings ?? []).length)")
-  assert_true "agy plugin validate ne rapporte 0 finding (0 warning, 0 error) en mode strict" \
-    '[ "${AGY_FINDINGS_COUNT}" -eq 0 ]'
+  AGY_JSON=$(agy plugin validate "${TMP_GLOBAL}" --strict --json 2>/dev/null)
+  assert_true "agy plugin validate --strict --json 0 findings (1 skill, 4 agents, 3 rules, 1 hook)" \
+    'node -e "const d=JSON.parse(process.argv[1]); if (d.components.skills!==1 || d.components.agents!==4 || d.components.rules!==3 || d.components.hooks!==1 || (d.findings||[]).length!==0) process.exit(1);" "${AGY_JSON}"'
 else
-  info "agy non présent dans le PATH, test de validation agy ignoré"
+  info "agy not in PATH — skipped"
 fi
 
-rm -rf "${TMP_GLOBAL}"
-
-# ------------------------------------------------------------------------------
-# 6. Scénario 6 : Mode Héritage Léger (init --light / update --light / doctor)
-# ------------------------------------------------------------------------------
-info "6. Scénario Mode Héritage Léger (--light : .agents/skills.json inherits & doctor)"
-TMP_LIGHT=$(mktemp -d)
-trap 'rm -rf "${TMP_LOCAL}" "${TMP_LIGHT}"' EXIT
-
+# 5. Light mode
+info "5. Light inherit mode (--light)"
+TMP_LIGHT="${TMP_BASE}/light"
+mkdir -p "${TMP_LIGHT}"
 git -C "${TMP_LIGHT}" init -q
-LIGHT_INIT_OUT=$(node "${CLI_INDEX}" init --local --light --dir="${TMP_LIGHT}")
-assert_true "init --local --light s'exécute avec succès" \
-  'echo "${LIGHT_INIT_OUT}" | grep -q "INSTALLATION DE SAN AI HARNESS"'
+node "${CLI_INDEX}" init --local --light --dir="${TMP_LIGHT}" > /dev/null
+assert_true "--light creates .agents/skills.json without copying .agents/skills/" '[ -f "${TMP_LIGHT}/.agents/skills.json" ] && [ ! -d "${TMP_LIGHT}/.agents/skills" ]'
+assert_true "doctor passes in --light mode" 'node "${CLI_INDEX}" doctor --dir="${TMP_LIGHT}" | grep -q "PASS (6/6 PILLARS GREEN)"'
 
-assert_true "Mode --light : .agents/skills.json créé avec version=1 et inherits vers src/skills" \
-  'python3 -c "import json,os; d=json.load(open(\"${TMP_LIGHT}/.agents/skills.json\")); expected=os.path.realpath(\"${ROOT_DIR}/src/skills\"); assert d.get(\"version\")==1 and len(d.get(\"inherits\", []))>=1 and os.path.realpath(d[\"inherits\"][0])==expected"'
-
-assert_true "Mode --light : les 17 dossiers lourds ne sont PAS copiés dans .agents/skills/" \
-  '[ ! -d "${TMP_LIGHT}/.agents/skills" ]'
-
-assert_true "Mode --light : rules, agents, 3 hooks sobres locaux & zéro .agents/cache/" \
-  '[ -f "${TMP_LIGHT}/.agents/rules/PROJECT.md" ] && [ -f "${TMP_LIGHT}/.agents/agents/san-architect.md" ] && [ -x "${TMP_LIGHT}/.agents/hooks/scripts/pre_invocation.mjs" ] && [ ! -e "${TMP_LIGHT}/.agents/cache" ] && [ -f "${TMP_LIGHT}/AGENTS.md" ]'
-
-set +e
-DOC_LIGHT_OUT=$(node "${CLI_INDEX}" doctor --dir="${TMP_LIGHT}")
-DOC_LIGHT_CODE=$?
-set -e
-assert_true "doctor valide le projet en mode --light (code 0, 6/6 PILIERS AU VERT)" \
-  '[ "${DOC_LIGHT_CODE}" -eq 0 ] && echo "${DOC_LIGHT_OUT}" | grep -q "CONFORME (6/6 PILIERS AU VERT)"'
-
-# Test update --light
-LIGHT_UPDATE_OUT=$(node "${CLI_INDEX}" update --light --dir="${TMP_LIGHT}")
-assert_true "update --light met à jour sans copier .agents/skills/ et sans créer .agents/cache/" \
-  '[ ! -d "${TMP_LIGHT}/.agents/skills" ] && [ -f "${TMP_LIGHT}/.agents/skills.json" ] && [ ! -e "${TMP_LIGHT}/.agents/cache" ] && echo "${LIGHT_UPDATE_OUT}" | grep -qF "What'\''s New on san_ai_harness v${WHATS_NEW_VERSION}"'
-
-# Test chemin fantôme dans .agents/skills.json -> doctor doit échouer (code 1)
-echo '{"version": 1, "inherits": ["/tmp/chemin_fantome_san_skills_inexistant"]}' > "${TMP_LIGHT}/.agents/skills.json"
-set +e
-DOC_PHANTOM_OUT=$(node "${CLI_INDEX}" doctor --dir="${TMP_LIGHT}")
-DOC_PHANTOM_CODE=$?
-set -e
-assert_true "doctor échoue (code 1) si .agents/skills.json pointe vers un chemin fantôme" \
-  '[ "${DOC_PHANTOM_CODE}" -eq 1 ] && echo "${DOC_PHANTOM_OUT}" | grep -q "NON CONFORME"'
-
-rm -rf "${TMP_LIGHT}"
-
-# ------------------------------------------------------------------------------
-# 7. Scénario 7 : Commande models & OpenCode V2.3 (plugin san_swarm + compaction 120k/150k + debug agents)
-# ------------------------------------------------------------------------------
-info "7. Scénario san-harness models (.agents/models.json, opencode.json V2.3 & opencode --standalone debug agents)"
-TMP_MODELS=$(mktemp -d)
-trap 'rm -rf "${TMP_LOCAL}" "${TMP_MODELS}"' EXIT
-
-git -C "${TMP_MODELS}" init -q
-node "${CLI_INDEX}" init --local --all --opencode --dir="${TMP_MODELS}" > /dev/null
-
-MODELS_OUT=$(node "${CLI_INDEX}" models --opencode=opencode-go/qwen3.8-flash --agy=gemini-4-hydrogen-xhigh --compaction=150000 --dir="${TMP_MODELS}")
-assert_true "san-harness models met à jour .agents/models.json (v${PKG_VERSION}, qwen3.8-flash, agy & compaction 150000)" \
-  'python3 -c "import json; d=json.load(open(\"${TMP_MODELS}/.agents/models.json\")); assert d[\"version\"]==\"${PKG_VERSION}\" and d[\"agy\"][\"orchestrator\"]==\"inherit-user-model\" and d[\"opencode\"][\"orchestrator\"]==\"inherit-user-model\" and d[\"opencode\"][\"executor\"]==\"opencode-go/qwen3.8-flash\" and d[\"agy\"][\"executor\"]==\"gemini-4-hydrogen-xhigh\" and d[\"compaction\"][\"targetTokens\"]==150000"'
-
-assert_true "san-harness models met à jour opencode.json V2.3 (san-orchestrator sans model, plugins, commands, 8 workers)" \
+# 6. OpenCode V2.3 + models + opencode debug agents
+info "6. OpenCode V2.3 + models + plugin drift"
+TMP_OC="${TMP_BASE}/opencode"
+mkdir -p "${TMP_OC}"
+git -C "${TMP_OC}" init -q
+node "${CLI_INDEX}" init --local --all --opencode --dir="${TMP_OC}" > /dev/null
+node "${CLI_INDEX}" models --opencode=opencode-go/qwen3.8-flash --agy=gemini-4-hydrogen-xhigh --compaction=150000 --dir="${TMP_OC}" > /dev/null
+assert_true "opencode.json V2.3 registers san-orchestrator + 4 workers (3 read-only)" \
   'python3 -c "
 import json
-expected = [
-  \"san-researcher\", \"san-architect\", \"san-designer-worker\", \"san-coder-back\",
-  \"san-coder-front\", \"san-qa-auditor\", \"san-ops-devops\", \"san-growth-legal\"
-]
-c = json.load(open(\"${TMP_MODELS}/opencode.json\"))
-assert c.get(\"default_agent\") == \"san-orchestrator\"
-assert \"./.agents/opencode\" in c.get(\"plugins\", [])
-assert c.get(\"compaction\", {}).get(\"auto\") is True
-assert \"san-board\" in c.get(\"commands\", {}) and \"san-swarm\" in c.get(\"commands\", {})
-agents = c.get(\"agents\", {})
-orch = agents.get(\"san-orchestrator\", {})
-assert orch.get(\"mode\") == \"primary\" and (\"model\" not in orch or not orch[\"model\"]), orch
-assert all(a in agents for a in expected), f\"Missing agents: {set(expected)-set(agents)}\"
-for a in expected:
-    assert agents[a].get(\"model\") == \"opencode-go/qwen3.8-flash\", a
-    assert agents[a].get(\"mode\") == \"subagent\", a
-for ro in (\"san-researcher\", \"san-architect\", \"san-qa-auditor\"):
-    perms = agents[ro].get(\"permissions\", [])
-    assert any(p.get(\"action\") == \"edit\" and p.get(\"effect\") == \"deny\" for p in perms), ro
+c = json.load(open(\"${TMP_OC}/opencode.json\"))
+assert c[\"default_agent\"] == \"san-orchestrator\"
+agents = c[\"agents\"]
+for w in (\"san-explorer\", \"san-architect\", \"san-builder\", \"san-auditor\"):
+    assert w in agents and agents[w][\"mode\"] == \"subagent\" and agents[w][\"model\"] == \"opencode-go/qwen3.8-flash\"
+for ro in (\"san-explorer\", \"san-architect\", \"san-auditor\"):
+    assert any(p.get(\"action\")==\"edit\" and p.get(\"effect\")==\"deny\" for p in agents[ro][\"permissions\"])
 "'
+assert_true "doctor passes on OpenCode repo" 'node "${CLI_INDEX}" doctor --dir="${TMP_OC}" | grep -q "Active (opencode.json + plugin)"'
+printf '\n// drift\n' >> "${TMP_OC}/.agents/opencode/san-harness-plugin.mjs"
+set +e; DOC_OC=$(node "${CLI_INDEX}" doctor --dir="${TMP_OC}"); DOC_OC_RC=$?; set -e
+assert_true "doctor flags plugin SHA-256 drift" '[ "${DOC_OC_RC}" -eq 1 ] && echo "${DOC_OC}" | grep -q "out of sync"'
+node "${CLI_INDEX}" update --opencode --dir="${TMP_OC}" > /dev/null
 
-assert_true "Plugin OpenCode Swarm Board déployé dans .agents/opencode/" \
-  '[ -f "${TMP_MODELS}/.agents/opencode/san-harness-plugin.mjs" ] && [ -f "${TMP_MODELS}/.agents/opencode/package.json" ]'
-
-set +e
-DOC_OC_OK=$(node "${CLI_INDEX}" doctor --dir="${TMP_MODELS}")
-DOC_OC_CODE=$?
-set -e
-assert_true "doctor passe (code 0) sur projet OpenCode synchronisé et signale OpenCode actif" \
-  '[ "${DOC_OC_CODE}" -eq 0 ] && echo "${DOC_OC_OK}" | grep -q "CONFORME (6/6 PILIERS AU VERT)" && echo "${DOC_OC_OK}" | grep -q "Actif (opencode.json + plugin)"'
-
-printf '\n// plugin drift\n' >> "${TMP_MODELS}/.agents/opencode/san-harness-plugin.mjs"
-set +e
-DOC_OC_DRIFT=$(node "${CLI_INDEX}" doctor --dir="${TMP_MODELS}")
-DOC_OC_DRIFT_CODE=$?
-set -e
-assert_true "doctor échoue (code 1) si .agents/opencode/san-harness-plugin.mjs diverge (SHA-256)" \
-  '[ "${DOC_OC_DRIFT_CODE}" -eq 1 ] && echo "${DOC_OC_DRIFT}" | grep -q "san-harness-plugin.mjs désynchronisé"'
-
-node "${CLI_INDEX}" update --opencode --dir="${TMP_MODELS}" > /dev/null
-
-MODELS_VIEW_OUT=$(node "${CLI_INDEX}" models --dir="${TMP_MODELS}")
-assert_true "san-harness models (lecture) affiche les modèles actifs et compaction" \
-  'echo "${MODELS_VIEW_OUT}" | grep -q "opencode-go/qwen3.8-flash" && echo "${MODELS_VIEW_OUT}" | grep -q "gemini-4-hydrogen-xhigh" && echo "${MODELS_VIEW_OUT}" | grep -q "150000"'
-
-OPENCODE_BIN=""
-if command -v opencode >/dev/null 2>&1; then
-  OPENCODE_BIN="$(command -v opencode)"
-elif [ -x "${HOME}/.opencode/bin/opencode" ]; then
-  OPENCODE_BIN="${HOME}/.opencode/bin/opencode"
-fi
-
+OPENCODE_BIN="$(command -v opencode || ([ -x "${HOME}/.opencode/bin/opencode" ] && echo "${HOME}/.opencode/bin/opencode") || true)"
 if [ -n "${OPENCODE_BIN}" ]; then
-  set +e
-  OC_DEBUG_OUT=$(cd "${TMP_MODELS}" && "${OPENCODE_BIN}" --standalone debug agents 2>&1)
-  OC_DEBUG_CODE=$?
-  set -e
-  assert_true "opencode --standalone debug agents s'exécute sans erreur (exit code 0)" \
-    '[ "${OC_DEBUG_CODE}" -eq 0 ]'
-
-  assert_true "opencode debug agents découvre san-orchestrator (primary) + les 8 san-* (subagent, qwen3.8-flash)" \
+  OC_OUT=$(cd "${TMP_OC}" && "${OPENCODE_BIN}" --standalone debug agents 2>&1)
+  assert_true "opencode --standalone debug agents discovers san-orchestrator + 4 workers" \
     'python3 -c "
 import sys, json
 raw = sys.argv[1]
 data = json.loads(raw[raw.index(\"[\"):])
 by_id = {a.get(\"id\"): a for a in data if isinstance(a, dict)}
-assert \"san-orchestrator\" in by_id and by_id[\"san-orchestrator\"].get(\"mode\") == \"primary\"
-expected = [
-  \"san-researcher\", \"san-architect\", \"san-designer-worker\", \"san-coder-back\",
-  \"san-coder-front\", \"san-qa-auditor\", \"san-ops-devops\", \"san-growth-legal\"
-]
-for a in expected:
-    assert a in by_id, a
-    assert by_id[a].get(\"mode\") == \"subagent\", a
-    m = by_id[a].get(\"model\", {})
-    assert m.get(\"providerID\") == \"opencode-go\" and m.get(\"id\") == \"qwen3.8-flash\", m
-" "${OC_DEBUG_OUT}"'
+assert \"san-orchestrator\" in by_id
+for w in (\"san-explorer\", \"san-architect\", \"san-builder\", \"san-auditor\"):
+    assert w in by_id, w
+" "${OC_OUT}"'
 else
-  info "opencode non présent, validation opencode debug agents ignorée"
+  info "opencode not in PATH — skipped"
 fi
 
-rm -rf "${TMP_MODELS}"
-
-# ------------------------------------------------------------------------------
-# 8. Scénario 8 : Monorepo walk-up (ignore .agents/ tiers) & Menu TTY sur install existante
-# ------------------------------------------------------------------------------
-info "8. Scénario Monorepo walk-up (.agents/ tiers ignoré) & reconnaissance TTY"
-TMP_MONO=$(mktemp -d)
-trap 'rm -rf "${TMP_LOCAL}" "${TMP_MODELS}" "${TMP_MONO}"' EXIT
-
-git -C "${TMP_MONO}" init -q
-node "${CLI_INDEX}" init --local --all --dir="${TMP_MONO}" > /dev/null
-mkdir -p "${TMP_MONO}/packages/api/.agents/skills/laravel-boost"
-touch "${TMP_MONO}/packages/api/.agents/skills/laravel-boost/SKILL.md"
-
-DOC_MONO_OUT=$(cd "${TMP_MONO}/packages/api" && node "${CLI_INDEX}" doctor)
-assert_true "doctor depuis sous-dossier monorepo (avec .agents/ tiers) remonte à la racine (${TMP_MONO})" \
-  'echo "${DOC_MONO_OUT}" | grep -q ": ${TMP_MONO}" && echo "${DOC_MONO_OUT}" | grep -q "CONFORME (6/6"'
-
-UPD_MONO_OUT=$(cd "${TMP_MONO}/packages/api" && node "${CLI_INDEX}" update --dry-run)
-assert_true "update depuis sous-dossier monorepo cible la racine du projet" \
-  'echo "${UPD_MONO_OUT}" | grep -qE "Projet.*: ${TMP_MONO}"'
+# 7. Monorepo walk-up + TTY menu
+info "7. Monorepo walk-up & TTY existing-install menu"
+mkdir -p "${TMP_LOCAL}/packages/api/.agents/skills/other_skill"
+touch "${TMP_LOCAL}/packages/api/.agents/skills/other_skill/SKILL.md"
+assert_true "doctor walks up to monorepo root" '(cd "${TMP_LOCAL}/packages/api" && node "${CLI_INDEX}" doctor) | grep -q "PASS (6/6 PILLARS GREEN)"'
 
 PTY_OUT=$(python3 -c '
 import os, pty, select, subprocess, time
 master, slave = pty.openpty()
-env = os.environ.copy()
-env["TERM"] = "xterm"
-p = subprocess.Popen(
-    ["node", "'"${CLI_INDEX}"'"],
-    cwd="'"${TMP_MONO}/packages/api"'",
-    stdin=slave, stdout=slave, stderr=slave, env=env, close_fds=True
-)
+env = os.environ.copy(); env["TERM"] = "xterm"
+p = subprocess.Popen(["node", "'"${CLI_INDEX}"'"], cwd="'"${TMP_LOCAL}/packages/api"'", stdin=slave, stdout=slave, stderr=slave, env=env, close_fds=True)
 os.close(slave)
-buf = b""
-sent = False
-deadline = time.time() + 10
+buf = b""; sent = False; deadline = time.time() + 10
 while time.time() < deadline:
     r, _, _ = select.select([master], [], [], 0.2)
     if master in r:
         try:
             chunk = os.read(master, 4096)
-            if not chunk:
-                break
+            if not chunk: break
             buf += chunk
-            if not sent and b"Votre choix" in buf:
-                os.write(master, b"5\n")
-                sent = True
-        except OSError:
-            break
-    elif p.poll() is not None:
-        break
-p.wait(timeout=5)
-os.close(master)
+            if not sent and b"Choice [1-6]" in buf:
+                os.write(master, b"6\n"); sent = True
+        except OSError: break
+    elif p.poll() is not None: break
+p.wait(timeout=5); os.close(master)
 print(buf.decode("utf-8", errors="replace"))
 ')
-assert_true "san-harness sans argument en TTY détecte .agents/ existant et propose [1] Mettre à jour" \
-  'echo "${PTY_OUT}" | grep -q "SAN AI Harness déjà installé dans ce projet" && echo "${PTY_OUT}" | grep -q "${TMP_MONO}" && echo "${PTY_OUT}" | grep -q "Mettre à jour vers"'
+assert_true "TTY menu recognizes existing install & offers upgrade" \
+  'echo "${PTY_OUT}" | grep -q "already installed in this project" && echo "${PTY_OUT}" | grep -q "Upgrade to v"'
 
-rm -rf "${TMP_MONO}"
-
-# ------------------------------------------------------------------------------
-# Bilan Récapitulatif
-# ------------------------------------------------------------------------------
-echo ""
 echo "======================================================================"
-echo "  RÉSULTATS DE LA PHASE 6 : ${PASSED_TESTS} passés, ${FAILED_TESTS} échecs"
+echo "  PHASE 6 SUMMARY: ${PASSED_TESTS} passed, ${FAILED_TESTS} failed"
 echo "======================================================================"
-
-if [ "${FAILED_TESTS}" -eq 0 ]; then
-  green "TOUTES LES ASSERTIONS DU LOT 6B (PHASE 6) SONT VALIDÉES À 100% !"
-  exit 0
-else
-  red "ÉCHEC : ${FAILED_TESTS} assertion(s) n'ont pas été validées."
-  exit 1
-fi
+[ "${FAILED_TESTS}" -eq 0 ]

@@ -2,9 +2,9 @@
 
 /**
  * ==============================================================================
- * CLI UNIVERSEL D'INSTALLATION & GOUVERNANCE — SAN AI HARNESS (san_*)
- * Auteur : Alexsan.pro
- * Architecture v3.0 : 4 Couches, 8 Workers, 17 Skills, 3 Hooks, Compaction 120k, Dual-Harness
+ * SAN AI HARNESS v4.0 — UNIVERSAL CLI (Developer Flow Edition)
+ * Author: Alexsan.pro
+ * 1 Unified Skill (/san_ai · 7 Verbs) | 4 Workers (3 read-only) | 3 Hooks | 120k Compaction
  * ==============================================================================
  */
 
@@ -17,7 +17,6 @@ import { fileURLToPath } from 'node:url';
 
 import {
   FRAMEWORK_ROOT,
-  resolveProjectRoot,
   detectExistingInstallation,
   getAvailableSkills,
   getSkillDescription,
@@ -35,8 +34,7 @@ import { formatWhatsNewTerminal } from './whats_new.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Lecture de la version dynamique depuis package.json
-let frameworkVersion = '3.0.0';
+let frameworkVersion = '4.0.0';
 try {
   const pkgPath = path.resolve(FRAMEWORK_ROOT, 'package.json');
   if (fs.existsSync(pkgPath)) {
@@ -45,9 +43,6 @@ try {
   }
 } catch {}
 
-/**
- * Affiche la bannière ASCII officielle avec couleurs ANSI vives
- */
 export function showBanner() {
   const bannerPath = path.resolve(FRAMEWORK_ROOT, 'logos', 'LOGO_ASCII.txt');
   if (fs.existsSync(bannerPath)) {
@@ -58,131 +53,146 @@ export function showBanner() {
   }
 }
 
-/**
- * Affiche le guide d'aide complet
- */
-export function showHelp() {
+export function showFlow() {
   showBanner();
-  const skillCount = getAvailableSkills().length || 17;
-  const minorLabel = frameworkVersion.split('.').slice(0, 2).join('.') || '3.0';
-  console.log(`${colors.bold}SAN AI HARNESS — DUAL-HARNESS GOOGLE ANTIGRAVITY & OPENCODE V2.3 (san_*)${colors.reset}`);
-  console.log(`${colors.gray}Alexsan.pro · Adaptive Orchestration & Compaction 120k · v${frameworkVersion}${colors.reset}`);
-  console.log(`${colors.gray}Plateformes : Linux & macOS (support natif Windows bientôt disponible — WSL2 recommandé)${colors.reset}\n`);
-  console.log(`${colors.bold}UTILISATION :${colors.reset}`);
-  console.log(`  npx @alexsan-dev/san-ai-harness <commande> [options]`);
-  console.log(`  san-harness <commande> [options]`);
-  console.log(`  san-framework <commande> [options]  ${colors.gray}(alias rétrocompatible)${colors.reset}\n`);
-  console.log(`${colors.bold}COMMANDES OFFICIELLES :${colors.reset}`);
-  console.log(`  ${colors.brightCyan}init${colors.reset}                     Installer san_ai_harness v${minorLabel} (local 4 couches ou global plugin)`);
-  console.log(`  ${colors.brightCyan}update${colors.reset}                   Mettre à jour vers v${minorLabel} (Smart Merge, purge cache, 8 workers, opencode.json + plugin)`);
-  console.log(`  ${colors.brightCyan}models${colors.reset}                   Configurer les exécuteurs & compaction 120k (.agents/models.json & opencode.json)`);
-  console.log(`  ${colors.brightCyan}doctor${colors.reset}                   Contrôler les 6 piliers de santé v${minorLabel} (dont absence de .agents/cache)`);
-  console.log(`  ${colors.brightCyan}whats-new${colors.reset}                Afficher les notes de version (What's New on san_ai_harness)`);
-  console.log(`  ${colors.brightCyan}list${colors.reset}                     Lister l'ensemble des ${skillCount} skills du catalogue`);
-  console.log(`  ${colors.brightCyan}version, -v, --version${colors.reset}   Afficher la version installée`);
-  console.log(`  ${colors.brightCyan}help, -h, --help${colors.reset}         Afficher ce guide d'aide\n`);
-  console.log(`${colors.bold}OPTIONS GÉNÉRALES :${colors.reset}`);
-  console.log(`  ${colors.cyan}--local${colors.reset}                  Installer dans le projet local (.agents/) [Défaut en non-interactif]`);
-  console.log(`  ${colors.cyan}--global${colors.reset}                 Installer sous forme de Plugin global Antigravity`);
-  console.log(`  ${colors.cyan}--light${colors.reset}                  Mode héritage léger (.agents/skills.json "inherits" sans copier les ${skillCount} skills)`);
-  console.log(`  ${colors.cyan}--all${colors.reset}                    Installer l'intégralité des ${skillCount} skills du catalogue`);
-  console.log(`  ${colors.cyan}--skills=<liste>${colors.reset}         Sélection granulaire de skills (ex: --skills=san_init,san_planner)`);
-  console.log(`  ${colors.cyan}--dry-run${colors.reset}                Mode simulation (zéro écriture sur le disque)`);
-  console.log(`  ${colors.cyan}--force${colors.reset}                  Forcer la réécriture des composants existants`);
-  console.log(`  ${colors.cyan}--opencode${colors.reset}               Génère/met à jour opencode.json V2.3 + plugin Swarm Board (.agents/opencode)`);
-  console.log(`  ${colors.cyan}--dir=<chemin>${colors.reset}           Spécifier manuellement le répertoire cible\n`);
-  console.log(`${colors.bold}OPTIONS DE LA COMMANDE models :${colors.reset}`);
-  console.log(`  ${colors.cyan}--opencode=<model>${colors.reset}       Définir opencode.executor (ex: <provider>/<worker-model>)`);
-  console.log(`  ${colors.cyan}--agy=<model>${colors.reset}            Définir agy.executor (ex: <agy-worker-model>)`);
-  console.log(`  ${colors.cyan}--compaction=<tokens>${colors.reset}    Définir compaction.targetTokens (défaut: 120000)`);
-  console.log(`  ${colors.cyan}--set=<model>${colors.reset}            Détection automatique ('/' -> OpenCode, sinon Antigravity)`);
-  console.log(`  ${colors.cyan}--interactive, -i${colors.reset}        Assistant interactif (TTY uniquement)\n`);
-  console.log(`${colors.bold}EXEMPLES D'UTILISATION :${colors.reset}`);
-  console.log(`  ${colors.gray}# 1. Déploiement complet des 4 couches v${minorLabel} dans le projet courant${colors.reset}`);
-  console.log(`  san-harness init --local --all\n`);
-  console.log(`  ${colors.gray}# 2. Déploiement Dual-Harness (Antigravity + OpenCode V2.3 + Swarm Board)${colors.reset}`);
-  console.log(`  san-harness init --local --all --opencode\n`);
-  console.log(`  ${colors.gray}# 3. Basculer le modèle exécuteur des workers (OpenCode V2.3 & Antigravity)${colors.reset}`);
-  console.log(`  san-harness models --opencode=<provider>/<worker-model>`);
-  console.log(`  san-harness models --agy=<agy-worker-model>`);
-  console.log(`  san-harness models --compaction=120000\n`);
-  console.log(`  ${colors.gray}# 4. Déploiement léger (.agents/skills.json) & Doctor${colors.reset}`);
-  console.log(`  san-harness init --local --light && san-harness doctor\n`);
-  console.log(`  ${colors.gray}# 5. Mise à jour non-destructive et affichage des nouveautés${colors.reset}`);
-  console.log(`  san-harness update && san-harness whats-new\n`);
+  console.log(`${colors.bold}SAN AI HARNESS v${frameworkVersion} — UNIFIED /san_ai (7-VERB DEVELOPER FLOW)${colors.reset}`);
+  console.log(`${colors.gray}Your orchestrator keeps any /model free · External skills (e.g. impeccable) work untouched.${colors.reset}\n`);
+  console.log(`  ${colors.brightCyan}1. /san_ai init${colors.reset}      Bootstrap repo rules, detect tests & external skills, isolate .agents/ from Git.`);
+  console.log(`  ${colors.brightCyan}2. /san_ai sync${colors.reset}      Refresh living context (stack, CI/CD, integrations, PRODUCT.md, opt-in read-only probes).`);
+  console.log(`  ${colors.brightCyan}3. /san_ai plan${colors.reset}      Socratic framing, Pre-Mortem -> Prompt-Roadmap (.md) + Visual HTML/SVG Plan.`);
+  console.log(`  ${colors.brightCyan}4. /san_ai build${colors.reset}     Direct Plan->Execute (small tasks) or parallel disjoint waves (swarm / san_swarm).`);
+  console.log(`  ${colors.brightCyan}5. /san_ai verify${colors.reset}    Zero-token verify_gate.sh + read-only san-auditor (OWASP, real tests, DOM/PNG).`);
+  console.log(`  ${colors.brightCyan}6. /san_ai ship${colors.reset}      Archive 100%-checked roadmap (SHA-256), update CHANGELOG.md, verify rollback.`);
+  console.log(`  ${colors.brightCyan}7. /san_ai handover${colors.reset}  Fail-closed secret scan + compile docs/*.md & SVG diagrams into HANDOVER.html/.pdf.\n`);
+  console.log(`${colors.bold}WORKERS (4 FOCUSED, 3 READ-ONLY):${colors.reset}`);
+  console.log(`  • ${colors.bold}san-explorer${colors.reset}   [read-only]  Codebase recon (file:line), stack & options.`);
+  console.log(`  • ${colors.bold}san-architect${colors.reset}  [read-only]  Pre-Mortem, Contract-First schemas, disjoint waves.`);
+  console.log(`  • ${colors.bold}san-builder${colors.reset}    [write]      Modular code, ACID DB, real tests, external skills.`);
+  console.log(`  • ${colors.bold}san-auditor${colors.reset}    [read-only]  Adversarial QA/security/DOM audit -> PASS | REWORK.\n`);
+  console.log(`${colors.bold}DAILY COMMANDS:${colors.reset}`);
+  console.log(`  ${colors.gray}# First-time install (Antigravity + OpenCode V2.3)${colors.reset}`);
+  console.log(`  npx @alexsan-dev/san-ai-harness init --local --all --opencode`);
+  console.log(`  ${colors.gray}# Safe upgrade from v3.x -> v${frameworkVersion} (preview first with --dry-run)${colors.reset}`);
+  console.log(`  npx @alexsan-dev/san-ai-harness@latest update --dry-run`);
+  console.log(`  npx @alexsan-dev/san-ai-harness@latest update --opencode`);
+  console.log(`  ${colors.gray}# Health & SHA-256 integrity check${colors.reset}`);
+  console.log(`  npx @alexsan-dev/san-ai-harness doctor\n`);
 }
 
-/**
- * Affiche la liste des skills disponibles
- */
+export function showHelp() {
+  showBanner();
+  const skillCount = getAvailableSkills().length || 1;
+  const minorLabel = frameworkVersion.split('.').slice(0, 2).join('.') || '4.0';
+  console.log(`${colors.bold}SAN AI HARNESS — UNIFIED /san_ai EDITION (ANTIGRAVITY + OPENCODE V2.3)${colors.reset}`);
+  console.log(`${colors.gray}Alexsan.pro · 1 Unified Skill (/san_ai · 7 Verbs) · 4 Workers (3 read-only) · 3 Hooks · v${frameworkVersion}${colors.reset}`);
+  console.log(`${colors.gray}Platforms: Linux & macOS (native Windows support coming soon — WSL2 recommended)${colors.reset}\n`);
+  console.log(`${colors.bold}USAGE:${colors.reset}`);
+  console.log(`  npx @alexsan-dev/san-ai-harness <command> [options]`);
+  console.log(`  san-harness <command> [options]`);
+  console.log(`  san-framework <command> [options]  ${colors.gray}(legacy alias)${colors.reset}\n`);
+  console.log(`${colors.bold}COMMANDS:${colors.reset}`);
+  console.log(`  ${colors.brightCyan}init${colors.reset}                     Install san_ai_harness v${minorLabel} (local 4-layer or global plugin)`);
+  console.log(`  ${colors.brightCyan}update${colors.reset}                   Upgrade non-destructively (purges obsolete v2/v3 skills & agents)`);
+  console.log(`  ${colors.brightCyan}flow${colors.reset}                     Print the 7-verb /san_ai workflow cheat sheet`);
+  console.log(`  ${colors.brightCyan}models${colors.reset}                   Configure worker models & 120k compaction (.agents/models.json)`);
+  console.log(`  ${colors.brightCyan}doctor${colors.reset}                   Verify all 6 health pillars & SHA-256 checksums`);
+  console.log(`  ${colors.brightCyan}whats-new${colors.reset}                Show release highlights (What's New on san_ai_harness)`);
+  console.log(`  ${colors.brightCyan}list${colors.reset}                     List the unified /san_ai skill & 7 verb playbooks`);
+  console.log(`  ${colors.brightCyan}version, -v, --version${colors.reset}   Print installed version`);
+  console.log(`  ${colors.brightCyan}help, -h, --help${colors.reset}         Show this help message\n`);
+  console.log(`${colors.bold}GENERAL OPTIONS:${colors.reset}`);
+  console.log(`  ${colors.cyan}--local${colors.reset}                  Install into local project (.agents/) [Default in non-TTY]`);
+  console.log(`  ${colors.cyan}--global${colors.reset}                 Package as a global Antigravity plugin`);
+  console.log(`  ${colors.cyan}--light${colors.reset}                  Light inherit mode (.agents/skills.json without copying skills)`);
+  console.log(`  ${colors.cyan}--all${colors.reset}                    Install the unified /san_ai skill (${skillCount} skill, 7 verbs)`);
+  console.log(`  ${colors.cyan}--skills=<list>${colors.reset}          Select skills (legacy v2/v3 names alias to san_ai)`);
+  console.log(`  ${colors.cyan}--dry-run${colors.reset}                Preview changes without writing to disk`);
+  console.log(`  ${colors.cyan}--force${colors.reset}                  Overwrite existing managed files`);
+  console.log(`  ${colors.cyan}--opencode${colors.reset}               Generate/sync opencode.json V2.3 + Swarm Board plugin`);
+  console.log(`  ${colors.cyan}--dir=<path>${colors.reset}             Target directory override\n`);
+  console.log(`${colors.bold}OPTIONS FOR models:${colors.reset}`);
+  console.log(`  ${colors.cyan}--opencode=<model>${colors.reset}       Set opencode.executor (e.g. <provider>/<worker-model>)`);
+  console.log(`  ${colors.cyan}--agy=<model>${colors.reset}            Set agy.executor (e.g. <agy-worker-model>)`);
+  console.log(`  ${colors.cyan}--compaction=<tokens>${colors.reset}    Set compaction.targetTokens (default: 120000)`);
+  console.log(`  ${colors.cyan}--set=<model>${colors.reset}            Auto-detect target ('/' -> OpenCode, else Antigravity)`);
+  console.log(`  ${colors.cyan}--interactive, -i${colors.reset}        Interactive prompt (TTY only)\n`);
+  console.log(`${colors.bold}EXAMPLES:${colors.reset}`);
+  console.log(`  san-harness init --local --all --opencode`);
+  console.log(`  san-harness flow`);
+  console.log(`  san-harness update --dry-run && san-harness update --opencode`);
+  console.log(`  san-harness models --opencode=<provider>/<worker-model> --compaction=120000`);
+  console.log(`  san-harness init --local --light && san-harness doctor\n`);
+}
+
 export function showList() {
   showBanner();
   const availableSkills = getAvailableSkills();
-  console.log(`${colors.bold}Catalogue des Skills SAN AI Harness (san_*) — ${availableSkills.length} modules disponibles :${colors.reset}\n`);
-
+  console.log(`${colors.bold}SAN AI Harness Unified Skill (${availableSkills.length}):${colors.reset}\n`);
   for (const s of availableSkills) {
     const desc = getSkillDescription(s);
-    console.log(`  ${colors.brightCyan}•${colors.reset} ${colors.bold}${s.padEnd(24)}${colors.reset} : ${desc || colors.gray + '(Description)' + colors.reset}`);
+    console.log(`  ${colors.brightCyan}•${colors.reset} ${colors.bold}${s.padEnd(10)}${colors.reset} : ${desc || colors.gray + '(Skill)' + colors.reset}`);
   }
   console.log('');
-  console.log(`${colors.gray}Pour installer ces modules : san-harness init --all${colors.reset}\n`);
+  console.log(`${colors.bold}7 Verb Playbooks (/san_ai <verb>):${colors.reset}`);
+  console.log(`  ${colors.brightCyan}•${colors.reset} ${colors.bold}init${colors.reset}      : Bootstrap repo rules, detect tests & external skills, isolate Git`);
+  console.log(`  ${colors.brightCyan}•${colors.reset} ${colors.bold}sync${colors.reset}      : Living context refresh (local scan + opt-in read-only remote probes)`);
+  console.log(`  ${colors.brightCyan}•${colors.reset} ${colors.bold}plan${colors.reset}      : Socratic framing, Pre-Mortem, Prompt-Roadmap (.md) + Visual HTML/SVG`);
+  console.log(`  ${colors.brightCyan}•${colors.reset} ${colors.bold}build${colors.reset}     : Direct Plan->Execute or parallel disjoint swarm waves`);
+  console.log(`  ${colors.brightCyan}•${colors.reset} ${colors.bold}verify${colors.reset}    : Fail-closed verify_gate.sh + read-only san-auditor + DOM/PNG`);
+  console.log(`  ${colors.brightCyan}•${colors.reset} ${colors.bold}ship${colors.reset}      : Archive checked roadmap (SHA-256), CHANGELOG & rollback check`);
+  console.log(`  ${colors.brightCyan}•${colors.reset} ${colors.bold}handover${colors.reset}  : Fail-closed secret scan + docs/*.md/SVG -> HANDOVER.html/.pdf`);
+  console.log('');
+  console.log(`${colors.gray}Install: san-harness init --all | Cheat sheet: san-harness flow${colors.reset}\n`);
 }
 
-/**
- * Assistant interactif (TTY sans flags d'automatisation)
- */
 async function runInteractivePrompt(availableSkills, initialTargetMode = null) {
   const rl = readline.createInterface({ input, output });
-
   try {
-    const minorLabel = frameworkVersion.split('.').slice(0, 2).join('.') || '3.0';
-    console.log(`${colors.brightCyan}${colors.bold}--- Assistant Interactif SAN AI Harness v${minorLabel} ---${colors.reset}\n`);
+    const minorLabel = frameworkVersion.split('.').slice(0, 2).join('.') || '4.0';
+    console.log(`${colors.brightCyan}${colors.bold}--- SAN AI Harness v${minorLabel} Setup Assistant ---${colors.reset}\n`);
 
     let targetMode = initialTargetMode;
     if (!targetMode) {
-      console.log(`${colors.bold}1. Cible d'installation :${colors.reset}`);
-      console.log(`   [1] Projet local (.agents/ + AGENTS.md souverain) ${colors.green}[Recommandé / Défaut]${colors.reset}`);
-      console.log(`   [2] Plugin Global Antigravity CLI (~/.gemini/antigravity-cli/plugins/san-ai-harness/)\n`);
-
-      const targetAnswer = (await rl.question(`${colors.cyan}Votre choix [1-2] (défaut: 1) : ${colors.reset}`)).trim();
+      console.log(`${colors.bold}1. Install target:${colors.reset}`);
+      console.log(`   [1] Local project (.agents/ + AGENTS.md) ${colors.green}[Recommended]${colors.reset}`);
+      console.log(`   [2] Global Antigravity plugin\n`);
+      const targetAnswer = (await rl.question(`${colors.cyan}Choice [1-2] (default: 1): ${colors.reset}`)).trim();
       targetMode = targetAnswer === '2' ? 'global' : 'local';
     }
 
-    console.log(`\n${colors.bold}2. Sélection des compétences (Skills) :${colors.reset}`);
-    console.log(`   [1] Tous les skills ${colors.green}[Recommandé - ${availableSkills.length} modules du framework v${minorLabel}]${colors.reset}`);
-    console.log(`   [2] Socle Onboarding & Cadrage (san_init, san_brainstorming, san_planner)`);
-    console.log(`   [3] Sélection manuelle personnalisée\n`);
+    let selectedSkills = availableSkills;
+    if (availableSkills.length > 1) {
+      console.log(`\n${colors.bold}2. Skill selection:${colors.reset}`);
+      console.log(`   [1] All ${availableSkills.length} workflow skills ${colors.green}[Recommended]${colors.reset}`);
+      console.log(`   [2] Custom selection\n`);
 
-    const skillsAnswer = (await rl.question(`${colors.cyan}Votre choix [1-3] (défaut: 1) : ${colors.reset}`)).trim();
-    let selectedSkills = [];
-
-    if (skillsAnswer === '2') {
-      selectedSkills = ['san_init', 'san_brainstorming', 'san_planner'];
-    } else if (skillsAnswer === '3') {
-      console.log(`\n${colors.bold}Modules disponibles dans le catalogue :${colors.reset}`);
-      availableSkills.forEach((s, idx) => {
-        const num = String(idx + 1).padStart(2, ' ');
-        console.log(`   [${num}] ${s}`);
-      });
-      console.log('');
-      const manualAnswer = await rl.question(`${colors.cyan}Entrez les numéros ou noms séparés par des virgules (ex: 2, 11, 12) : ${colors.reset}`);
-      const rawItems = manualAnswer.split(',').map(x => x.trim()).filter(Boolean);
-      for (const item of rawItems) {
-        const num = parseInt(item, 10);
-        if (!isNaN(num) && num >= 1 && num <= availableSkills.length) {
-          selectedSkills.push(availableSkills[num - 1]);
-        } else if (availableSkills.includes(item)) {
-          selectedSkills.push(item);
-        } else if (availableSkills.includes(`san_${item}`)) {
-          selectedSkills.push(`san_${item}`);
+      const skillsAnswer = (await rl.question(`${colors.cyan}Choice [1-2] (default: 1): ${colors.reset}`)).trim();
+      if (skillsAnswer === '2') {
+        selectedSkills = [];
+        console.log(`\n${colors.bold}Available skills:${colors.reset}`);
+        availableSkills.forEach((s, idx) => {
+          console.log(`   [${String(idx + 1).padStart(2, ' ')}] ${s}`);
+        });
+        console.log('');
+        const manualAnswer = await rl.question(`${colors.cyan}Enter numbers or names separated by commas: ${colors.reset}`);
+        const rawItems = manualAnswer.split(',').map((x) => x.trim()).filter(Boolean);
+        for (const item of rawItems) {
+          const num = parseInt(item, 10);
+          if (!isNaN(num) && num >= 1 && num <= availableSkills.length) {
+            selectedSkills.push(availableSkills[num - 1]);
+          } else if (availableSkills.includes(item)) {
+            selectedSkills.push(item);
+          } else if (availableSkills.includes(`san_${item}`)) {
+            selectedSkills.push(`san_${item}`);
+          }
+        }
+        if (selectedSkills.length === 0) {
+          console.log(`${colors.yellow}No valid selection recognized; installing all skills.${colors.reset}`);
+          selectedSkills = availableSkills;
         }
       }
-      if (selectedSkills.length === 0) {
-        console.log(`${colors.yellow}Aucune sélection valide reconnue, sélection de tous les modules par défaut.${colors.reset}`);
-        selectedSkills = availableSkills;
-      }
     } else {
-      selectedSkills = availableSkills;
+      console.log(`\n${colors.gray}Installing unified skill: /san_ai (7 verbs: init, sync, plan, build, verify, ship, handover).${colors.reset}`);
     }
 
     return { targetMode, skills: selectedSkills };
@@ -192,7 +202,7 @@ async function runInteractivePrompt(availableSkills, initialTargetMode = null) {
 }
 
 function printModelsQuickExamples() {
-  console.log(`${colors.bold}Exemples rapides :${colors.reset}`);
+  console.log(`${colors.bold}Quick examples:${colors.reset}`);
   console.log(`  ${colors.brightCyan}san-harness models --opencode=<provider>/<worker-model>${colors.reset}`);
   console.log(`  ${colors.brightCyan}san-harness models --agy=<agy-worker-model>${colors.reset}`);
   console.log(`  ${colors.brightCyan}san-harness models --compaction=120000${colors.reset}`);
@@ -202,7 +212,7 @@ function printModelsQuickExamples() {
 function validateModelFlag(flagName, value) {
   if (value === undefined) return undefined;
   if (typeof value !== 'string' || !value.trim() || value.trim().startsWith('-')) {
-    throw new Error(`L'option --${flagName} requiert un nom de modèle valide (ex: --${flagName}=<provider>/<worker-model>).`);
+    throw new Error(`Option --${flagName} requires a valid model name (e.g. --${flagName}=<provider>/<worker-model>).`);
   }
   return value.trim();
 }
@@ -210,17 +220,11 @@ function validateModelFlag(flagName, value) {
 async function runModelsInteractivePrompt(currentConfig) {
   const rl = readline.createInterface({ input, output });
   try {
-    console.log(`${colors.brightCyan}${colors.bold}--- Assistant Interactif san-harness models ---${colors.reset}\n`);
-    console.log(`${colors.gray}Note : les orchestrateurs héritent par défaut du /model sélectionné dans AGY ou OpenCode.${colors.reset}\n`);
-    const ocExec = (await rl.question(
-      `${colors.cyan}Exécuteur OpenCode V2 [${currentConfig.opencode.executor}] : ${colors.reset}`
-    )).trim();
-    const agyExec = (await rl.question(
-      `${colors.cyan}Exécuteur Antigravity [${currentConfig.agy.executor}] : ${colors.reset}`
-    )).trim();
-    const compRaw = (await rl.question(
-      `${colors.cyan}Seuil Compaction Auto (tokens) [${currentConfig.compaction?.targetTokens ?? 120000}] : ${colors.reset}`
-    )).trim();
+    console.log(`${colors.brightCyan}${colors.bold}--- san-harness models Assistant ---${colors.reset}\n`);
+    console.log(`${colors.gray}Note: orchestrators inherit the active /model selected in AGY or OpenCode.${colors.reset}\n`);
+    const ocExec = (await rl.question(`${colors.cyan}OpenCode executor [${currentConfig.opencode.executor}]: ${colors.reset}`)).trim();
+    const agyExec = (await rl.question(`${colors.cyan}Antigravity executor [${currentConfig.agy.executor}]: ${colors.reset}`)).trim();
+    const compRaw = (await rl.question(`${colors.cyan}Auto compaction threshold (tokens) [${currentConfig.compaction?.targetTokens ?? 120000}]: ${colors.reset}`)).trim();
 
     return {
       opencodeExecutor: ocExec || currentConfig.opencode.executor,
@@ -232,37 +236,35 @@ async function runModelsInteractivePrompt(currentConfig) {
   }
 }
 
-async function runExistingProjectMenu(existing, availableSkills, values) {
+async function runExistingProjectMenu(existing, availableSkills) {
   const rl = readline.createInterface({ input, output });
   try {
     const modeLabel = existing.mode === 'light'
-      ? 'Mode léger (.agents/skills.json)'
+      ? 'Light mode (.agents/skills.json)'
       : `${existing.skillsCount}/${availableSkills.length} skills (.agents/skills/)`;
-    console.log(`${colors.brightGreen}${colors.bold}✔ SAN AI Harness déjà installé dans ce projet${colors.reset}`);
-    console.log(`  ${colors.bold}Racine détectée${colors.reset} : ${existing.projectRoot}`);
-    console.log(`  ${colors.bold}Architecture${colors.reset}    : ${modeLabel}`);
+    console.log(`${colors.brightGreen}${colors.bold}✔ SAN AI Harness is already installed in this project${colors.reset}`);
+    console.log(`  ${colors.bold}Root${colors.reset}         : ${existing.projectRoot}`);
+    console.log(`  ${colors.bold}Architecture${colors.reset} : ${modeLabel}`);
     if (existing.hasModelsConfig) {
       const m = readModelsConfig(existing.projectRoot).config;
-      console.log(`  ${colors.bold}Modèles${colors.reset}         : AGY=${m.agy.executor} | OpenCode=${m.opencode.executor}`);
+      console.log(`  ${colors.bold}Models${colors.reset}       : AGY=${m.agy.executor} | OpenCode=${m.opencode.executor}`);
     }
     console.log('');
-    console.log(`${colors.bold}Action souhaitée :${colors.reset}`);
-    console.log(`   [1] Mettre à jour vers v${frameworkVersion} (update) ${colors.green}[Recommandé / Défaut]${colors.reset}`);
-    console.log(`   [2] Diagnostic de santé 6 piliers (doctor)`);
-    console.log(`   [3] Configurer les modèles Dual-Harness (models)`);
-    console.log(`   [4] Réinstaller / Modifier les options (init)`);
-    console.log(`   [5] Quitter\n`);
+    console.log(`${colors.bold}Choose action:${colors.reset}`);
+    console.log(`   [1] Upgrade to v${frameworkVersion} (update) ${colors.green}[Recommended]${colors.reset}`);
+    console.log(`   [2] Health check (doctor)`);
+    console.log(`   [3] Configure worker models (models)`);
+    console.log(`   [4] Reinstall / change options (init)`);
+    console.log(`   [5] Show 7-verb /san_ai flow (flow)`);
+    console.log(`   [6] Quit\n`);
 
-    const choice = (await rl.question(`${colors.cyan}Votre choix [1-5] (défaut: 1) : ${colors.reset}`)).trim();
+    const choice = (await rl.question(`${colors.cyan}Choice [1-6] (default: 1): ${colors.reset}`)).trim();
     return choice || '1';
   } finally {
     rl.close();
   }
 }
 
-/**
- * Point d'entrée principal CLI
- */
 async function main() {
   const rawArgs = process.argv.slice(2);
   const { values, positionals } = parseArgs({
@@ -288,32 +290,32 @@ async function main() {
   const command = positionals[0] ? positionals[0].toLowerCase() : null;
   const isLightMode = Boolean(values.light || values.inherit);
 
-  // 1. Commande Version
   if (values.version || command === 'version' || command === '-v' || command === '--version') {
     console.log(`@alexsan-dev/san-ai-harness v${frameworkVersion}`);
     process.exit(0);
   }
 
-  // 2. Commande Help
   if (values.help || command === 'help' || command === '-h' || command === '--help') {
     showHelp();
     process.exit(0);
   }
 
-  // 2B. Commande What's New
+  if (command === 'flow' || command === 'workflow') {
+    showFlow();
+    process.exit(0);
+  }
+
   if (command === 'whats-new' || command === 'whatsnew') {
     const requestedVersion = positionals[1] || frameworkVersion;
     console.log(formatWhatsNewTerminal(requestedVersion));
     process.exit(0);
   }
 
-  // 3. Commande List
   if (command === 'list') {
     showList();
     process.exit(0);
   }
 
-  // 3B. Commande Models (.agents/models.json & opencode.json V2.3)
   if (command === 'models') {
     const { values: mValues } = parseArgs({
       args: rawArgs,
@@ -362,11 +364,7 @@ async function main() {
     if (!hasMutationFlags && mValues.interactive && process.stdin.isTTY) {
       const current = readModelsConfig(targetDir).config;
       const answers = await runModelsInteractivePrompt(current);
-      configureModels({
-        targetDir,
-        ...answers,
-        dryRun
-      });
+      configureModels({ targetDir, ...answers, dryRun });
       process.exit(0);
     }
 
@@ -385,11 +383,9 @@ async function main() {
     if (!hasMutationFlags) {
       printModelsQuickExamples();
     }
-
     process.exit(0);
   }
 
-  // 4. Commande Doctor (contrôle officiel des 6 piliers de santé v2.2)
   if (command === 'doctor') {
     showBanner();
     const report = runDoctor({ targetDir: values.dir });
@@ -397,18 +393,12 @@ async function main() {
     process.exit(report.allPassed ? 0 : 1);
   }
 
-  // 5. Commande Update (migration & mise à jour v2.2 non destructive)
   if (command === 'update') {
     showBanner();
     const availableSkills = getAvailableSkills();
-    let skillsToUpdate = null;
-    if (values.all) {
-      skillsToUpdate = availableSkills;
-    } else if (values.skills) {
-      skillsToUpdate = resolveSkillList(values.skills, availableSkills);
-    } else {
-      skillsToUpdate = availableSkills;
-    }
+    const skillsToUpdate = values.skills
+      ? resolveSkillList(values.skills, availableSkills)
+      : availableSkills;
 
     await updateFramework({
       targetDir: values.dir,
@@ -418,11 +408,9 @@ async function main() {
       opencode: Boolean(values.opencode),
       light: isLightMode
     });
-
     process.exit(0);
   }
 
-  // 6. Commande Init (ou exécution par défaut en TTY)
   if (command === 'init' || (!command && process.stdin.isTTY)) {
     showBanner();
     const availableSkills = getAvailableSkills();
@@ -439,12 +427,11 @@ async function main() {
     const isAutomated = Boolean(values.all || values.skills !== undefined || isLightMode || values.force);
     const isInteractive = Boolean(process.stdin.isTTY && !isAutomated);
 
-    // Reconnaissance automatique d'une installation existante (.agents/ dans cwd ou racine du repo)
     if (isInteractive && targetMode !== 'global') {
       const existing = detectExistingInstallation(values.dir);
       if (existing.installed) {
         if (!command) {
-          const action = await runExistingProjectMenu(existing, availableSkills, values);
+          const action = await runExistingProjectMenu(existing, availableSkills);
           if (action === '1') {
             await updateFramework({
               targetDir: existing.projectRoot,
@@ -465,18 +452,20 @@ async function main() {
             configureModels({ targetDir: existing.projectRoot, ...answers, dryRun: Boolean(values['dry-run']) });
             process.exit(0);
           } else if (action === '5') {
+            showFlow();
+            process.exit(0);
+          } else if (action === '6') {
             process.exit(0);
           }
-          // action === '4' -> continue vers réinstallation interactive
         } else {
           const rl = readline.createInterface({ input, output });
           let confirmChoice = '1';
           try {
-            console.log(`${colors.brightYellow}ℹ SAN AI Harness est déjà installé dans : ${existing.projectRoot}${colors.reset}`);
-            console.log(`   [1] Mettre à jour sans rien écraser (update) ${colors.green}[Recommandé / Défaut]${colors.reset}`);
-            console.log(`   [2] Continuer la réinstallation (init)`);
-            console.log(`   [3] Annuler\n`);
-            confirmChoice = (await rl.question(`${colors.cyan}Votre choix [1-3] (défaut: 1) : ${colors.reset}`)).trim() || '1';
+            console.log(`${colors.brightYellow}ℹ SAN AI Harness is already installed at: ${existing.projectRoot}${colors.reset}`);
+            console.log(`   [1] Upgrade non-destructively (update) ${colors.green}[Recommended]${colors.reset}`);
+            console.log(`   [2] Continue reinstall (init)`);
+            console.log(`   [3] Cancel\n`);
+            confirmChoice = (await rl.question(`${colors.cyan}Choice [1-3] (default: 1): ${colors.reset}`)).trim() || '1';
           } finally {
             rl.close();
           }
@@ -502,7 +491,6 @@ async function main() {
       targetMode = answers.targetMode;
       skillsToInstall = answers.skills;
     } else {
-      // Mode non-interactif : valeurs par défaut souveraines
       if (!targetMode) targetMode = 'local';
       if (!skillsToInstall) skillsToInstall = availableSkills;
     }
@@ -516,11 +504,9 @@ async function main() {
       opencode: Boolean(values.opencode),
       light: isLightMode
     });
-
     process.exit(0);
   }
 
-  // Commande inexistante ou sans argument en non-TTY
   if (!command) {
     showHelp();
     process.exit(0);

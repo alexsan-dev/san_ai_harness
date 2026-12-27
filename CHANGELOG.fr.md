@@ -12,7 +12,40 @@ et ce projet adhère à [Semantic Versioning](https://semver.org/lang/fr/).
 ## [Unreleased]
 
 ### Planned
-- Déploiements étendus sur les dépôts de production.
+- Support natif Windows (WSL2 recommandé actuellement).
+
+---
+
+## [4.0.0] - 2026-12-27
+
+### Added
+- **Skill unifié `/san_ai` (7 verbes : `init -> sync -> plan -> build -> verify -> ship -> handover`) :**
+  - Ajout du routeur unique (`src/skills/san_ai/SKILL.md`) avec 7 playbooks sous `src/skills/san_ai/references/` et mise à jour de `san-harness flow` / `list`.
+  - Ajout de **Living Context Sync (`/san_ai sync`)** via `src/skills/san_ai/scripts/detect_context_probes.mjs` : scan local en lecture seule (`remoteExecuted: false`) cartographiant stack, CI/CD, déploiements, `PRODUCT.md`, skills externes et CLIs disponibles, proposant des sondes distantes opt-in (`gh`, `ssh`, `wrangler`, `docker`, `vercel`, `flyctl`) uniquement après accord explicite.
+  - Ajout des **Plans techniques HTML/SVG visuels (`/san_ai plan`)** via `src/skills/san_ai/scripts/render_plan_html.mjs` : compile les Prompt-Roadmaps (`.md`) en plans HTML autonomes imprimables (zéro CDN) avec 2 schémas SVG intégrés, Pre-Mortem, boutons de copie, cartes de décision, `--serve` et `--pdf` optionnel (`#err-plan-render`).
+  - Ajout des **Kits de handover fail-closed (`/san_ai handover`)** via `src/skills/san_ai/scripts/render_handover.mjs` : scan secret fail-closed sur `docs/` en premier (`[ERR_HANDOVER_SECRET]`, `#err-handover-secret`), puis compilation `docs/*.md` + SVG en `HANDOVER.html` et `HANDOVER.pdf` A4 optionnel (`--no-pdf`).
+  - Ajout de la compilation **Prompt-Roadmap** (`templates/PROMPT_ROADMAP_TEMPLATE.md`), du validateur `scripts/validate_prompt_roadmap.mjs` (`[ERR_PROMPT_ROADMAP]`, `#err-prompt-roadmap`) et du runner fail-closed `src/skills/san_ai/scripts/verify_gate.sh`.
+- **Garde-fou Anti-Fuite de Secrets (Règle 5 dans `src/hooks/scripts/pre_tool_guard.mjs`) :**
+  - Bloque mécaniquement les clés live codées en dur (`sk_live_`, `whsec_`, `ghp_`, `AKIA`), clés privées PEM et URLs de bases de données réelles (`postgres://`, `postgresql://`, `mysql://`, `mongodb://`, `redis://`) hors fichiers de test/exemples tout en autorisant `.env.example`.
+- **Découverte automatique des skills externes (`src/hooks/scripts/session_start.mjs`) :**
+  - Détecte jusqu'à 8 skills externes non-`san_*` dans `<workspace>/.agents/skills/` et `~/.gemini/config/skills/` pour composer naturellement avec `impeccable`.
+- **Benchmarks Tier 1 (18 scénarios) & Tier 2 (`benchmarks/ab_workflow/`) :**
+  - Extension de `npm run bench` de 15 à 18 scénarios (`13/13` pièges bloqués vs `0/13`, `0/5` faux positifs, médiane `68.56 ms`, p95 `80.25 ms` sur Node `v24.16.0`).
+  - Ajout du benchmark A/B live sur API de facturation Node.js (`benchmarks/ab_workflow/`, score initial `26/100`) avec mesure réelle sous `agy` (`100/100` sur les deux bras ; Bras A `exit 0` en `235s`, Bras B `100/100` avec `npm test` + `verify_gate.sh` verts puis `exit 124` à `242s` en attente de `san-auditor`).
+
+### Changed
+- **Consolidation 17 skills -> 1 skill unifié `/san_ai` & 8 -> 4 workers (3 en lecture seule) :**
+  - Regroupement des workflows dans `/san_ai` (`7` playbooks) et `4` workers : 3 en lecture seule (`san-explorer`, `san-architect`, `san-auditor`) et 1 en écriture (`san-builder`).
+  - Réduction des règles projet de 5 à 3 gabarits universels anglais (`PROJECT.md`, `PRODUCT.md`, `API.md`) avec ajout de la section `INTEGRATIONS, PRODUCTION & DEPLOYMENT CONTEXT` dans `PROJECT.md`.
+- **Zéro duplication de scripts & cœur English-First :**
+  - Suppression de `src/shared/scripts/` au profit de 17 scripts canoniques sous `src/skills/san_ai/scripts/` vérifiés par `scripts/sync-shared.mjs --check`.
+  - Suppression des couplages régionaux dans les skills/agents/templates et passage de la CLI, des hooks et du plugin OpenCode en anglais par défaut.
+  - `san-harness update` et `doctor` purgent/signalent les 23 skills v2/v3 obsolètes (dont `san_init`..`san_ship`) et les 7 agents obsolètes tout en préservant `.agents/rules/BRAND.md`, `AGENTS.md` et les skills utilisateur ; tous les alias `--skills=` historiques pointent vers `san_ai`.
+- **Landing page One-Bit (`site/`) & carte OG :**
+  - Passage de `site/` en English-First (`EN | FR`) présentant `/san_ai` (7 verbes, Living Context Sync, Plans HTML/SVG visuels, Handover PDF), le simulateur Règle 5 (secrets), les corrections accessibilité/ARIA/focus/mobile et la régénération de `site/og-card.png`.
+
+### Removed
+- Suppression du dossier dupliqué `src/shared/scripts/`, des 23 anciens noms de skills autonomes (dont `san_init`..`san_ship`, `san_brainstorming`, `san_planner`, `san_executer`, `san_designer`, `san_ux_ui_expert`, `san_design_tokens`, `san_exporter`, `san_backend_expert`, `san_qa_security_expert`, `san_devops_expert`, `san_doc_keeper`, `san_store_legal_expert`, `san_searcher`, `san_copywriter`, `san_growth_expert`, `san_subagent_manager`, `san_cartographer`, `san_transcriber`) et de 7 anciens agents.
 
 ---
 

@@ -83,10 +83,15 @@ jobs:
             chmod 600 "${HOME}/.npmrc"
           fi
 
+          PUBLISH_ARGS=(--access public --provenance)
           if [[ "${PKG_VERSION}" == *-* ]]; then
-            npm publish --access public --provenance --tag next
-          else
-            npm publish --access public --provenance
+            PUBLISH_ARGS+=(--tag next)
+          fi
+
+          if ! npm publish "${PUBLISH_ARGS[@]}"; then
+            DOCS_URL="https://github.com/alexsan-dev/san_ai_harness/blob/main/docs/TROUBLESHOOTING.md#err-npm-oidc-publish"
+            echo "::error title=[ERR_NPM_OIDC_PUBLISH]::npm publish failed for ${PKG_NAME}@${PKG_VERSION}. -> Fix: Verify npm Trusted Publisher matches release.yml, Node >= 24 (npm >= 11.5.1), and permissions.id-token=write. -> Docs: ${DOCS_URL}"
+            exit 1
           fi
 
       - name: Create GitHub Release

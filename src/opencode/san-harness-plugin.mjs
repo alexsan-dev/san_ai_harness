@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const DEFAULT_EXECUTOR = 'opencode-go/qwen3.8-flash';
 const DEFAULT_TARGET_TOKENS = 120000;
-const READONLY_AGENTS = new Set(['san-researcher', 'san-architect', 'san-qa-auditor']);
+const READONLY_AGENTS = new Set(['san-explorer', 'san-architect', 'san-auditor']);
 
 const sessionBoards = new Map();
 const sessionTokenEstimates = new Map();
@@ -44,7 +44,7 @@ function getActiveRoadmapName(directory) {
 }
 
 function loadAgentSpec(directory, agentName) {
-  const safeName = String(agentName || 'san-coder-back').replace(/[^a-zA-Z0-9_-]/g, '');
+  const safeName = String(agentName || 'san-builder').replace(/[^a-zA-Z0-9_-]/g, '');
   const agentPath = path.join(directory, '.agents', 'agents', `${safeName}.md`);
   if (!fs.existsSync(agentPath)) return null;
   try {
@@ -134,7 +134,7 @@ function extractLastAssistantText(entries) {
 }
 
 function summarizeText(text) {
-  if (!text) return 'Aucune sortie textuelle';
+  if (!text) return 'No text output';
   const clean = text.replace(/\s+/g, ' ').replace(/\|/g, '/').trim();
   return clean.length > 140 ? `${clean.slice(0, 137)}...` : clean;
 }
@@ -156,16 +156,16 @@ function renderWaveMarkdown(wave, tokenEstimate, targetTokens) {
   const estK = Math.round((tokenEstimate || 0) / 1000);
   const targetK = Math.round(targetTokens / 1000);
   const lines = [
-    `### ⚡ SAN AI Harness — Swarm Board (Wave #${wave.index} : ${wave.title})`,
+    `### ⚡ SAN AI Harness — Swarm Board (Wave #${wave.index}: ${wave.title})`,
     '',
-    '| Worker | Agent | Modèle | Statut | Durée | Résumé |',
+    '| Worker | Agent | Model | Status | Duration | Summary |',
     '| :--- | :--- | :--- | :--- | :--- | :--- |'
   ];
   for (const r of wave.rows) {
     lines.push(`| ${r.name} | \`${r.agent}\` | \`${r.model}\` | ${r.status} | ${r.duration} | ${r.summary} |`);
   }
   lines.push('');
-  lines.push(`**Workflow Summary :** ${doneCount}/${wave.rows.length} terminés · Contexte estimé : ~${estK}k / ${targetK}k tokens`);
+  lines.push(`**Workflow Summary:** ${doneCount}/${wave.rows.length} completed · Estimated context: ~${estK}k / ${targetK}k tokens`);
   return lines.join('\n');
 }
 
@@ -345,10 +345,10 @@ export default {
                 content: [
                   '### 🧭 SAN AI Harness — Status',
                   `- **Executor (\`opencode.executor\`) :** \`${models.executor}\``,
-                  `- **Roadmap active :** \`${roadmap}\``,
-                  `- **Vagues \`san_swarm\` :** ${board.length}`,
-                  `- **Sous-agents natifs (\`subagent\`) détectés :** ${untrackedNative.length}`,
-                  `- **Compaction Auto :** ~${estK}k / ${targetK}k tokens`
+                  `- **Active roadmap:** \`${roadmap}\``,
+                  `- **\`san_swarm\` waves:** ${board.length}`,
+                  `- **Native \`subagent\` sessions detected:** ${untrackedNative.length}`,
+                  `- **Auto compaction:** ~${estK}k / ${targetK}k tokens`
                 ].join('\n')
               };
             }
@@ -361,7 +361,7 @@ export default {
                 const estK = Math.round(tokEst / 1000);
                 const targetK = Math.round(models.targetTokens / 1000);
                 return {
-                  content: `### ⚡ SAN AI Harness — Swarm Board\nAucun worker dispatché dans cette session.\n\n**Contexte estimé :** ~${estK}k / ${targetK}k tokens`
+                  content: `### ⚡ SAN AI Harness — Swarm Board\nNo workers dispatched in this session.\n\n**Estimated context:** ~${estK}k / ${targetK}k tokens`
                 };
               }
 
@@ -387,7 +387,7 @@ export default {
 
             const tasks = Array.isArray(input.tasks) ? input.tasks : [];
             if (tasks.length === 0) {
-              return { content: '⚠️ `san_swarm(action: "dispatch")` requiert au moins 1 tâche dans `tasks`.' };
+              return { content: '⚠️ `san_swarm(action: "dispatch")` requires at least 1 task in `tasks`.' };
             }
 
             const waveTitle = input.waveTitle || `Parallel Execution (${tasks.length} workers)`;
@@ -436,7 +436,7 @@ export default {
             const boardMd = renderWaveMarkdown(wave, tokEst, models.targetTokens);
             const details = rows
               .filter((r) => r.rawOutput)
-              .map((r) => `#### Résultat \`${r.name}\` (\`${r.agent}\`)\n${r.rawOutput}`)
+              .map((r) => `#### Result \`${r.name}\` (\`${r.agent}\`)\n${r.rawOutput}`)
               .join('\n\n');
 
             return {
@@ -452,12 +452,12 @@ export default {
       const cmdReg = await ctx.command.transform((editor) => {
         editor.add({
           name: 'san-board',
-          description: 'Afficher le tableau de bord SAN Swarm et le résumé du workflow',
+          description: 'Show the SAN Swarm Board table and workflow summary',
           execute: async (invocation) => {
             if (typeof ctx?.session?.prompt === 'function' && invocation?.sessionID) {
               await ctx.session.prompt({
                 sessionID: invocation.sessionID,
-                text: 'Appelle san_swarm(action: "board") et affiche uniquement le Swarm Board et son Workflow Summary.'
+                text: 'Call san_swarm(action: "board") and display only the Swarm Board table and Workflow Summary.'
               });
             }
           }
@@ -477,7 +477,7 @@ export default {
           const targetK = Math.round(models.targetTokens / 1000);
           event.system.push({
             type: 'text',
-            text: `[SAN AI HARNESS — COMPACTION ${targetK}K] Contexte estimé ~${estK}k tokens (>= ${targetK}k). Lance /compact ou synthétise l'état avant dérive.`
+            text: `[SAN AI HARNESS — COMPACTION ${targetK}K] Estimated context ~${estK}k tokens (>= ${targetK}k). Run /compact or summarize state before context drift.`
           });
         }
       });
@@ -489,7 +489,7 @@ export default {
         if (Array.isArray(event?.system)) {
           event.system.push({
             type: 'text',
-            text: `Préserver strictement les règles .agents/rules/*.md et la roadmap active (${roadmap}).`
+            text: `Strictly preserve .agents/rules/*.md and the active roadmap (${roadmap}).`
           });
         }
       });

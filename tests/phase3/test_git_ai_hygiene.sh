@@ -5,7 +5,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FRAMEWORK_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
-HYGIENE_SCRIPT="${FRAMEWORK_ROOT}/src/skills/san_init/scripts/git_ai_hygiene.sh"
+HYGIENE_SCRIPT="${FRAMEWORK_ROOT}/src/skills/san_ai/scripts/git_ai_hygiene.sh"
 
 echo "============================================================"
 echo "TEST SUITE : git_ai_hygiene.sh"

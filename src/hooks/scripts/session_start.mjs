@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 let input = '';
@@ -35,7 +36,7 @@ try {
 let projectProfile = null;
 const profileFiles = [
   path.join(workspaceRoot, '.agents', 'rules', 'PROJECT.md'),
-  path.join(workspaceRoot, 'src', 'skills', 'san_init', 'templates', 'rules', 'PROJECT_TEMPLATE.md')
+  path.join(workspaceRoot, 'src', 'skills', 'san_ai', 'templates', 'rules', 'PROJECT_TEMPLATE.md')
 ];
 for (const file of profileFiles) {
   try {
@@ -48,9 +49,30 @@ for (const file of profileFiles) {
   } catch {}
 }
 
+// Auto-discover non-san_* external skills installed locally or globally (capped at 8)
+const externalSkills = new Set();
+const skillDirs = [
+  path.join(workspaceRoot, '.agents', 'skills'),
+  path.join(os.homedir(), '.gemini', 'config', 'skills')
+];
+for (const dir of skillDirs) {
+  if (externalSkills.size >= 8) break;
+  try {
+    if (!fs.existsSync(dir)) continue;
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (externalSkills.size >= 8) break;
+      if ((!entry.isDirectory() && !entry.isSymbolicLink()) || entry.name.startsWith('san_')) continue;
+      if (fs.existsSync(path.join(dir, entry.name, 'SKILL.md'))) {
+        externalSkills.add(entry.name);
+      }
+    }
+  } catch {}
+}
+
 const profilePart = projectProfile ? ` (Profile: ${projectProfile})` : '';
+const extPart = externalSkills.size > 0 ? ` | External skills: ${[...externalSkills].join(', ')}` : '';
 const message =
-  `[SAN AI HARNESS v3.0] Active Harness: 8 workers (san-*), adaptive Plan->Execute / Swarm delegation via .agents/models.json, 120k auto-compaction hygiene. Roadmap: ${activeRoadmap}${profilePart}.`;
+  `[SAN AI HARNESS v4.0] /san_ai [init|sync|plan|build|verify|ship|handover] | 4 workers (3 read-only) | 120k auto-compaction | Roadmap: ${activeRoadmap}${profilePart}${extPart}.`;
 
 console.log(JSON.stringify({
   injectSteps: [{ systemMessage: { systemMessage: message } }]
